@@ -36,7 +36,7 @@
       #mana-wallet > div { flex-direction: row; gap: 0.15rem; padding: 0.1rem 0.3rem; }
     }
 
-    /* ── RESPONSIVE SCALING (v26.12.4-5) ── */
+    /* ── RESPONSIVE SCALING (v26.12.4-5.1) ── */
     /* Compact header on smaller screens */
     @media (max-width: 1280px) {
       header .max-w-\[1600px\] { gap: 0.25rem; }
@@ -157,7 +157,7 @@
           <h1 class="font-display text-base sm:text-lg font-bold tracking-wide text-amber-400 leading-tight">
             CRITICAL ELEMENTS
           </h1>
-          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.4-5</span></p>
+          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.4-5.1</span></p>
         </div>
       </div>
 
@@ -952,7 +952,7 @@
           <button onclick="switchDevTab('prestigePerks')" data-tab="prestigePerks" class="dev-tab-btn px-3 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-300 cursor-pointer">prestigePerks</button>
           <button onclick="switchDevTab('questItems')" data-tab="questItems" class="dev-tab-btn px-3 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-300 cursor-pointer">questItems</button>
           <button onclick="switchDevTab('goldenD20Buffs')" data-tab="goldenD20Buffs" class="dev-tab-btn px-3 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-300 cursor-pointer">goldenD20Buffs</button>
-          <button onclick="switchDevTab('alchemyRecipes')" data-tab="alchemyRecipes" class="dev-tab-btn px-3 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-300 cursor-pointer">alchemyRecipes</button> class="dev-tab-btn px-3 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-300 cursor-pointer">goldenD20Buffs</button>
+          <button onclick="switchDevTab('alchemyRecipes')" data-tab="alchemyRecipes" class="dev-tab-btn px-3 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-300 cursor-pointer">alchemyRecipes</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
@@ -5502,7 +5502,7 @@
     // ── AUTO VERSION CHECK ───────────────────────────────────────────
     // Fetches version.txt from the GitHub repo to detect new releases.
     // If a newer version is found, shows a toast prompting the player to refresh.
-    const CURRENT_VERSION = "v26.12.4-5";
+    const CURRENT_VERSION = "v26.12.4-5.1";
     let lastVersionCheck = 0;
 
     function checkForNewVersion() {
