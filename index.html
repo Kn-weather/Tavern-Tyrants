@@ -36,7 +36,7 @@
       #mana-wallet > div { flex-direction: row; gap: 0.15rem; padding: 0.1rem 0.3rem; }
     }
 
-    /* ── RESPONSIVE SCALING (v26.12.4-2) ── */
+    /* ── RESPONSIVE SCALING (v26.12.4-3) ── */
     /* Compact header on smaller screens */
     @media (max-width: 1280px) {
       header .max-w-\[1600px\] { gap: 0.25rem; }
@@ -157,7 +157,7 @@
           <h1 class="font-display text-base sm:text-lg font-bold tracking-wide text-amber-400 leading-tight">
             CRITICAL ELEMENTS
           </h1>
-          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.4-2</span></p>
+          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.4-3</span></p>
         </div>
       </div>
 
@@ -228,26 +228,28 @@
     </div>
   </header>
 
-  <!-- MANA WALLET — permanent vertical right sidebar, always visible -->
-  <div id="mana-wallet" class="fixed top-14 right-0 z-30 bg-zinc-950/90 backdrop-blur-md border-l border-y border-amber-500/30 rounded-l-xl py-2 px-1 shadow-2xl flex flex-col items-center gap-1.5">
-    <div class="text-[8px] font-bold uppercase tracking-wider text-amber-400/70 mb-0.5 rotate-0">Mana</div>
-    <div class="flex flex-col items-center gap-1 px-1 py-0.5 rounded-lg border border-red-500/30 bg-red-950/20 w-full" title="Fire Mana">
+  <!-- MANA WALLET — permanent vertical sidebar, draggable, always on top -->
+  <div id="mana-wallet" class="fixed top-14 right-0 z-50 bg-zinc-950/95 backdrop-blur-md border border-amber-500/40 rounded-xl py-2 px-1 shadow-2xl flex flex-col items-center gap-1.5 cursor-move" style="touch-action: none;">
+    <div class="text-[8px] font-bold uppercase tracking-wider text-amber-400/70 mb-0.5 flex items-center gap-0.5">
+      <span class="cursor-grab">⠿</span> Mana
+    </div>
+    <div class="flex flex-col items-center gap-1 px-1.5 py-1 rounded-lg border border-red-500/30 bg-red-950/20 w-full" id="wallet-fire-pill">
       <span class="text-sm leading-none">🔥</span>
       <span id="wallet-fire" class="font-mono-code text-[10px] font-bold text-red-400 leading-none">0</span>
     </div>
-    <div class="flex flex-col items-center gap-1 px-1 py-0.5 rounded-lg border border-sky-500/30 bg-sky-950/20 w-full" title="Water Mana">
+    <div class="flex flex-col items-center gap-1 px-1.5 py-1 rounded-lg border border-sky-500/30 bg-sky-950/20 w-full" id="wallet-water-pill">
       <span class="text-sm leading-none">💧</span>
       <span id="wallet-water" class="font-mono-code text-[10px] font-bold text-sky-400 leading-none">0</span>
     </div>
-    <div class="flex flex-col items-center gap-1 px-1 py-0.5 rounded-lg border border-emerald-500/30 bg-emerald-950/20 w-full" title="Earth Mana">
+    <div class="flex flex-col items-center gap-1 px-1.5 py-1 rounded-lg border border-emerald-500/30 bg-emerald-950/20 w-full" id="wallet-earth-pill">
       <span class="text-sm leading-none">⛰️</span>
       <span id="wallet-earth" class="font-mono-code text-[10px] font-bold text-emerald-400 leading-none">0</span>
     </div>
-    <div class="flex flex-col items-center gap-1 px-1 py-0.5 rounded-lg border border-teal-400/30 bg-teal-950/20 w-full" title="Wind Mana">
+    <div class="flex flex-col items-center gap-1 px-1.5 py-1 rounded-lg border border-teal-400/30 bg-teal-950/20 w-full" id="wallet-wind-pill">
       <span class="text-sm leading-none">🌪️</span>
       <span id="wallet-wind" class="font-mono-code text-[10px] font-bold text-teal-300 leading-none">0</span>
     </div>
-    <div class="flex flex-col items-center gap-1 px-1 py-0.5 rounded-lg border border-pink-500/30 bg-pink-950/20 w-full" title="Heart Mana">
+    <div class="flex flex-col items-center gap-1 px-1.5 py-1 rounded-lg border border-pink-500/30 bg-pink-950/20 w-full" id="wallet-heart-pill">
       <span class="text-sm leading-none">💖</span>
       <span id="wallet-heart" class="font-mono-code text-[10px] font-bold text-pink-400 leading-none">0</span>
     </div>
@@ -505,34 +507,23 @@
       </div>
     </section>
 
-    <!-- RIGHT COLUMN: THE ELEMENTAL TAVERN & SHOP (4 cols) -->
-    <section class="lg:col-span-4 bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 flex flex-col shadow-xl">
-      <!-- Shop Tabs -->
-      <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5 mb-3">
-        <div class="flex gap-1.5">
-          <button id="tab-btn-units" onclick="switchShopTab('units')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-zinc-950 cursor-pointer transition">
-            ⚔️ Party Hirelings
-          </button>
-          <button id="tab-btn-upgrades" onclick="switchShopTab('upgrades')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer transition">
-            ⚒️ Gear &amp; Stats
-          </button>
+    <!-- RIGHT COLUMN: QUICK SHOP ACCESS (redirects to Tavern) -->
+    <section class="lg:col-span-4 bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 flex flex-col shadow-xl items-center justify-center gap-3">
+      <span class="text-4xl">⚔️</span>
+      <h3 class="font-display text-sm font-bold text-amber-300">Hirelings &amp; Gear</h3>
+      <p class="text-xs text-zinc-400 text-center px-4">Party hirelings and gear upgrades have moved to the Tavern!</p>
+      <button onclick="openTavernModal();switchTavernTab('hirelings');" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold px-5 py-2 rounded-lg cursor-pointer shadow transition">
+        🍻 Open Tavern Shop
+      </button>
+      <div class="grid grid-cols-2 gap-2 w-full mt-2">
+        <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-2 text-center">
+          <div class="text-[10px] text-zinc-400">Party DPS</div>
+          <div id="quick-party-dps" class="font-mono-code text-sm font-bold text-emerald-400">0</div>
         </div>
-        <div class="flex items-center gap-1">
-          <span id="cha-discount-badge" class="text-[11px] font-mono-code text-pink-400 hidden">
-            CHA -0% Cost
-          </span>
-          <div class="flex gap-0.5 bg-zinc-950 border border-zinc-700 rounded-lg p-0.5">
-            <button onclick="setBuyMultiplier(1)" id="btn-mult-1" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 cursor-pointer">x1</button>
-            <button onclick="setBuyMultiplier(10)" id="btn-mult-10" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer">x10</button>
-            <button onclick="setBuyMultiplier(25)" id="btn-mult-25" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer">x25</button>
-            <button onclick="setBuyMultiplier('max')" id="btn-mult-max" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer">Max</button>
-          </div>
+        <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-2 text-center">
+          <div class="text-[10px] text-zinc-400">Hirelings</div>
+          <div id="quick-hireling-count" class="font-mono-code text-sm font-bold text-amber-400">0</div>
         </div>
-      </div>
-
-      <!-- Shop List Container -->
-      <div id="shop-items-container" class="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[640px]">
-        <!-- Dynamically populated -->
       </div>
     </section>
   </main>
@@ -917,8 +908,9 @@
         </div>
       </div>
       <!-- Game Tabs -->
-      <div class="bg-zinc-900 border-b border-zinc-800 px-4 py-2 flex gap-2">
-        <button id="tavern-tab-slots" onclick="switchTavernTab('slots')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-zinc-950 cursor-pointer transition">🎰 Slot Machine</button>
+      <div class="bg-zinc-900 border-b border-zinc-800 px-4 py-2 flex gap-2 flex-wrap">
+        <button id="tavern-tab-hirelings" onclick="switchTavernTab('hirelings')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-zinc-950 cursor-pointer transition">⚔️ Hirelings & Gear</button>
+        <button id="tavern-tab-slots" onclick="switchTavernTab('slots')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer transition">🎰 Slot Machine</button>
         <button id="tavern-tab-bj" onclick="switchTavernTab('blackjack')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer transition">🃏 Blackjack</button>
         <button id="tavern-tab-dice" onclick="switchTavernTab('dice')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer transition">🎲 D20 Duel</button>
         <button id="tavern-tab-market" onclick="switchTavernTab('market')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer transition">📈 Fighter Market</button>
@@ -2961,6 +2953,15 @@
       }
       effBar.innerHTML = effSpans.join("");
       updateBreakdownTooltips();
+      // Update right column quick stats
+      const quickDps = document.getElementById("quick-party-dps");
+      if (quickDps) quickDps.textContent = getPartyDps().toFixed(1);
+      let totalHirelings = 0;
+      for (const unit of GAME_DB.units) {
+        totalHirelings += (state.ownedUnits[unit.id] || 0);
+      }
+      const quickCount = document.getElementById("quick-hireling-count");
+      if (quickCount) quickCount.textContent = totalHirelings;
     }
 
     function updateAllUI() {
@@ -3552,6 +3553,7 @@
     function switchTavernTab(tab) {
       tavern.activeTab = tab;
       const tabs = [
+        { id: "hirelings", btn: "tavern-tab-hirelings" },
         { id: "slots", btn: "tavern-tab-slots" },
         { id: "blackjack", btn: "tavern-tab-bj" },
         { id: "dice", btn: "tavern-tab-dice" },
@@ -3577,7 +3579,9 @@
 
     function renderTavern() {
       updateTavernStatsBadge();
-      if (tavern.activeTab === "slots") {
+      if (tavern.activeTab === "hirelings") {
+        renderTavernHirelings();
+      } else if (tavern.activeTab === "slots") {
         renderSlots();
       } else if (tavern.activeTab === "blackjack") {
         renderBlackjack();
@@ -3588,6 +3592,138 @@
       } else {
         renderPawnShop();
       }
+    }
+
+    // ── TAVERN HIRELINGS & GEAR TAB ──────────────────────────────────
+    function renderTavernHirelings() {
+      const body = document.getElementById("tavern-body");
+      if (!body) return;
+
+      const discPct = Math.round((1 - getCostDiscountMultiplier()) * 100);
+
+      // Sub-tab selector + buy multiplier
+      const headerHtml = `
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5 mb-3 flex-wrap gap-2">
+          <div class="flex gap-1.5">
+            <button id="tab-btn-units" onclick="switchShopTab('units')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.activeShopTab === 'units' ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'} cursor-pointer transition">
+              ⚔️ Party Hirelings
+            </button>
+            <button id="tab-btn-upgrades" onclick="switchShopTab('upgrades')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.activeShopTab === 'upgrades' ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'} cursor-pointer transition">
+              ⚒️ Gear &amp; Stats
+            </button>
+          </div>
+          <div class="flex items-center gap-1">
+            ${discPct > 0 ? `<span class="text-[11px] font-mono-code text-pink-400">Discount -${discPct}%</span>` : ""}
+            <div class="flex gap-0.5 bg-zinc-950 border border-zinc-700 rounded-lg p-0.5">
+              <button onclick="setBuyMultiplier(1)" id="btn-mult-1" class="text-[10px] font-bold px-1.5 py-0.5 rounded ${state.buyMultiplier === 1 ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'} cursor-pointer">x1</button>
+              <button onclick="setBuyMultiplier(10)" id="btn-mult-10" class="text-[10px] font-bold px-1.5 py-0.5 rounded ${state.buyMultiplier === 10 ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'} cursor-pointer">x10</button>
+              <button onclick="setBuyMultiplier(25)" id="btn-mult-25" class="text-[10px] font-bold px-1.5 py-0.5 rounded ${state.buyMultiplier === 25 ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'} cursor-pointer">x25</button>
+              <button onclick="setBuyMultiplier('max')" id="btn-mult-max" class="text-[10px] font-bold px-1.5 py-0.5 rounded ${state.buyMultiplier === 'max' ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'} cursor-pointer">Max</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      let itemsHtml = "";
+      if (state.activeShopTab === "units") {
+        itemsHtml = (GAME_DB.units || []).map(unit => {
+          const owned = state.ownedUnits[unit.id] || 0;
+          const costs = getScaledCost(unit, owned);
+          const affordable = canAffordCosts(costs);
+          const elMeta = ELEMENT_META[unit.element] || ELEMENT_META.earth;
+          const isHealer = unit.isHealer;
+          const baseDps = Number(unit.baseDps) || 0;
+          const dexSpeedMult = 1 + Math.max(0, getStatMod("DEX")) * 0.04;
+          const hasteMult = hasAugment("aug_haste") ? getAugmentValue("PARTY_HASTE") : 1;
+          const veteranMult = 1 + getPerkValue("PARTY_DPS_MULT");
+          const itemDpsMult = 1 + getItemValue("ITEM_PARTY_DPS");
+          const totalDpsPerUnit = isHealer ? 0 : baseDps * dexSpeedMult * hasteMult * veteranMult * itemDpsMult;
+          const totalDps = totalDpsPerUnit * owned;
+          const heartGen = isHealer ? (Number(unit.heartGenPerSec) || 0) * owned : 0;
+          const manaGenRate = owned > 0 ? (owned * 0.35).toFixed(1) : "0";
+
+          // Build stats tooltip
+          const tooltipLines = [
+            `${unit.name} (x${owned} owned)`,
+            `Element: ${elMeta.emoji} ${elMeta.label}`,
+            `Base DPS per unit: ${baseDps}`,
+            `DEX speed bonus: x${dexSpeedMult.toFixed(2)}`,
+          ];
+          if (hasteMult > 1) tooltipLines.push(`Haste augment: x${hasteMult}`);
+          tooltipLines.push(`Veteran perk: x${veteranMult.toFixed(2)}`);
+          if (itemDpsMult > 1) tooltipLines.push(`Item DPS bonus: x${itemDpsMult.toFixed(2)}`);
+          if (!isHealer) tooltipLines.push(`Effective DPS/unit: ${totalDpsPerUnit.toFixed(1)}`);
+          if (isHealer) tooltipLines.push(`Heart gen/unit: +${Number(unit.heartGenPerSec) || 0}/s`);
+          tooltipLines.push(`Mana gen: +${manaGenRate} ${elMeta.emoji}/s`);
+          if (owned > 0) {
+            if (!isHealer) tooltipLines.push(`Total DPS: ${totalDps.toFixed(1)}`);
+            if (isHealer) tooltipLines.push(`Total Heart: +${heartGen.toFixed(1)}/s`);
+          }
+          const tooltip = tooltipLines.join("\n");
+
+          return `
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex flex-col gap-2" title="${tooltip}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">${unit.emoji}</span>
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-bold text-xs sm:text-sm text-zinc-100">${unit.name}</span>
+                      <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-amber-300">x${owned}</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400">${unit.desc}</p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="text-[10px] font-mono-code ${elMeta.color} block">${isHealer ? "❌ No DPS" : baseDps + " DPS"}</span>
+                  ${owned > 0 ? `<span class="text-[9px] font-mono-code text-emerald-400 block">${isHealer ? "+" + heartGen.toFixed(1) + " 💖/s" : totalDps.toFixed(0) + " tot DPS"}</span>` : ""}
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-zinc-800/80">
+                <div class="flex flex-wrap gap-1">${formatCostChips(costs)}</div>
+                <button onclick="buyUnit('${unit.id}')" ${!affordable ? "disabled" : ""} class="px-3 py-1 rounded-lg text-xs font-bold shrink-0 transition ${affordable ? "bg-amber-500 hover:bg-amber-400 text-zinc-950 cursor-pointer" : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed"}">
+                  Hire${state.buyMultiplier !== 1 ? " x" + (state.buyMultiplier === "max" ? "Max" : state.buyMultiplier) : ""}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        itemsHtml = (GAME_DB.upgrades || []).map(upg => {
+          const lvl = state.ownedUpgrades[upg.id] || 0;
+          const costs = getScaledCost(upg, lvl);
+          const affordable = canAffordCosts(costs);
+          const bonus = Number(upg.bonusAmount) || 1;
+          const totalBonus = bonus * lvl;
+          const statLabel = upg.statTarget === "WATER_GEN" ? "+water/s" : upg.statTarget;
+
+          return `
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex flex-col gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-xs sm:text-sm text-zinc-100">${upg.name}</span>
+                    <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-sky-300">Lv.${lvl}</span>
+                  </div>
+                  <p class="text-[11px] text-zinc-400">${upg.desc}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="text-[10px] font-mono-code text-amber-300 block">${statLabel}</span>
+                  ${lvl > 0 ? `<span class="text-[9px] font-mono-code text-emerald-400 block">+${totalBonus} total</span>` : ""}
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-zinc-800/80">
+                <div class="flex flex-wrap gap-1">${formatCostChips(costs)}</div>
+                <button onclick="buyUpgrade('${upg.id}')" ${!affordable ? "disabled" : ""} class="px-3 py-1 rounded-lg text-xs font-bold shrink-0 transition ${affordable ? "bg-amber-500 hover:bg-amber-400 text-zinc-950 cursor-pointer" : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed"}">
+                  Upgrade${state.buyMultiplier !== 1 ? " x" + (state.buyMultiplier === "max" ? "Max" : state.buyMultiplier) : ""}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      body.innerHTML = `<div class="space-y-2">${headerHtml}${itemsHtml}</div>`;
     }
 
     // ── SLOT MACHINE (3×3 grid, 5 paylines) ─────────────────────────
@@ -5195,8 +5331,62 @@
       for (const el of ["fire", "water", "earth", "wind", "heart"]) {
         const wEl = document.getElementById(`wallet-${el}`);
         if (wEl) wEl.textContent = Math.floor(state.mana[el] || 0);
+        const pill = document.getElementById(`wallet-${el}-pill`);
+        if (pill) pill.title = getManaBreakdown(el);
       }
     }
+
+    // ── Mana Wallet Drag Logic ──────────────────────────────────────
+    (function initWalletDrag() {
+      const wallet = document.getElementById("mana-wallet");
+      if (!wallet) return;
+      let isDragging = false;
+      let offsetX = 0, offsetY = 0;
+
+      function startDrag(e) {
+        // Don't drag if clicking on a button inside
+        if (e.target.tagName === "BUTTON" || e.target.tagName === "A") return;
+        isDragging = true;
+        const rect = wallet.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        offsetX = clientX - rect.left;
+        offsetY = clientY - rect.top;
+        wallet.style.cursor = "grabbing";
+        e.preventDefault();
+      }
+
+      function doDrag(e) {
+        if (!isDragging) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        let x = clientX - offsetX;
+        let y = clientY - offsetY;
+        // Clamp to viewport
+        const w = wallet.offsetWidth;
+        const h = wallet.offsetHeight;
+        x = Math.max(0, Math.min(window.innerWidth - w, x));
+        y = Math.max(0, Math.min(window.innerHeight - h, y));
+        wallet.style.left = x + "px";
+        wallet.style.top = y + "px";
+        wallet.style.right = "auto";
+        e.preventDefault();
+      }
+
+      function endDrag() {
+        if (isDragging) {
+          isDragging = false;
+          wallet.style.cursor = "move";
+        }
+      }
+
+      wallet.addEventListener("mousedown", startDrag);
+      document.addEventListener("mousemove", doDrag);
+      document.addEventListener("mouseup", endDrag);
+      wallet.addEventListener("touchstart", startDrag, { passive: false });
+      document.addEventListener("touchmove", doDrag, { passive: false });
+      document.addEventListener("touchend", endDrag);
+    })();
 
     function checkManaWalletVisibility() {
       // Wallet is now always visible — no-op kept for backwards compat
@@ -5320,7 +5510,7 @@
     // ── AUTO VERSION CHECK ───────────────────────────────────────────
     // Fetches version.txt from the GitHub repo to detect new releases.
     // If a newer version is found, shows a toast prompting the player to refresh.
-    const CURRENT_VERSION = "v26.12.4-2";
+    const CURRENT_VERSION = "v26.12.4-3";
     let lastVersionCheck = 0;
 
     function checkForNewVersion() {
