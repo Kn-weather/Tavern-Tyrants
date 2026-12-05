@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Cache-busting: force browsers to always fetch the latest version from GitHub Pages -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Critical Elements: Tavern & Tyrants</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,7 +28,15 @@
     .font-display { font-family: var(--font-display); }
     .font-mono-code { font-family: var(--font-mono); }
 
-    /* ── RESPONSIVE SCALING (v26.12.4-1) ── */
+    /* Mana wallet always-visible sidebar */
+    #mana-wallet { max-height: calc(100vh - 3.5rem); overflow-y: auto; }
+    @media (max-width: 768px) {
+      #mana-wallet { right: 0; top: auto; bottom: 2.5rem; flex-direction: row; border-radius: 0.5rem 0 0 0.5rem; padding: 0.25rem; }
+      #mana-wallet > div:first-child { display: none; }
+      #mana-wallet > div { flex-direction: row; gap: 0.15rem; padding: 0.1rem 0.3rem; }
+    }
+
+    /* ── RESPONSIVE SCALING (v26.12.4-2) ── */
     /* Compact header on smaller screens */
     @media (max-width: 1280px) {
       header .max-w-\[1600px\] { gap: 0.25rem; }
@@ -145,7 +157,7 @@
           <h1 class="font-display text-base sm:text-lg font-bold tracking-wide text-amber-400 leading-tight">
             CRITICAL ELEMENTS
           </h1>
-          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.4-1</span></p>
+          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.4-2</span></p>
         </div>
       </div>
 
@@ -216,17 +228,29 @@
     </div>
   </header>
 
-  <!-- MANA WALLET — always visible compact mana bar (shown in modals) -->
-  <div id="mana-wallet" class="hidden fixed top-14 right-2 z-40 bg-zinc-950/95 backdrop-blur-md border border-amber-500/40 rounded-xl px-2.5 py-1.5 shadow-2xl flex items-center gap-1.5 text-[10px]">
-    <span title="Fire">🔥<span id="wallet-fire" class="font-mono-code text-red-400 font-bold ml-0.5">0</span></span>
-    <span class="text-zinc-700">|</span>
-    <span title="Water">💧<span id="wallet-water" class="font-mono-code text-sky-400 font-bold ml-0.5">0</span></span>
-    <span class="text-zinc-700">|</span>
-    <span title="Earth">⛰️<span id="wallet-earth" class="font-mono-code text-emerald-400 font-bold ml-0.5">0</span></span>
-    <span class="text-zinc-700">|</span>
-    <span title="Wind">🌪️<span id="wallet-wind" class="font-mono-code text-teal-300 font-bold ml-0.5">0</span></span>
-    <span class="text-zinc-700">|</span>
-    <span title="Heart">💖<span id="wallet-heart" class="font-mono-code text-pink-400 font-bold ml-0.5">0</span></span>
+  <!-- MANA WALLET — permanent vertical right sidebar, always visible -->
+  <div id="mana-wallet" class="fixed top-14 right-0 z-30 bg-zinc-950/90 backdrop-blur-md border-l border-y border-amber-500/30 rounded-l-xl py-2 px-1 shadow-2xl flex flex-col items-center gap-1.5">
+    <div class="text-[8px] font-bold uppercase tracking-wider text-amber-400/70 mb-0.5 rotate-0">Mana</div>
+    <div class="flex flex-col items-center gap-1 px-1 py-0.5 rounded-lg border border-red-500/30 bg-red-950/20 w-full" title="Fire Mana">
+      <span class="text-sm leading-none">🔥</span>
+      <span id="wallet-fire" class="font-mono-code text-[10px] font-bold text-red-400 leading-none">0</span>
+    </div>
+    <div class="flex flex-col items-center gap-1 px-1 py-0.5 rounded-lg border border-sky-500/30 bg-sky-950/20 w-full" title="Water Mana">
+      <span class="text-sm leading-none">💧</span>
+      <span id="wallet-water" class="font-mono-code text-[10px] font-bold text-sky-400 leading-none">0</span>
+    </div>
+    <div class="flex flex-col items-center gap-1 px-1 py-0.5 rounded-lg border border-emerald-500/30 bg-emerald-950/20 w-full" title="Earth Mana">
+      <span class="text-sm leading-none">⛰️</span>
+      <span id="wallet-earth" class="font-mono-code text-[10px] font-bold text-emerald-400 leading-none">0</span>
+    </div>
+    <div class="flex flex-col items-center gap-1 px-1 py-0.5 rounded-lg border border-teal-400/30 bg-teal-950/20 w-full" title="Wind Mana">
+      <span class="text-sm leading-none">🌪️</span>
+      <span id="wallet-wind" class="font-mono-code text-[10px] font-bold text-teal-300 leading-none">0</span>
+    </div>
+    <div class="flex flex-col items-center gap-1 px-1 py-0.5 rounded-lg border border-pink-500/30 bg-pink-950/20 w-full" title="Heart Mana">
+      <span class="text-sm leading-none">💖</span>
+      <span id="wallet-heart" class="font-mono-code text-[10px] font-bold text-pink-400 leading-none">0</span>
+    </div>
   </div>
 
   <!-- MAIN 3-COLUMN GAME WORKSPACE -->
@@ -276,7 +300,7 @@
             <span class="bg-zinc-950/90 border border-zinc-700 px-2.5 py-0.5 rounded-full font-mono-code text-zinc-300">
               Last d20: <strong id="ui-last-attack-roll" class="text-amber-400">-</strong>
             </span>
-            <span class="bg-zinc-950/90 border border-zinc-700 px-2.5 py-0.5 rounded-full font-mono-code text-zinc-300">
+            <span id="dps-breakdown-pill" class="bg-zinc-950/90 border border-zinc-700 px-2.5 py-0.5 rounded-full font-mono-code text-zinc-300 cursor-help">
               Party DPS: <strong id="ui-party-dps" class="text-emerald-400">0</strong>
             </span>
           </div>
@@ -319,9 +343,15 @@
 
       <!-- Tabletop Combat Log -->
       <div class="mt-3 flex flex-col">
-        <div class="flex items-center justify-between mb-1">
+        <div class="flex items-center justify-between mb-1 flex-wrap gap-1">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">📜 Session Combat Log</span>
-          <button onclick="clearCombatLog()" class="text-[10px] text-zinc-500 hover:text-zinc-300 cursor-pointer">Clear</button>
+          <div class="flex gap-0.5">
+            <button onclick="setLogFilter('all')" id="log-filter-all" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 cursor-pointer">All</button>
+            <button onclick="setLogFilter('rolls')" id="log-filter-rolls" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer">🎲 Rolls</button>
+            <button onclick="setLogFilter('loot')" id="log-filter-loot" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer">💰 Loot</button>
+            <button onclick="setLogFilter('tavern')" id="log-filter-tavern" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer">🍻 Tavern</button>
+            <button onclick="clearCombatLog()" class="text-[9px] text-zinc-500 hover:text-zinc-300 cursor-pointer px-1.5 py-0.5">Clear</button>
+          </div>
         </div>
         <div id="combat-log" class="bg-zinc-950 border border-zinc-800 rounded-lg p-2 h-36 overflow-y-auto font-mono-code text-[11px] space-y-1 text-zinc-300">
           <div class="text-amber-400">&gt; Welcome to Critical Elements! Click the monster to roll an attack!</div>
@@ -487,9 +517,17 @@
             ⚒️ Gear &amp; Stats
           </button>
         </div>
-        <span id="cha-discount-badge" class="text-[11px] font-mono-code text-pink-400 hidden">
-          CHA -0% Cost
-        </span>
+        <div class="flex items-center gap-1">
+          <span id="cha-discount-badge" class="text-[11px] font-mono-code text-pink-400 hidden">
+            CHA -0% Cost
+          </span>
+          <div class="flex gap-0.5 bg-zinc-950 border border-zinc-700 rounded-lg p-0.5">
+            <button onclick="setBuyMultiplier(1)" id="btn-mult-1" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 cursor-pointer">x1</button>
+            <button onclick="setBuyMultiplier(10)" id="btn-mult-10" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer">x10</button>
+            <button onclick="setBuyMultiplier(25)" id="btn-mult-25" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer">x25</button>
+            <button onclick="setBuyMultiplier('max')" id="btn-mult-max" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer">Max</button>
+          </div>
+        </div>
       </div>
 
       <!-- Shop List Container -->
@@ -1202,6 +1240,8 @@
       // Temporary Buffs/Curses: [{ id, name, mult, expiresAt, isDebuff }]
       tempEffects: [],
       activeShopTab: "units",
+      buyMultiplier: 1, // 1, 10, 25, or "max"
+      logFilter: "all", // all, rolls, loot, tavern
       activeDevTab: "globals",
       // Tutorial Pop-up Preferences & Step Tracking
       tutorialEnabled: true,
@@ -2316,39 +2356,97 @@
         }).join("");
     }
 
+    function setBuyMultiplier(mult) {
+      state.buyMultiplier = mult;
+      // Update button styles
+      for (const m of [1, 10, 25]) {
+        const btn = document.getElementById(`btn-mult-${m}`);
+        if (btn) {
+          const active = mult === m;
+          btn.className = `text-[10px] font-bold px-1.5 py-0.5 rounded cursor-pointer ${active ? "bg-amber-500 text-zinc-950" : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"}`;
+        }
+      }
+      const maxBtn = document.getElementById("btn-mult-max");
+      if (maxBtn) {
+        const active = mult === "max";
+        maxBtn.className = `text-[10px] font-bold px-1.5 py-0.5 rounded cursor-pointer ${active ? "bg-amber-500 text-zinc-950" : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"}`;
+      }
+      renderShop();
+    }
+
+    function getMaxAffordable(item, owned) {
+      // Binary search for max purchasable count
+      let lo = 1, hi = 10000, best = 0;
+      while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        // Calculate total cost for `mid` purchases
+        let canBuy = true;
+        const tempMana = { ...state.mana };
+        for (let i = 0; i < mid; i++) {
+          const costs = getScaledCost(item, owned + i);
+          for (const el of ["fire", "water", "earth", "wind", "heart"]) {
+            if ((tempMana[el] || 0) < (costs[el] || 0)) { canBuy = false; break; }
+            tempMana[el] -= costs[el] || 0;
+          }
+          if (!canBuy) break;
+        }
+        if (canBuy) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+      }
+      return Math.max(1, best);
+    }
+
+    function getBuyCount(item, owned) {
+      if (state.buyMultiplier === "max") return getMaxAffordable(item, owned);
+      return state.buyMultiplier;
+    }
+
     function buyUnit(unitId) {
       const unit = GAME_DB.units.find(u => u.id === unitId);
       if (!unit) return;
-      const owned = state.ownedUnits[unit.id] || 0;
-      const costs = getScaledCost(unit, owned);
-      if (!spendCosts(costs)) {
+      let owned = state.ownedUnits[unit.id] || 0;
+      const buyCount = getBuyCount(unit, owned);
+      let bought = 0;
+      for (let i = 0; i < buyCount; i++) {
+        const costs = getScaledCost(unit, owned);
+        if (!canAffordCosts(costs)) break;
+        spendCosts(costs);
+        owned++;
+        bought++;
+      }
+      if (bought === 0) {
         showToast("Not enough Elemental Mana!", "error");
         return;
       }
-      state.ownedUnits[unit.id] = owned + 1;
-      logCombat(`⚔️ Recruited ${unit.name} (Total: ${owned + 1})!`, "text-emerald-300");
+      state.ownedUnits[unit.id] = owned;
+      logCombat(`⚔️ Recruited ${bought}x ${unit.name} (Total: ${owned})!`, "text-emerald-300");
       updateAllUI();
     }
 
     function buyUpgrade(upgradeId) {
       const upg = GAME_DB.upgrades.find(u => u.id === upgradeId);
       if (!upg) return;
-      const lvl = state.ownedUpgrades[upg.id] || 0;
-      const costs = getScaledCost(upg, lvl);
-      if (!spendCosts(costs)) {
+      let lvl = state.ownedUpgrades[upg.id] || 0;
+      const buyCount = getBuyCount(upg, lvl);
+      let bought = 0;
+      for (let i = 0; i < buyCount; i++) {
+        const costs = getScaledCost(upg, lvl);
+        if (!canAffordCosts(costs)) break;
+        spendCosts(costs);
+        lvl++;
+        bought++;
+        const bonus = Number(upg.bonusAmount) || 1;
+        if (upg.statTarget === "WATER_GEN") {
+          state.bonusWaterGen += bonus;
+        } else if (state.stats[upg.statTarget] !== undefined) {
+          state.stats[upg.statTarget] += bonus;
+        }
+      }
+      if (bought === 0) {
         showToast("Not enough Elemental Mana!", "error");
         return;
       }
-      state.ownedUpgrades[upg.id] = lvl + 1;
-
-      const bonus = Number(upg.bonusAmount) || 1;
-      if (upg.statTarget === "WATER_GEN") {
-        state.bonusWaterGen += bonus;
-      } else if (state.stats[upg.statTarget] !== undefined) {
-        state.stats[upg.statTarget] += bonus;
-      }
-
-      logCombat(`⚒️ Upgraded ${upg.name} (Lv.${lvl + 1})!`, "text-sky-300");
+      state.ownedUpgrades[upg.id] = lvl;
+      logCombat(`⚒️ Upgraded ${upg.name} ${bought}x (Lv.${lvl})!`, "text-sky-300");
       updateAllUI();
     }
 
@@ -2392,7 +2490,7 @@
               <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-zinc-800/80">
                 <div class="flex flex-wrap gap-1">${formatCostChips(costs)}</div>
                 <button onclick="buyUnit('${unit.id}')" ${!affordable ? "disabled" : ""} class="px-3 py-1 rounded-lg text-xs font-bold shrink-0 transition ${affordable ? "bg-amber-500 hover:bg-amber-400 text-zinc-950 cursor-pointer" : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed"}">
-                  Hire
+                  Hire${state.buyMultiplier !== 1 ? " x" + (state.buyMultiplier === "max" ? "Max" : state.buyMultiplier) : ""}
                 </button>
               </div>
             </div>
@@ -2419,12 +2517,87 @@
               <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-zinc-800/80">
                 <div class="flex flex-wrap gap-1">${formatCostChips(costs)}</div>
                 <button onclick="buyUpgrade('${upg.id}')" ${!affordable ? "disabled" : ""} class="px-3 py-1 rounded-lg text-xs font-bold shrink-0 transition ${affordable ? "bg-amber-500 hover:bg-amber-400 text-zinc-950 cursor-pointer" : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed"}">
-                  Upgrade
+                  Upgrade${state.buyMultiplier !== 1 ? " x" + (state.buyMultiplier === "max" ? "Max" : state.buyMultiplier) : ""}
                 </button>
               </div>
             </div>
           `;
         }).join("");
+      }
+    }
+
+    // ── DPS / Mana Breakdown Tooltips ────────────────────────────────
+    function getDpsBreakdown() {
+      const lines = [];
+      const dexSpeedMult = 1 + Math.max(0, getStatMod("DEX")) * 0.04;
+      const hasteMult = hasAugment("aug_haste") ? getAugmentValue("PARTY_HASTE") : 1;
+      const veteranMult = 1 + getPerkValue("PARTY_DPS_MULT");
+      const itemDpsMult = 1 + getItemValue("ITEM_PARTY_DPS");
+      const itemDmgMult = 1 + getItemValue("ITEM_ALL_DAMAGE");
+      const prestDmg = getPrestigeDamageMult();
+      const rallyMult = isPartyRallyActive() ? 3 : 1;
+
+      lines.push("=== Party DPS Breakdown ===");
+      let totalBase = 0;
+      for (const unit of GAME_DB.units) {
+        const count = state.ownedUnits[unit.id] || 0;
+        if (count > 0 && !unit.isHealer) {
+          const unitDps = count * Number(unit.baseDps) * dexSpeedMult * hasteMult * veteranMult * itemDpsMult;
+          totalBase += unitDps;
+          lines.push(`${unit.emoji} ${unit.name} x${count}: ${unitDps.toFixed(1)}`);
+        }
+      }
+      const brawlerVal = getAugmentValue("STR_TO_DPS");
+      if (brawlerVal > 0) {
+        const brawlerDps = state.stats.STR * brawlerVal * veteranMult * itemDpsMult;
+        totalBase += brawlerDps;
+        lines.push(`💪 Tavern Brawler (STR): ${brawlerDps.toFixed(1)}`);
+      }
+      const now = Date.now();
+      for (const z of state.zombieAllies) {
+        if (z.expiresAt > now) { totalBase += z.dps; lines.push(`🧟 Zombie Ally: ${z.dps.toFixed(1)}`); }
+      }
+      lines.push("--- Multipliers ---");
+      lines.push(`DEX speed: x${dexSpeedMult.toFixed(2)}`);
+      if (hasteMult > 1) lines.push(`Haste augment: x${hasteMult}`);
+      lines.push(`Veteran perk: x${veteranMult.toFixed(2)}`);
+      if (itemDpsMult > 1) lines.push(`Item DPS: x${itemDpsMult.toFixed(2)}`);
+      lines.push(`Prestige dmg: x${prestDmg.toFixed(2)}`);
+      if (rallyMult > 1) lines.push(`Party Rally: x${rallyMult}`);
+      if (itemDmgMult > 1) lines.push(`Item all dmg: x${itemDmgMult.toFixed(2)}`);
+      lines.push(`Temp buffs: x${getTempDamageMultiplier().toFixed(2)}`);
+      lines.push(`=== Total: ${getPartyDps().toFixed(1)} DPS ===`);
+      return lines.join("\n");
+    }
+
+    function getManaBreakdown(element) {
+      const lines = [`=== ${ELEMENT_META[element].emoji} ${ELEMENT_META[element].label} Mana Breakdown ===`];
+      lines.push(`Current: ${Math.floor(state.mana[element] || 0)}`);
+      const rate = state.rates[element] || 0;
+      const affMult = 1 + getPerkValue("ELEM_GEN_MULT");
+      const surgeMult = isActionSurgeActive() ? 2 : 1;
+      const manaSurgeMult = isManaSurgeActive() ? 5 : 1;
+      const itemGenMult = 1 + getItemValue("ITEM_MANA_GEN");
+      const earthFindMult = element === "earth" ? 1 + getItemValue("ITEM_EARTH_FIND") : 1;
+      const totalMult = affMult * surgeMult * manaSurgeMult * itemGenMult * earthFindMult;
+      lines.push(`Base rate: +${rate.toFixed(1)}/s`);
+      lines.push("--- Multipliers ---");
+      if (affMult > 1) lines.push(`Elemental Affinity perk: x${affMult.toFixed(2)}`);
+      if (surgeMult > 1) lines.push(`Action Surge: x${surgeMult}`);
+      if (manaSurgeMult > 1) lines.push(`Mana Surge (golden d20): x${manaSurgeMult}`);
+      if (itemGenMult > 1) lines.push(`Item mana gen: x${itemGenMult.toFixed(2)}`);
+      if (earthFindMult > 1) lines.push(`Earth find item: x${earthFindMult.toFixed(2)}`);
+      lines.push(`Effective rate: +${(rate * totalMult).toFixed(1)}/s`);
+      return lines.join("\n");
+    }
+
+    function updateBreakdownTooltips() {
+      const dpsPill = document.getElementById("dps-breakdown-pill");
+      if (dpsPill) dpsPill.title = getDpsBreakdown();
+      // Add tooltips to mana pills in header
+      for (const el of ["fire", "water", "earth", "wind", "heart"]) {
+        const pill = document.getElementById(`mana-${el}`)?.parentElement;
+        if (pill) pill.title = getManaBreakdown(el);
       }
     }
 
@@ -2787,6 +2960,7 @@
         effSpans.unshift(`<span class="text-[10px] font-mono-code px-2 py-0.5 rounded border bg-fuchsia-950/70 border-fuchsia-500/50 text-fuchsia-300">⚡ Action Surge (${rem}s)</span>`);
       }
       effBar.innerHTML = effSpans.join("");
+      updateBreakdownTooltips();
     }
 
     function updateAllUI() {
@@ -2806,11 +2980,47 @@
       }
     }
 
+    function categorizeLogMsg(msg) {
+      // Categorize based on emoji/prefix
+      if (/^[🎲✨]/.test(msg) || msg.includes("CRIT") || msg.includes("Fumble") || msg.includes("fumble") || msg.includes("Rolled") || msg.includes("DM Check")) return "rolls";
+      if (/^[🏆🎁💰🛒]/.test(msg) || msg.includes("Earned") || msg.includes("found") || msg.includes("Defeated") || msg.includes("Sold") || msg.includes("Bought") || msg.includes("item")) return "loot";
+      if (/^[🎰🃏📈⚗️🍻]/.test(msg) || msg.includes("Slots") || msg.includes("Blackjack") || msg.includes("Duel") || msg.includes("Market") || msg.includes("Alchemy") || msg.includes("Tavern")) return "tavern";
+      return "all";
+    }
+
+    function setLogFilter(filter) {
+      state.logFilter = filter;
+      // Update button styles
+      for (const f of ["all", "rolls", "loot", "tavern"]) {
+        const btn = document.getElementById(`log-filter-${f}`);
+        if (btn) {
+          const active = filter === f;
+          btn.className = `text-[9px] font-bold px-1.5 py-0.5 rounded cursor-pointer ${active ? "bg-amber-500 text-zinc-950" : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"}`;
+        }
+      }
+      // Re-apply visibility to existing entries
+      const log = document.getElementById("combat-log");
+      for (const entry of log.children) {
+        const cat = entry.dataset.category || "all";
+        if (filter === "all" || cat === filter) {
+          entry.style.display = "";
+        } else {
+          entry.style.display = "none";
+        }
+      }
+    }
+
     function logCombat(msg, colorClass = "text-zinc-300") {
       const log = document.getElementById("combat-log");
       const entry = document.createElement("div");
       entry.className = colorClass;
       entry.textContent = `> ${msg}`;
+      const cat = categorizeLogMsg(msg);
+      entry.dataset.category = cat;
+      // Apply current filter
+      if (state.logFilter !== "all" && cat !== state.logFilter) {
+        entry.style.display = "none";
+      }
       log.appendChild(entry);
       while (log.children.length > 45) {
         log.removeChild(log.firstChild);
@@ -4989,19 +5199,8 @@
     }
 
     function checkManaWalletVisibility() {
-      const wallet = document.getElementById("mana-wallet");
-      if (!wallet) return;
-      // Show wallet when any modal is visible
-      const modals = ["augment-modal", "save-modal", "howtoplay-modal", "dev-modal", "prestige-modal", "tavern-modal"];
-      const anyModalOpen = modals.some(id => {
-        const m = document.getElementById(id);
-        return m && !m.classList.contains("hidden");
-      });
-      if (anyModalOpen) {
-        wallet.classList.remove("hidden");
-      } else {
-        wallet.classList.add("hidden");
-      }
+      // Wallet is now always visible — no-op kept for backwards compat
+      // (called from game loop, does nothing)
     }
 
     /*************************************************************************
@@ -5113,7 +5312,39 @@
 
       setInterval(gameLoop, 100);
       setInterval(() => saveGameToLocal(false), 10000);
+      // Check for new version every 5 minutes (fetches version.txt from repo)
+      checkForNewVersion();
+      setInterval(checkForNewVersion, 300000);
     };
+
+    // ── AUTO VERSION CHECK ───────────────────────────────────────────
+    // Fetches version.txt from the GitHub repo to detect new releases.
+    // If a newer version is found, shows a toast prompting the player to refresh.
+    const CURRENT_VERSION = "v26.12.4-2";
+    let lastVersionCheck = 0;
+
+    function checkForNewVersion() {
+      // Only check if on a real web server (not local file)
+      if (location.protocol === "file:") return;
+      // Throttle to once per 5 minutes
+      const now = Date.now();
+      if (now - lastVersionCheck < 280000) return;
+      lastVersionCheck = now;
+
+      // Fetch version.txt from the raw GitHub repo (bypasses Pages cache)
+      // Adjust the URL to match your repo: user/repo/main/version.txt
+      const versionUrl = "https://raw.githubusercontent.com/Kn-weather/Tavern-Tyrants/main/version.txt?t=" + now;
+      fetch(versionUrl, { cache: "no-store" })
+        .then(r => { if (!r.ok) throw new Error("fetch failed"); return r.text(); })
+        .then(latestVersion => {
+          latestVersion = latestVersion.trim();
+          if (latestVersion && latestVersion !== CURRENT_VERSION) {
+            showToast(`🔄 New version ${latestVersion} available! Refresh to update.`, "info");
+            logCombat(`🔄 New version ${latestVersion} available! Hard-refresh (Ctrl+Shift+R) to update.`, "text-sky-300 font-bold");
+          }
+        })
+        .catch(() => { /* silently fail — version.txt may not exist yet */ });
+    }
   </script>
 <!-- Background Music Audio Element (base64-embedded) -->
 <audio id="bg-music" loop preload="auto">
