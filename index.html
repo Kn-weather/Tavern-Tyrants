@@ -36,7 +36,7 @@
       #mana-wallet > div { flex-direction: row; gap: 0.15rem; padding: 0.1rem 0.3rem; }
     }
 
-    /* ── RESPONSIVE SCALING (v26.12.4-3) ── */
+    /* ── RESPONSIVE SCALING (v26.12.4-4.1) ── */
     /* Compact header on smaller screens */
     @media (max-width: 1280px) {
       header .max-w-\[1600px\] { gap: 0.25rem; }
@@ -157,7 +157,7 @@
           <h1 class="font-display text-base sm:text-lg font-bold tracking-wide text-amber-400 leading-tight">
             CRITICAL ELEMENTS
           </h1>
-          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.4-3</span></p>
+          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.4-4.1</span></p>
         </div>
       </div>
 
@@ -229,7 +229,7 @@
   </header>
 
   <!-- MANA WALLET — permanent vertical sidebar, draggable, always on top -->
-  <div id="mana-wallet" class="fixed top-14 right-0 z-50 bg-zinc-950/95 backdrop-blur-md border border-amber-500/40 rounded-xl py-2 px-1 shadow-2xl flex flex-col items-center gap-1.5 cursor-move" style="touch-action: none;">
+  <div id="mana-wallet" class="fixed top-14 right-0 z-[9999] bg-zinc-950/95 backdrop-blur-md border border-amber-500/40 rounded-xl py-2 px-1 shadow-2xl flex flex-col items-center gap-1.5 cursor-move" style="touch-action: none;">
     <div class="text-[8px] font-bold uppercase tracking-wider text-amber-400/70 mb-0.5 flex items-center gap-0.5">
       <span class="cursor-grab">⠿</span> Mana
     </div>
@@ -255,11 +255,11 @@
     </div>
   </div>
 
-  <!-- MAIN 3-COLUMN GAME WORKSPACE -->
-  <main id="game-container" class="flex-1 max-w-[1600px] w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
+  <!-- MAIN 2-COLUMN GAME WORKSPACE -->
+  <main id="game-container" class="flex-1 max-w-[1600px] w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-2 gap-3">
 
-    <!-- LEFT COLUMN: THE BATTLEFIELD (4 cols) -->
-    <section class="lg:col-span-4 bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 flex flex-col justify-between shadow-xl">
+    <!-- LEFT COLUMN: THE BATTLEFIELD -->
+    <section class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 flex flex-col justify-between shadow-xl">
       <div>
         <!-- Wave & Combo Header -->
         <div class="flex items-center justify-between mb-2">
@@ -361,8 +361,8 @@
       </div>
     </section>
 
-    <!-- CENTER COLUMN: CHARACTER SHEET, AUGMENTS & DM TABLE (4 cols) -->
-    <section class="lg:col-span-4 bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 flex flex-col justify-between shadow-xl">
+    <!-- CENTER COLUMN: CHARACTER SHEET, AUGMENTS & DM TABLE -->
+    <section class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 flex flex-col justify-between shadow-xl">
       <div>
         <!-- Active Augments Section -->
         <div class="mb-3">
@@ -503,26 +503,6 @@
           <button onclick="openPrestigeModal()" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-fuchsia-950/60 border border-fuchsia-500/50 text-fuchsia-300 hover:bg-fuchsia-900/50 text-[11px] font-bold cursor-pointer transition">
             🏕️ Prestige <span id="ui-renown-badge" class="font-mono-code">0</span>
           </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- RIGHT COLUMN: QUICK SHOP ACCESS (redirects to Tavern) -->
-    <section class="lg:col-span-4 bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 flex flex-col shadow-xl items-center justify-center gap-3">
-      <span class="text-4xl">⚔️</span>
-      <h3 class="font-display text-sm font-bold text-amber-300">Hirelings &amp; Gear</h3>
-      <p class="text-xs text-zinc-400 text-center px-4">Party hirelings and gear upgrades have moved to the Tavern!</p>
-      <button onclick="openTavernModal();switchTavernTab('hirelings');" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold px-5 py-2 rounded-lg cursor-pointer shadow transition">
-        🍻 Open Tavern Shop
-      </button>
-      <div class="grid grid-cols-2 gap-2 w-full mt-2">
-        <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-2 text-center">
-          <div class="text-[10px] text-zinc-400">Party DPS</div>
-          <div id="quick-party-dps" class="font-mono-code text-sm font-bold text-emerald-400">0</div>
-        </div>
-        <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-2 text-center">
-          <div class="text-[10px] text-zinc-400">Hirelings</div>
-          <div id="quick-hireling-count" class="font-mono-code text-sm font-bold text-amber-400">0</div>
         </div>
       </div>
     </section>
@@ -777,7 +757,7 @@
           <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-1.5">
             <h3 class="font-display text-sm sm:text-base font-bold text-emerald-300">🛡️ 3. Party &amp; D&amp;D Stats</h3>
             <p class="text-xs text-zinc-300">
-              Recruit <strong>Party Hirelings</strong> in the right Tavern panel to deal automatic Damage Per Second (DPS) and generate passive elemental mana. Upgrade your 4 core attributes:
+              Recruit <strong>Party Hirelings</strong> in the <strong>🍻 Tavern</strong> (Hirelings &amp; Gear tab) to deal automatic Damage Per Second (DPS) and generate passive elemental mana. Upgrade your 4 core attributes:
             </p>
             <ul class="text-xs text-zinc-400 space-y-1 mt-1">
               <li><strong class="text-red-400">STR:</strong> Increases manual click damage &amp; Athletics checks.</li>
@@ -1279,7 +1259,7 @@
         id: "step_shop",
         stepNum: 2,
         title: "Step 2: Recruit Party & Upgrade Stats",
-        body: "You have enough Elemental Mana! Use the Tavern Shop on the right to recruit idle Party Hirelings (auto-DPS) or switch to Gear & Stats to boost STR, DEX, CON, and CHA."
+        body: "Open the 🍻 Tavern (header button) and click the ⚔️ Hirelings & Gear tab to recruit idle Party Hirelings (auto-DPS) or switch to Gear & Stats to boost STR, DEX, CON, and CHA. Buy multipliers (x1/x10/x25/Max) let you purchase in bulk!"
       },
       {
         id: "step_waves",
@@ -1927,6 +1907,12 @@
         updateAugmentAlertButtons();
         triggerTutorialStep("step_augments");
         showToast(`✨ Wave ${defeatedWave} cleared! 1-of-3 Augment Draft unlocked!`, "success");
+        // Auto-open the augment modal when a draft becomes available
+        setTimeout(() => {
+          if (state.pendingDraftRound && !state.draftLocked) {
+            openAugmentModal();
+          }
+        }, 800);
       }
       // Boss wave: unlock alchemy recipe every 10 waves (if Black Market unlocked)
       if (defeatedWave % 10 === 0 && hasBlackMarket()) {
@@ -2953,15 +2939,6 @@
       }
       effBar.innerHTML = effSpans.join("");
       updateBreakdownTooltips();
-      // Update right column quick stats
-      const quickDps = document.getElementById("quick-party-dps");
-      if (quickDps) quickDps.textContent = getPartyDps().toFixed(1);
-      let totalHirelings = 0;
-      for (const unit of GAME_DB.units) {
-        totalHirelings += (state.ownedUnits[unit.id] || 0);
-      }
-      const quickCount = document.getElementById("quick-hireling-count");
-      if (quickCount) quickCount.textContent = totalHirelings;
     }
 
     function updateAllUI() {
@@ -5510,7 +5487,7 @@
     // ── AUTO VERSION CHECK ───────────────────────────────────────────
     // Fetches version.txt from the GitHub repo to detect new releases.
     // If a newer version is found, shows a toast prompting the player to refresh.
-    const CURRENT_VERSION = "v26.12.4-3";
+    const CURRENT_VERSION = "v26.12.4-4.1";
     let lastVersionCheck = 0;
 
     function checkForNewVersion() {
