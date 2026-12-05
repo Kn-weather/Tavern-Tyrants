@@ -24,6 +24,32 @@
     .font-display { font-family: var(--font-display); }
     .font-mono-code { font-family: var(--font-mono); }
 
+    /* ── RESPONSIVE SCALING (v26.12.4-1) ── */
+    /* Compact header on smaller screens */
+    @media (max-width: 1280px) {
+      header .max-w-\[1600px\] { gap: 0.25rem; }
+      .font-display { font-size: 0.875rem; }
+    }
+    /* Mobile: stack header vertically, smaller mana pills */
+    @media (max-width: 768px) {
+      header { padding: 0.375rem 0.5rem; }
+      header .max-w-\[1600px\] { flex-direction: column; align-items: stretch; gap: 0.25rem; }
+      #mana-bar { justify-content: center; gap: 0.25rem !important; }
+      #mana-bar > div { padding: 0.15rem 0.5rem; }
+      #mana-bar span { font-size: 0.625rem; }
+      .font-display { font-size: 0.75rem; }
+      /* Stack game columns on mobile */
+      main { grid-template-columns: 1fr !important; }
+      main > section { font-size: 0.75rem; }
+      /* Smaller buttons in header */
+      header button { padding: 0.25rem 0.5rem; font-size: 0.625rem; }
+    }
+    /* Medium screens: tighten spacing */
+    @media (max-width: 1024px) and (min-width: 769px) {
+      main { gap: 0.5rem; padding: 0.5rem; }
+      main > section { padding: 0.5rem; }
+    }
+
     /* Custom Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #121215; }
@@ -119,7 +145,7 @@
           <h1 class="font-display text-base sm:text-lg font-bold tracking-wide text-amber-400 leading-tight">
             CRITICAL ELEMENTS
           </h1>
-          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker</p>
+          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.4-1</span></p>
         </div>
       </div>
 
@@ -175,6 +201,10 @@
           <span>💡 Tips: ON</span>
         </button>
 
+        <button id="btn-header-music-toggle" onclick="toggleMusicMute()" class="flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 border border-amber-500/40 text-amber-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer shadow" title="Mute/Unmute tavern music">
+          <span id="header-music-icon">🔊</span>
+        </button>
+
         <button onclick="openSaveModal()" class="flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-100 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer shadow">
           <span>⚙️ Settings &amp; Save</span>
         </button>
@@ -185,6 +215,19 @@
       </div>
     </div>
   </header>
+
+  <!-- MANA WALLET — always visible compact mana bar (shown in modals) -->
+  <div id="mana-wallet" class="hidden fixed top-14 right-2 z-40 bg-zinc-950/95 backdrop-blur-md border border-amber-500/40 rounded-xl px-2.5 py-1.5 shadow-2xl flex items-center gap-1.5 text-[10px]">
+    <span title="Fire">🔥<span id="wallet-fire" class="font-mono-code text-red-400 font-bold ml-0.5">0</span></span>
+    <span class="text-zinc-700">|</span>
+    <span title="Water">💧<span id="wallet-water" class="font-mono-code text-sky-400 font-bold ml-0.5">0</span></span>
+    <span class="text-zinc-700">|</span>
+    <span title="Earth">⛰️<span id="wallet-earth" class="font-mono-code text-emerald-400 font-bold ml-0.5">0</span></span>
+    <span class="text-zinc-700">|</span>
+    <span title="Wind">🌪️<span id="wallet-wind" class="font-mono-code text-teal-300 font-bold ml-0.5">0</span></span>
+    <span class="text-zinc-700">|</span>
+    <span title="Heart">💖<span id="wallet-heart" class="font-mono-code text-pink-400 font-bold ml-0.5">0</span></span>
+  </div>
 
   <!-- MAIN 3-COLUMN GAME WORKSPACE -->
   <main id="game-container" class="flex-1 max-w-[1600px] w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
@@ -538,6 +581,18 @@
         </div>
       </div>
 
+      <!-- PWA Install Card -->
+      <div id="pwa-install-card" class="bg-zinc-950 border border-sky-500/30 rounded-xl p-3.5 hidden">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-base">📱</span>
+          <span class="text-sm font-bold text-sky-300">Download as App</span>
+        </div>
+        <p class="text-xs text-zinc-400 mb-2">Install Critical Elements as a standalone app on your device for fullscreen, offline-capable play.</p>
+        <button id="btn-pwa-install" onclick="installPWA()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer shadow transition">
+          📲 Install App
+        </button>
+      </div>
+
       <!-- Export Section -->
       <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -866,6 +921,9 @@
           <button onclick="closeDevModal(); generateNewAugmentDraft(true);" class="bg-amber-900/60 hover:bg-amber-800 border border-amber-500/50 text-amber-200 text-xs font-semibold px-2.5 py-1.5 rounded cursor-pointer">
             Force Augment Draft
           </button>
+          <button onclick="devCheatRenown()" class="bg-fuchsia-900/60 hover:bg-fuchsia-800 border border-fuchsia-500/50 text-fuchsia-200 text-xs font-semibold px-2.5 py-1.5 rounded cursor-pointer">
+            +20 Renown
+          </button>
           <button onclick="closeDevModal()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-bold px-3 py-1.5 rounded cursor-pointer ml-2">
             ✕ Close DB
           </button>
@@ -884,6 +942,7 @@
           <button onclick="switchDevTab('prestigePerks')" data-tab="prestigePerks" class="dev-tab-btn px-3 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-300 cursor-pointer">prestigePerks</button>
           <button onclick="switchDevTab('questItems')" data-tab="questItems" class="dev-tab-btn px-3 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-300 cursor-pointer">questItems</button>
           <button onclick="switchDevTab('goldenD20Buffs')" data-tab="goldenD20Buffs" class="dev-tab-btn px-3 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-300 cursor-pointer">goldenD20Buffs</button>
+          <button onclick="switchDevTab('alchemyRecipes')" data-tab="alchemyRecipes" class="dev-tab-btn px-3 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-300 cursor-pointer">alchemyRecipes</button> class="dev-tab-btn px-3 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-300 cursor-pointer">goldenD20Buffs</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
@@ -1004,7 +1063,8 @@
         { id: "u_pyro", name: "Ember Pyromancer", emoji: "🧙‍♂️", element: "fire", baseDps: 18, attacksPerSec: 0.8, fireCost: 22, waterCost: 8, earthCost: 0, windCost: 0, heartCost: 0, costScale: 1.22, desc: "Hurls scorching firebolts for heavy DPS." },
         { id: "u_tide", name: "Tidecaller Cleric", emoji: "🧜‍♀️", element: "water", baseDps: 14, attacksPerSec: 1.2, fireCost: 0, waterCost: 20, earthCost: 10, windCost: 0, heartCost: 5, costScale: 1.22, desc: "Channels flowing Water mana every second." },
         { id: "u_bard", name: "College of Lore Bard", emoji: "🪕", element: "heart", baseDps: 16, attacksPerSec: 1.5, fireCost: 10, waterCost: 10, earthCost: 0, windCost: 10, heartCost: 15, costScale: 1.25, desc: "Inspires the party & generates Heart mana." },
-        { id: "u_paladin", name: "Oath of Ancients Paladin", emoji: "🛡️", element: "earth", baseDps: 55, attacksPerSec: 1.1, fireCost: 25, waterCost: 25, earthCost: 45, windCost: 15, heartCost: 25, costScale: 1.28, desc: "5-color champion smiting tyrants." }
+        { id: "u_paladin", name: "Oath of Ancients Paladin", emoji: "🛡️", element: "earth", baseDps: 55, attacksPerSec: 1.1, fireCost: 25, waterCost: 25, earthCost: 45, windCost: 15, heartCost: 25, costScale: 1.28, desc: "5-color champion smiting tyrants." },
+        { id: "u_druid", name: "Circle of Life Druid", emoji: "🌿", element: "heart", baseDps: 0, attacksPerSec: 0, fireCost: 0, waterCost: 15, earthCost: 20, windCost: 0, heartCost: 30, costScale: 1.26, desc: "Generates +0.5 💖 Heart Mana/sec per druid. No DPS.", isHealer: true, heartGenPerSec: 0.5 }
       ],
       upgrades: [
         { id: "up_str1", name: "Whetstone & Greatsword", statTarget: "STR", bonusAmount: 2, fireCost: 12, waterCost: 0, earthCost: 6, windCost: 0, heartCost: 0, costScale: 1.32, desc: "+2 STR (Increases Click Damage)" },
@@ -1034,6 +1094,7 @@
         { id: "aug_necro", name: "Necromancy 101", tier: "Gold", effectType: "ZOMBIE_ON_KILL", effectValue: 0.15, fireCost: 0, waterCost: 20, earthCost: 20, windCost: 0, heartCost: 10, desc: "15% chance on slaying a monster to raise a zombie ally that attacks for 15 seconds." },
         { id: "aug_deck", name: "Deck of Many Things", tier: "Prismatic", effectType: "DECK_OF_MANY", effectValue: 3, fireCost: 40, waterCost: 40, earthCost: 40, windCost: 40, heartCost: 40, desc: "Immediately grants 3 random Gold-tier Augments for free — but all monsters gain +50% HP!" },
         { id: "aug_multiclass", name: "Multiclass Madness", tier: "Prismatic", effectType: "DOUBLE_AUGMENT_VALUES", effectValue: 2, fireCost: 45, waterCost: 45, earthCost: 45, windCost: 45, heartCost: 30, desc: "Doubles the passive bonus value of ALL your other active Augments." },
+        { id: "aug_steady", name: "Steady Hands", tier: "Iron", effectType: "KEEP_COMBO_ON_FUMBLE", effectValue: 1, fireCost: 12, waterCost: 0, earthCost: 8, windCost: 10, heartCost: 0, desc: "Critical Fumbles no longer reset your click combo counter." },
         { id: "aug_fortune", name: "Fortune's Favor", tier: "Gold", effectType: "GOLDEN_D20_BOOST", effectValue: 2, fireCost: 20, waterCost: 20, earthCost: 0, windCost: 0, heartCost: 15, desc: "Wandering d20s spawn 2x more often and their buffs last 50% longer!" }
       ],
       encounters: [
@@ -1056,6 +1117,16 @@
         { id: "qi_warrior_medal",name: "Warrior's Medal",       emoji: "🏅", rarity: "Rare",     sellElement: "earth", sellValue: 85,  effectType: "ITEM_ALL_DAMAGE",   effectValue: 0.15, desc: "+15% to all damage (clicks & party)." },
         { id: "qi_rogue_dagger", name: "Rogue's Dagger",        emoji: "🗡️", rarity: "Uncommon", sellElement: "wind",  sellValue: 55,  effectType: "ITEM_CLICK_DMG",    effectValue: 3,    desc: "+3 flat click damage." }
       ],
+      alchemyRecipes: [
+        { id: "alch_f2w", name: "Fire to Water",     inputEl: "fire",  inputAmt: 30, outputEl: "water", outputAmt: 20, desc: "Transmute 30 🔥 into 20 💧 (33% loss)" },
+        { id: "alch_f2e", name: "Fire to Earth",     inputEl: "fire",  inputAmt: 30, outputEl: "earth", outputAmt: 20, desc: "Transmute 30 🔥 into 20 ⛰️ (33% loss)" },
+        { id: "alch_w2h", name: "Water to Heart",    inputEl: "water", inputAmt: 30, outputEl: "heart", outputAmt: 18, desc: "Transmute 30 💧 into 18 💖 (40% loss)" },
+        { id: "alch_e2h", name: "Earth to Heart",    inputEl: "earth", inputAmt: 30, outputEl: "heart", outputAmt: 18, desc: "Transmute 30 ⛰️ into 18 💖 (40% loss)" },
+        { id: "alch_wi2f",name: "Wind to Fire",      inputEl: "wind",  inputAmt: 30, outputEl: "fire",  outputAmt: 20, desc: "Transmute 30 🌪️ into 20 🔥 (33% loss)" },
+        { id: "alch_h2wi",name: "Heart to Wind",     inputEl: "heart", inputAmt: 25, outputEl: "wind",  outputAmt: 15, desc: "Transmute 25 💖 into 15 🌪️ (40% loss)" },
+        { id: "alch_e2w", name: "Earth to Water",    inputEl: "earth", inputAmt: 30, outputEl: "water", outputAmt: 20, desc: "Transmute 30 ⛰️ into 20 💧 (33% loss)" },
+        { id: "alch_wi2h",name: "Wind to Heart",     inputEl: "wind",  inputAmt: 30, outputEl: "heart", outputAmt: 18, desc: "Transmute 30 🌪️ into 18 💖 (40% loss)" }
+      ],
       goldenD20Buffs: [
         { id: "mana_burst",   name: "Mana Burst",        weight: 25, desc: "+60-120 of a random element",                 manaAmtMin: 60, manaAmtMax: 120 },
         { id: "click_frenzy", name: "Click Frenzy",      weight: 20, desc: "7x click damage",                              dmgMult: 7, durationSec: 13 },
@@ -1074,6 +1145,7 @@
         { id: "perk_veteran_commander", name: "Veteran Commander", renownCost: 8, effectType: "PARTY_DPS_MULT", effectValue: 0.25, desc: "+25% to all Party Hireling DPS, permanently." },
         { id: "perk_elemental_affinity", name: "Elemental Affinity", renownCost: 10, effectType: "ELEM_GEN_MULT", effectValue: 0.20, desc: "+20% to all elemental mana generation (passive rates & on-click gains)." },
         { id: "perk_critical_ascendant", name: "Critical Ascendant", renownCost: 12, effectType: "CRIT_MULT_FLAT", effectValue: 1, desc: "+1x to your Critical Hit multiplier permanently (5x → 6x, or higher)." },
+        { id: "perk_black_market", name: "Black Market Access", renownCost: 10, effectType: "BLACK_MARKET", effectValue: 1, desc: "Unlocks the Black Market in the Pawn Shop — transmute mana types at a loss!" },
         { id: "perk_renown_mastery", name: "Renown Mastery", renownCost: 15, effectType: "RENOWN_MULT", effectValue: 0.50, desc: "+50% Heroic Renown gained each time you Retire to the Tavern." }
       ]
     };
@@ -1153,6 +1225,8 @@
       market: { fighters: [], portfolio: {}, log: [], initialized: false },
       // Wandering Golden d20 (Cookie Clicker style random buff)
       goldenD20: { active: false, nextSpawnAt: 0, expiresAt: 0, clicked: 0 },
+      // Black Market alchemy unlocked recipes
+      alchemyRecipes: [],
       // Quest item inventory (array of item instance objects: {uid, itemId})
       inventory: [],
       // Tavern pawn shop rotating stock (refreshes periodically)
@@ -1661,6 +1735,13 @@
         setFumbleStun(stunMs);
         logCombat(`🎲 Rolled NAT 1! Critical Fumble — stunned briefly!`, "text-red-400 font-bold");
         spawnFloatingText("FUMBLE! (1)", "text-red-400", event && event.clientX, event && event.clientY);
+        // Reset combo on fumble unless Steady Hands augment is active
+        if (!hasAugment("aug_steady")) {
+          state.combo = 0;
+          spawnFloatingText("Combo Lost!", "text-red-300 text-xs", event && event.clientX, event && event.clientY);
+        } else {
+          logCombat("🤲 Steady Hands! Combo preserved despite fumble!", "text-emerald-300");
+        }
         updateHeaderAndStatsUI();
         return;
       }
@@ -1814,6 +1895,14 @@
         updateAugmentAlertButtons();
         triggerTutorialStep("step_augments");
         showToast(`✨ Wave ${defeatedWave} cleared! 1-of-3 Augment Draft unlocked!`, "success");
+      }
+      // Boss wave: unlock alchemy recipe every 10 waves (if Black Market unlocked)
+      if (defeatedWave % 10 === 0 && hasBlackMarket()) {
+        const lockedRecipes = GAME_DB.alchemyRecipes.filter(r => !state.alchemyRecipes.includes(r.id));
+        if (lockedRecipes.length > 0) {
+          const toUnlock = lockedRecipes[Math.floor(Math.random() * lockedRecipes.length)];
+          unlockAlchemyRecipe(toUnlock.id);
+        }
       }
 
       spawnMonsterForWave(state.wave);
@@ -2354,8 +2443,12 @@
 
       for (const unit of GAME_DB.units) {
         const count = state.ownedUnits[unit.id] || 0;
-        if (count > 0 && rates[unit.element] !== undefined) {
-          rates[unit.element] += count * 0.35;
+        if (count > 0) {
+          if (unit.isHealer) {
+            rates.heart += count * (Number(unit.heartGenPerSec) || 0);
+          } else if (rates[unit.element] !== undefined) {
+            rates[unit.element] += count * 0.35;
+          }
         }
       }
       state.rates = rates;
@@ -2436,25 +2529,47 @@
       renderDevTable();
     }
 
+    // Schema templates for each Dev DB table (used when table is empty or adding rows)
+    const DEV_DB_SCHEMAS = {
+      globals:        { key: "new_key", label: "New Setting", value: 0, desc: "Description" },
+      monsters:       { id: "m_new", name: "New Monster", emoji: "👹", element: "earth", baseHp: 50, hpScale: 1.30, dropElement: "earth", dropAmount: 5 },
+      units:          { id: "u_new", name: "New Hireling", emoji: "⚔️", element: "earth", baseDps: 10, attacksPerSec: 1.0, fireCost: 10, waterCost: 0, earthCost: 10, windCost: 0, heartCost: 0, costScale: 1.20, desc: "Description" },
+      upgrades:       { id: "up_new", name: "New Upgrade", statTarget: "STR", bonusAmount: 2, fireCost: 10, waterCost: 0, earthCost: 10, windCost: 0, heartCost: 0, costScale: 1.30, desc: "Description" },
+      augments:       { id: "aug_new", name: "New Augment", tier: "Iron", effectType: "DOUBLE_CLICK", effectValue: 1, fireCost: 10, waterCost: 0, earthCost: 10, windCost: 0, heartCost: 0, desc: "Description" },
+      encounters:     { id: "enc_new", title: "New Encounter", prompt: "Description", stat1: "DEX", dc1: 13, label1: "Action 1", stat2: "STR", dc2: 15, label2: "Action 2", rewardHeart: 12, buffDmgMult: 2.0, buffSec: 25, item1: "", item2: "" },
+      prestigePerks:  { id: "perk_new", name: "New Perk", renownCost: 5, effectType: "ALL_DAMAGE_MULT", effectValue: 0.10, desc: "Description" },
+      questItems:     { id: "qi_new", name: "New Item", emoji: "📦", rarity: "Common", sellElement: "earth", sellValue: 20, effectType: "ITEM_CLICK_DMG", effectValue: 1, desc: "Description" },
+      goldenD20Buffs: { id: "buff_new", name: "New Buff", weight: 15, desc: "Description", durationSec: 10 },
+      alchemyRecipes: { id: "alch_new", name: "New Recipe", inputEl: "fire", inputAmt: 30, outputEl: "water", outputAmt: 20, desc: "Description" }
+    };
+
     function renderDevTable() {
       const tableKey = state.activeDevTab;
       const rows = GAME_DB[tableKey] || [];
       const thead = document.getElementById("dev-table-head");
       const tbody = document.getElementById("dev-table-body");
+      const schema = DEV_DB_SCHEMAS[tableKey];
 
-      if (rows.length === 0) {
+      if (rows.length === 0 && !schema) {
         thead.innerHTML = "";
-        tbody.innerHTML = `<tr><td class="p-4 text-zinc-400">No rows in ${tableKey}. Click "+ Add Row" to create one.</td></tr>`;
+        tbody.innerHTML = `<tr><td class="p-4 text-zinc-400">No rows in ${tableKey}.</td></tr>`;
         return;
       }
 
-      const columns = Object.keys(rows[0]);
+      // Use schema columns if table is empty, otherwise use first row's columns
+      const columns = rows.length > 0 ? Object.keys(rows[0]) : Object.keys(schema);
+
       thead.innerHTML = `
         <tr>
           ${columns.map(col => `<th class="p-2 border-r border-zinc-800">${col}</th>`).join("")}
           ${tableKey !== "globals" ? `<th class="p-2 text-center">Actions</th>` : ""}
         </tr>
       `;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${columns.length + 1}" class="p-4 text-zinc-400 text-center">No rows in ${tableKey}. Click "+ Add Row" to create one.</td></tr>`;
+        return;
+      }
 
       tbody.innerHTML = rows.map((row, rowIndex) => {
         const cells = columns.map(col => {
@@ -2495,7 +2610,14 @@
     function devAddRow() {
       const tableKey = state.activeDevTab;
       if (tableKey === "globals") return;
-      const template = GAME_DB[tableKey][0];
+      // Use first row as template, or fall back to schema if table is empty
+      const template = (GAME_DB[tableKey] && GAME_DB[tableKey].length > 0) ? GAME_DB[tableKey][0] : DEV_DB_SCHEMAS[tableKey];
+      if (!template) {
+        showToast(`No schema for ${tableKey}!`, "error");
+        return;
+      }
+      // Ensure the table array exists
+      if (!GAME_DB[tableKey]) GAME_DB[tableKey] = [];
       const newRow = {};
       for (const [k, v] of Object.entries(template)) {
         if (k === "id") {
@@ -2513,10 +2635,7 @@
     }
 
     function devDeleteRow(tableKey, rowIndex) {
-      if (GAME_DB[tableKey].length <= 1) {
-        showToast("Cannot delete the last remaining row in a table!", "error");
-        return;
-      }
+      if (!GAME_DB[tableKey] || GAME_DB[tableKey].length === 0) return;
       GAME_DB[tableKey].splice(rowIndex, 1);
       renderDevTable();
       updateAllUI();
@@ -2529,6 +2648,14 @@
       }
       updateAllUI();
       showToast("+500 to all 5 Elemental Mana pools!", "success");
+    }
+
+    function devCheatRenown() {
+      state.prestige.renown += 20;
+      state.prestige.totalRenownEarned += 20;
+      saveGameToLocal(false);
+      updateAllUI();
+      showToast("+20 Heroic Renown granted!", "success");
     }
 
     function exportGameDB() {
@@ -2669,6 +2796,8 @@
       renderInventoryBar();
       renderShop();
       updateAugmentAlertButtons();
+      updateManaWallet();
+      checkManaWalletVisibility();
       updateTutorialToggleUI();
       // Refresh prestige modal live if it is open
       const pm = document.getElementById("prestige-modal");
@@ -2727,6 +2856,16 @@
           addMana(el, state.rates[el] * dt);
         }
       }
+      // Druid Healer passive heart generation
+      for (const unit of GAME_DB.units) {
+        if (unit.isHealer) {
+          const count = state.ownedUnits[unit.id] || 0;
+          if (count > 0) {
+            const heartGen = Number(unit.heartGenPerSec) || 0;
+            if (heartGen > 0) addMana("heart", heartGen * count * dt);
+          }
+        }
+      }
 
       // Tutorial Pop-up 10-second countdown bar update
       updateTutorialPopupTimer();
@@ -2767,6 +2906,8 @@
       }
 
       updateHeaderAndStatsUI();
+      updateManaWallet();
+      checkManaWalletVisibility();
     }
 
     /*************************************************************************
@@ -3019,6 +3160,7 @@
       state.actionSurgeUntil = 0;
       state.actionSurgeClicksMod = 0;
       state.zombieAllies = [];
+      state.alchemyRecipes = [];
 
       // Apply prestige startup bonuses (Tavern Owner perk)
       applyPrestigeStartup();
@@ -4433,8 +4575,109 @@
             <div class="space-y-2">${shopHtml || '<div class="text-xs text-zinc-500 italic text-center py-2">No stock right now. Check back soon!</div>'}</div>
             <button onclick="refreshShopStock();renderPawnShop();" class="mt-3 w-full text-[10px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 py-1.5 rounded cursor-pointer">🔄 Force Refresh (free)</button>
           </div>
+
+        <!-- Black Market (Alchemy) — only if prestige perk owned -->
+        ${hasBlackMarket() ? `
+        <div class="bg-zinc-950 border border-fuchsia-500/40 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-display text-sm font-bold text-fuchsia-300">⚗️ Black Market &mdash; Alchemy</h3>
+            <span class="text-[10px] font-mono-code text-zinc-400">${state.alchemyRecipes.length}/${GAME_DB.alchemyRecipes.length} recipes</span>
+          </div>
+          <p class="text-[10px] text-zinc-500 mb-2">Transmute mana types at a loss. Recipes unlock as boss rewards.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${GAME_DB.alchemyRecipes.map(r => {
+              const inMeta = ELEMENT_META[r.inputEl];
+              const outMeta = ELEMENT_META[r.outputEl];
+              const unlocked = state.alchemyRecipes.includes(r.id);
+              const canAfford = (state.mana[r.inputEl] || 0) >= (Number(r.inputAmt) || 0);
+              return `<div class="bg-zinc-900 border ${unlocked ? "border-fuchsia-500/30" : "border-zinc-800 opacity-50"} rounded-lg p-2 flex items-center justify-between gap-2">
+                <div class="text-[10px]">
+                  <div class="font-bold ${unlocked ? "text-fuchsia-300" : "text-zinc-500"}">${unlocked ? r.name : "🔒 Locked"}</div>
+                  <div class="text-zinc-400">${unlocked ? r.desc : "Unlock via boss rewards"}</div>
+                </div>
+                ${unlocked ? `<button onclick="doAlchemy('${r.id}')" ${!canAfford ? "disabled" : ""} class="text-[10px] font-bold px-2 py-1 rounded shrink-0 ${canAfford ? "bg-fuchsia-700 hover:bg-fuchsia-600 text-white cursor-pointer" : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed"}">
+                  ${r.inputAmt} ${inMeta.emoji}→${r.outputAmt} ${outMeta.emoji}
+                </button>` : `<span class="text-[10px] text-zinc-600">🔒</span>`}
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+        ` : ""}
         </div>
       `;
+    }
+
+
+    /*************************************************************************
+     * BLACK MARKET ALCHEMY — transmute mana types (prestige perk unlock)
+     *************************************************************************/
+    function hasBlackMarket() {
+      return hasPerk("perk_black_market");
+    }
+
+    function doAlchemy(recipeId) {
+      const recipe = GAME_DB.alchemyRecipes.find(r => r.id === recipeId);
+      if (!recipe) return;
+      if (!state.alchemyRecipes.includes(recipeId)) {
+        showToast("Recipe not unlocked yet! Defeat bosses to unlock alchemy recipes.", "error");
+        return;
+      }
+      const inMeta = ELEMENT_META[recipe.inputEl];
+      const outMeta = ELEMENT_META[recipe.outputEl];
+      const inAmt = Number(recipe.inputAmt) || 0;
+      const outAmt = Number(recipe.outputAmt) || 0;
+      if ((state.mana[recipe.inputEl] || 0) < inAmt) {
+        showToast(`Need ${inAmt} ${inMeta.emoji}!`, "error");
+        return;
+      }
+      state.mana[recipe.inputEl] -= inAmt;
+      addMana(recipe.outputEl, outAmt);
+      logCombat(`⚗️ Alchemy: ${inAmt} ${inMeta.emoji} → ${outAmt} ${outMeta.emoji}!`, "text-fuchsia-300");
+      showToast(`⚗️ ${inAmt} ${inMeta.emoji} → ${outAmt} ${outMeta.emoji}!`, "success");
+      saveGameToLocal(false);
+      renderPawnShop();
+      updateHeaderAndStatsUI();
+    }
+
+    function unlockAlchemyRecipe(recipeId) {
+      if (!state.alchemyRecipes.includes(recipeId)) {
+        state.alchemyRecipes.push(recipeId);
+        const recipe = GAME_DB.alchemyRecipes.find(r => r.id === recipeId);
+        if (recipe) {
+          logCombat(`🔓 Alchemy Recipe unlocked: ${recipe.name}!`, "text-fuchsia-300 font-bold");
+          showToast(`🔓 New alchemy recipe: ${recipe.name}!`, "success");
+        }
+        saveGameToLocal(false);
+      }
+    }
+
+
+    /*************************************************************************
+     * PWA INSTALL — Download as App
+     *************************************************************************/
+    let pwaInstallEvent = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      pwaInstallEvent = e;
+      const card = document.getElementById("pwa-install-card");
+      if (card) card.classList.remove("hidden");
+      logCombat("📱 App install available! Click Install in Settings.", "text-sky-300");
+    });
+
+    function installPWA() {
+      if (!pwaInstallEvent) {
+        showToast("App install not available in this browser. Use your browser menu → 'Install app' or 'Add to Home Screen'.", "info");
+        return;
+      }
+      pwaInstallEvent.prompt();
+      pwaInstallEvent.userChoice.then((choice) => {
+        if (choice.outcome === "accepted") {
+          showToast("📱 App installed! Check your home screen.", "success");
+        }
+        pwaInstallEvent = null;
+        const card = document.getElementById("pwa-install-card");
+        if (card) card.classList.add("hidden");
+      });
     }
 
     /*************************************************************************
@@ -4476,6 +4719,7 @@
           // Quest item inventory + shop stock
           inventory: state.inventory,
           shopStock: state.shopStock,
+          alchemyRecipes: state.alchemyRecipes,
           // Store remaining duration for active buffs/curses so they restore accurately
           tempEffectsRemaining: state.tempEffects
             .filter(e => e.expiresAt > now)
@@ -4500,7 +4744,14 @@
         throw new Error("Invalid save structure");
       }
       if (parsed.db && parsed.db.globals && parsed.db.monsters && parsed.db.units && parsed.db.augments) {
-        GAME_DB = parsed.db;
+        // Merge: start with defaults, then overlay saved DB so new tables (goldenD20Buffs, questItems) aren't lost
+        const merged = cloneDB(DEFAULT_GAME_DB);
+        for (const key of Object.keys(merged)) {
+          if (parsed.db[key] && Array.isArray(parsed.db[key]) && parsed.db[key].length > 0) {
+            merged[key] = parsed.db[key];
+          }
+        }
+        GAME_DB = merged;
       }
       const s = parsed.state;
       if (s.mana) state.mana = Object.assign({ fire: 0, water: 0, earth: 0, wind: 0, heart: 0 }, s.mana);
@@ -4554,6 +4805,7 @@
       if (s.shopStock && typeof s.shopStock === "object") {
         state.shopStock = Object.assign({ items: [], nextRefreshAt: 0 }, s.shopStock);
       }
+      if (Array.isArray(s.alchemyRecipes)) state.alchemyRecipes = s.alchemyRecipes;
 
       // Restore active buffs/curses
       const now = Date.now();
@@ -4725,6 +4977,33 @@
     }
 
 
+
+    /*************************************************************************
+     * MANA WALLET — always-visible compact mana balance for modals
+     *************************************************************************/
+    function updateManaWallet() {
+      for (const el of ["fire", "water", "earth", "wind", "heart"]) {
+        const wEl = document.getElementById(`wallet-${el}`);
+        if (wEl) wEl.textContent = Math.floor(state.mana[el] || 0);
+      }
+    }
+
+    function checkManaWalletVisibility() {
+      const wallet = document.getElementById("mana-wallet");
+      if (!wallet) return;
+      // Show wallet when any modal is visible
+      const modals = ["augment-modal", "save-modal", "howtoplay-modal", "dev-modal", "prestige-modal", "tavern-modal"];
+      const anyModalOpen = modals.some(id => {
+        const m = document.getElementById(id);
+        return m && !m.classList.contains("hidden");
+      });
+      if (anyModalOpen) {
+        wallet.classList.remove("hidden");
+      } else {
+        wallet.classList.add("hidden");
+      }
+    }
+
     /*************************************************************************
      * MUSIC CONTROLLER — looping background track with volume/mute
      *************************************************************************/
@@ -4808,6 +5087,9 @@
       }
       if (slider) slider.value = Math.round(musicVolume * 100);
       if (label) label.textContent = `${Math.round(musicVolume * 100)}%`;
+      // Sync header speaker icon
+      const headerIcon = document.getElementById("header-music-icon");
+      if (headerIcon) headerIcon.textContent = musicMuted ? "🔇" : "🔊";
     }
 
     window.onload = function() {
@@ -4839,10 +5121,10 @@
 </audio>
 
 <!-- Music Credit Footer -->
-<footer class="fixed bottom-0 left-0 z-30 pointer-events-none">
+<footer class="fixed bottom-0 left-0 z-30">
   <div class="bg-zinc-950/80 backdrop-blur-sm border-t border-r border-amber-500/30 px-3 py-1 rounded-tr-lg">
     <span class="text-[10px] font-mono-code text-zinc-400">🎵 Music by </span>
-    <span class="text-[10px] font-mono-code font-bold text-amber-300">spiderpig_20</span>
+    <a href="https://github.com/rtificr" target="_blank" rel="noopener noreferrer" class="text-[10px] font-mono-code font-bold text-amber-300 hover:text-amber-200 underline decoration-dotted" title="Rust is love, Rust is life">spiderpig_20</a>
   </div>
 </footer>
 
