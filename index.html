@@ -36,7 +36,7 @@
       #mana-wallet > div { flex-direction: row; gap: 0.15rem; padding: 0.1rem 0.3rem; }
     }
 
-    /* ── RESPONSIVE SCALING (v26.12.4-4.1) ── */
+    /* ── RESPONSIVE SCALING (v26.12.4-5) ── */
     /* Compact header on smaller screens */
     @media (max-width: 1280px) {
       header .max-w-\[1600px\] { gap: 0.25rem; }
@@ -157,7 +157,7 @@
           <h1 class="font-display text-base sm:text-lg font-bold tracking-wide text-amber-400 leading-tight">
             CRITICAL ELEMENTS
           </h1>
-          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.4-4.1</span></p>
+          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.4-5</span></p>
         </div>
       </div>
 
@@ -803,7 +803,7 @@
             <span>🏕️ 7. Prestige &mdash; Retire to the Tavern</span>
           </h3>
           <p class="text-xs text-zinc-300">
-            Once you reach <strong>Wave 15</strong>, click the <strong>🏕️ Prestige</strong> button to retire your current campaign. You reset your wave, mana, stats, party, and augments &mdash; but earn <strong class="text-fuchsia-400">Heroic Renown</strong> based on how far you got.
+            Once you reach <strong>Wave 50</strong>, click the <strong>🏕️ Prestige</strong> button to retire your current campaign. You reset your wave, mana, stats, party, and augments &mdash; but earn <strong class="text-fuchsia-400">Heroic Renown</strong> based on how far you got.
           </p>
           <ul class="list-disc list-inside space-y-1 text-zinc-400 text-xs">
             <li><strong class="text-fuchsia-300">Skill Tree:</strong> Spend Renown on 10 permanent perks like <em>Battle Hardened</em> (+15% dmg), <em>Action Surge</em> (frenzy every 100 clicks), <em>Loaded Dice</em> (min DM roll 5), and <em>Critical Ascendant</em> (+1x crit mult).</li>
@@ -1043,60 +1043,60 @@
      *************************************************************************/
     const DEFAULT_GAME_DB = {
       globals: [
-        { key: "baseClickDamage", label: "Base Click Damage", value: 4, desc: "Starting click damage before STR" },
-        { key: "critMultiplier", label: "Critical Hit Multiplier", value: 5, desc: "Damage multiplier on Natural 20" },
+        { key: "baseClickDamage", label: "Base Click Damage", value: 2, desc: "Starting click damage before STR" },
+        { key: "critMultiplier", label: "Critical Hit Multiplier", value: 3, desc: "Damage multiplier on Natural 20" },
         { key: "baseCritThreshold", label: "Base Crit d20 Roll", value: 20, desc: "Minimum d20 roll needed to crit (20 = 5%)" },
         { key: "fumbleStunMs", label: "Fumble Stun Duration (ms)", value: 900, desc: "Stun milliseconds on Natural 1" },
         { key: "wavesPerAugment", label: "Waves Per Augment Draft", value: 5, desc: "How many waves between 1-of-3 Augment drafts" },
-        { key: "encounterIntervalSec", label: "DM Encounter Timer (sec)", value: 35, desc: "Seconds between random DM roleplay events" },
+        { key: "encounterIntervalSec", label: "DM Encounter Timer (sec)", value: 50, desc: "Seconds between random DM roleplay events" },
         { key: "advantageHeartCost", label: "Heart Cost for Advantage", value: 10, desc: "Heart mana spent to roll 2d20 take highest" },
         { key: "rerollWaterCost", label: "Augment Reroll Water Cost", value: 15, desc: "Water cost to reroll the 3 Augment cards" },
         { key: "rerollHeartCost", label: "Augment Reroll Heart Cost", value: 5, desc: "Heart cost to reroll the 3 Augment cards" },
-        { key: "prestigeWaveReq", label: "Prestige Min Wave", value: 15, desc: "Minimum wave reached before Retire to Tavern is allowed" },
+        { key: "prestigeWaveReq", label: "Prestige Min Wave", value: 50, desc: "Minimum wave reached before Retire to Tavern is allowed" },
         { key: "renownPerWave", label: "Renown Per Wave", value: 1, desc: "Base Heroic Renown earned per best wave on retire" },
         { key: "actionSurgeClicks", label: "Action Surge Click Interval", value: 100, desc: "Manual clicks between Action Surge frenzy triggers (needs perk)" },
         { key: "actionSurgeSec", label: "Action Surge Frenzy Sec", value: 5, desc: "Duration of Action Surge frenzy (2x click dmg & mana)" }
       ],
       monsters: [
-        { id: "m_goblin", name: "Goblin Scavenger", emoji: "👺", element: "earth", baseHp: 35, hpScale: 1.28, dropElement: "earth", dropAmount: 4 },
-        { id: "m_imp", name: "Cinder Imp", emoji: "IMP", element: "fire", baseHp: 45, hpScale: 1.30, dropElement: "fire", dropAmount: 5 },
-        { id: "m_ooze", name: "Tidal Slime", emoji: "💧", element: "water", baseHp: 55, hpScale: 1.30, dropElement: "water", dropAmount: 5 },
-        { id: "m_harpy", name: "Gale Harpy", emoji: "🦅", element: "wind", baseHp: 50, hpScale: 1.31, dropElement: "wind", dropAmount: 5 },
-        { id: "m_mimic", name: "Tavern Mimic", emoji: "📦", element: "heart", baseHp: 75, hpScale: 1.33, dropElement: "heart", dropAmount: 4 },
-        { id: "m_owlbear", name: "Raging Owlbear", emoji: "🦉", element: "earth", baseHp: 110, hpScale: 1.34, dropElement: "earth", dropAmount: 9 },
-        { id: "m_beholder", name: "Eye Tyrant", emoji: "👁️", element: "water", baseHp: 180, hpScale: 1.36, dropElement: "heart", dropAmount: 8 },
-        { id: "m_dragon", name: "Ancient Red Wyrm", emoji: "🐉", element: "fire", baseHp: 300, hpScale: 1.40, dropElement: "fire", dropAmount: 18 }
+        { id: "m_goblin", name: "Goblin Scavenger", emoji: "👺", element: "earth", baseHp: 50, hpScale: 1.35, dropElement: "earth", dropAmount: 6 },
+        { id: "m_imp", name: "Cinder Imp", emoji: "IMP", element: "fire", baseHp: 65, hpScale: 1.36, dropElement: "fire", dropAmount: 5 },
+        { id: "m_ooze", name: "Tidal Slime", emoji: "💧", element: "water", baseHp: 80, hpScale: 1.36, dropElement: "water", dropAmount: 5 },
+        { id: "m_harpy", name: "Gale Harpy", emoji: "🦅", element: "wind", baseHp: 70, hpScale: 1.37, dropElement: "wind", dropAmount: 5 },
+        { id: "m_mimic", name: "Tavern Mimic", emoji: "📦", element: "heart", baseHp: 110, hpScale: 1.38, dropElement: "heart", dropAmount: 4 },
+        { id: "m_owlbear", name: "Raging Owlbear", emoji: "🦉", element: "earth", baseHp: 160, hpScale: 1.39, dropElement: "earth", dropAmount: 12 },
+        { id: "m_beholder", name: "Eye Tyrant", emoji: "👁️", element: "water", baseHp: 250, hpScale: 1.40, dropElement: "heart", dropAmount: 8 },
+        { id: "m_dragon", name: "Ancient Red Wyrm", emoji: "🐉", element: "fire", baseHp: 420, hpScale: 1.42, dropElement: "fire", dropAmount: 18 }
       ],
       units: [
-        { id: "u_squire", name: "Tavern Squire", emoji: "🗡️", element: "earth", baseDps: 3, attacksPerSec: 1.0, fireCost: 5, waterCost: 0, earthCost: 8, windCost: 0, heartCost: 0, costScale: 1.18, desc: "Steadfast melee swings & Earth synergy." },
-        { id: "u_rogue", name: "Zephyr Rogue", emoji: "🥷", element: "wind", baseDps: 7, attacksPerSec: 2.2, fireCost: 8, waterCost: 0, earthCost: 0, windCost: 12, heartCost: 0, costScale: 1.20, desc: "Rapid strikes that generate Wind combo energy." },
-        { id: "u_pyro", name: "Ember Pyromancer", emoji: "🧙‍♂️", element: "fire", baseDps: 18, attacksPerSec: 0.8, fireCost: 22, waterCost: 8, earthCost: 0, windCost: 0, heartCost: 0, costScale: 1.22, desc: "Hurls scorching firebolts for heavy DPS." },
+        { id: "u_squire", name: "Tavern Squire", emoji: "🗡️", element: "earth", baseDps: 2, attacksPerSec: 1.0, fireCost: 8, waterCost: 0, earthCost: 6, windCost: 0, heartCost: 0, costScale: 1.18, desc: "Steadfast melee swings & Earth synergy." },
+        { id: "u_rogue", name: "Zephyr Rogue", emoji: "🥷", element: "wind", baseDps: 5, attacksPerSec: 2.2, fireCost: 12, waterCost: 0, earthCost: 0, windCost: 10, heartCost: 0, costScale: 1.20, desc: "Rapid strikes that generate Wind combo energy." },
+        { id: "u_pyro", name: "Ember Pyromancer", emoji: "🧙‍♂️", element: "fire", baseDps: 14, attacksPerSec: 0.8, fireCost: 30, waterCost: 10, earthCost: 0, windCost: 0, heartCost: 0, costScale: 1.22, desc: "Hurls scorching firebolts for heavy DPS." },
         { id: "u_tide", name: "Tidecaller Cleric", emoji: "🧜‍♀️", element: "water", baseDps: 14, attacksPerSec: 1.2, fireCost: 0, waterCost: 20, earthCost: 10, windCost: 0, heartCost: 5, costScale: 1.22, desc: "Channels flowing Water mana every second." },
         { id: "u_bard", name: "College of Lore Bard", emoji: "🪕", element: "heart", baseDps: 16, attacksPerSec: 1.5, fireCost: 10, waterCost: 10, earthCost: 0, windCost: 10, heartCost: 15, costScale: 1.25, desc: "Inspires the party & generates Heart mana." },
         { id: "u_paladin", name: "Oath of Ancients Paladin", emoji: "🛡️", element: "earth", baseDps: 55, attacksPerSec: 1.1, fireCost: 25, waterCost: 25, earthCost: 45, windCost: 15, heartCost: 25, costScale: 1.28, desc: "5-color champion smiting tyrants." },
         { id: "u_druid", name: "Circle of Life Druid", emoji: "🌿", element: "heart", baseDps: 0, attacksPerSec: 0, fireCost: 0, waterCost: 15, earthCost: 20, windCost: 0, heartCost: 30, costScale: 1.26, desc: "Generates +0.5 💖 Heart Mana/sec per druid. No DPS.", isHealer: true, heartGenPerSec: 0.5 }
       ],
       upgrades: [
-        { id: "up_str1", name: "Whetstone & Greatsword", statTarget: "STR", bonusAmount: 2, fireCost: 12, waterCost: 0, earthCost: 6, windCost: 0, heartCost: 0, costScale: 1.32, desc: "+2 STR (Increases Click Damage)" },
-        { id: "up_dex1", name: "Boots of Elvenkind", statTarget: "DEX", bonusAmount: 2, fireCost: 0, waterCost: 0, earthCost: 0, windCost: 14, heartCost: 0, costScale: 1.35, desc: "+2 DEX (Improves Crit Range & Attack Speed)" },
-        { id: "up_con1", name: "Dwarven Plate Mail", statTarget: "CON", bonusAmount: 2, fireCost: 0, waterCost: 6, earthCost: 14, windCost: 0, heartCost: 0, costScale: 1.32, desc: "+2 CON (Reduces Fumble stun & boosts Earth)" },
-        { id: "up_cha1", name: "Signet of the Silver Tongue", statTarget: "CHA", bonusAmount: 2, fireCost: 0, waterCost: 8, earthCost: 0, windCost: 0, heartCost: 8, costScale: 1.38, desc: "+2 CHA (Discounts Shop & boosts DM rolls)" },
+        { id: "up_str1", name: "Strength ASI", statTarget: "STR", bonusAmount: 1, fireCost: 15, waterCost: 0, earthCost: 10, windCost: 0, heartCost: 0, costScale: 1.45, desc: "+1 STR (D&D Ability Score Improvement, max 20)" },
+        { id: "up_dex1", name: "Dexterity ASI", statTarget: "DEX", bonusAmount: 1, fireCost: 0, waterCost: 0, earthCost: 0, windCost: 18, heartCost: 0, costScale: 1.45, desc: "+1 DEX (D&D Ability Score Improvement, max 20)" },
+        { id: "up_con1", name: "Constitution ASI", statTarget: "CON", bonusAmount: 1, fireCost: 0, waterCost: 8, earthCost: 12, windCost: 0, heartCost: 0, costScale: 1.45, desc: "+1 CON (D&D Ability Score Improvement, max 20)" },
+        { id: "up_cha1", name: "Charisma ASI", statTarget: "CHA", bonusAmount: 1, fireCost: 0, waterCost: 10, earthCost: 0, windCost: 0, heartCost: 10, costScale: 1.45, desc: "+1 CHA (D&D Ability Score Improvement, max 20)" },
         { id: "up_arcane", name: "Leyline Conduit", statTarget: "WATER_GEN", bonusAmount: 1.5, fireCost: 5, waterCost: 18, earthCost: 5, windCost: 5, heartCost: 0, costScale: 1.40, desc: "+1.5 Passive Water Mana/sec" }
       ],
       augments: [
         { id: "aug_dual", name: "Dual Wielder", tier: "Iron", effectType: "DOUBLE_CLICK", effectValue: 0.6, fireCost: 18, waterCost: 0, earthCost: 0, windCost: 12, heartCost: 0, desc: "Manual clicks strike a second time for 60% damage." },
         { id: "aug_sneak", name: "Assassinate: Sneak Attack", tier: "Gold", effectType: "FIFTH_CRIT", effectValue: 1, fireCost: 25, waterCost: 0, earthCost: 0, windCost: 25, heartCost: 0, desc: "Every 5th manual click is a guaranteed Critical Hit!" },
         { id: "aug_silver", name: "Silver Tongue Merchant", tier: "Iron", effectType: "COST_REDUCTION", effectValue: 0.20, fireCost: 0, waterCost: 10, earthCost: 0, windCost: 0, heartCost: 12, desc: "Reduces all Party & Gear elemental costs by 20%." },
-        { id: "aug_cleave", name: "Great Weapon Cleave", tier: "Iron", effectType: "OVERKILL_CARRY", effectValue: 0.75, fireCost: 20, waterCost: 0, earthCost: 15, windCost: 0, heartCost: 0, desc: "75% of overkill damage carries over to the next monster." },
-        { id: "aug_lucky", name: "Halfling Luck", tier: "Gold", effectType: "NO_FUMBLE", effectValue: 1, fireCost: 0, waterCost: 15, earthCost: 15, windCost: 0, heartCost: 15, desc: "Rerolls Natural 1s! You can never Critical Fumble." },
+        { id: "aug_cleave", name: "Great Weapon Cleave", tier: "Iron", effectType: "OVERKILL_CARRY", effectValue: 0.75, fireCost: 20, waterCost: 0, earthCost: 10, windCost: 0, heartCost: 0, desc: "75% of overkill damage carries over to the next monster." },
+        { id: "aug_lucky", name: "Halfling Luck", tier: "Gold", effectType: "NO_FUMBLE", effectValue: 1, fireCost: 0, waterCost: 15, earthCost: 10, windCost: 0, heartCost: 15, desc: "Rerolls Natural 1s! You can never Critical Fumble." },
         { id: "aug_wild", name: "Wild Magic Surge", tier: "Gold", effectType: "CRIT_FIREBALL", effectValue: 12, fireCost: 30, waterCost: 25, earthCost: 0, windCost: 0, heartCost: 0, desc: "Critical Hits unleash a Fireball dealing 12x Click DMG + 3 Water." },
-        { id: "aug_brawler", name: "Tavern Brawler", tier: "Gold", effectType: "STR_TO_DPS", effectValue: 1.5, fireCost: 25, waterCost: 0, earthCost: 25, windCost: 0, heartCost: 0, desc: "Your STR score also adds +1.5x STR directly to Party DPS." },
+        { id: "aug_brawler", name: "Tavern Brawler", tier: "Gold", effectType: "STR_TO_DPS", effectValue: 1.5, fireCost: 25, waterCost: 0, earthCost: 18, windCost: 0, heartCost: 0, desc: "Your STR score also adds +1.5x STR directly to Party DPS." },
         { id: "aug_loaded", name: "Loaded d20", tier: "Gold", effectType: "DM_ROLL_BONUS", effectValue: 4, fireCost: 0, waterCost: 15, earthCost: 0, windCost: 0, heartCost: 20, desc: "Gain a permanent +4 bonus to all Dungeon Master d20 checks." },
         { id: "aug_haste", name: "Action Economy Broken", tier: "Prismatic", effectType: "PARTY_HASTE", effectValue: 2.0, fireCost: 35, waterCost: 35, earthCost: 0, windCost: 45, heartCost: 15, desc: "Doubles all Party Hireling attack speed and DPS!" },
         { id: "aug_fiend", name: "Pact of the Archfiend", tier: "Prismatic", effectType: "MEGA_CRIT", effectValue: 15, fireCost: 50, waterCost: 0, earthCost: 20, windCost: 20, heartCost: 20, desc: "Critical Hits deal 15x damage instead of base multiplier!" },
         { id: "aug_prism", name: "Chromatic Convergence", tier: "Prismatic", effectType: "ALL_ELEMENT_GEN", effectValue: 2, fireCost: 30, waterCost: 30, earthCost: 30, windCost: 30, heartCost: 30, desc: "Generates +2 of EVERY element (Fire, Water, Earth, Wind, Heart) per second!" },
         { id: "aug_bardic", name: "Grand Bardic Finale", tier: "Iron", effectType: "HEART_ON_KILL", effectValue: 2, fireCost: 0, waterCost: 10, earthCost: 0, windCost: 10, heartCost: 10, desc: "Slaying any monster grants +2 💖 Heart Mana." },
-        { id: "aug_savage", name: "Savage Attacker", tier: "Iron", effectType: "REROLL_CLICK", effectValue: 0.5, fireCost: 14, waterCost: 0, earthCost: 8, windCost: 0, heartCost: 0, desc: "Rerolls your click damage if it lands below 50% of base; keeps the higher roll." },
+        { id: "aug_savage", name: "Savage Attacker", tier: "Iron", effectType: "REROLL_CLICK", effectValue: 0.5, fireCost: 14, waterCost: 0, earthCost: 6, windCost: 0, heartCost: 0, desc: "Rerolls your click damage if it lands below 50% of base; keeps the higher roll." },
         { id: "aug_piercer", name: "Elemental Piercer", tier: "Iron", effectType: "ELEM_ON_HIT", effectValue: 1, fireCost: 10, waterCost: 0, earthCost: 0, windCost: 10, heartCost: 0, desc: "Every manual click also generates +1 of the current monster's element." },
         { id: "aug_keen", name: "Keen Mind", tier: "Iron", effectType: "DM_BONUS_PER_AUG", effectValue: 1, fireCost: 0, waterCost: 12, earthCost: 0, windCost: 0, heartCost: 8, desc: "+1 to all Dungeon Master d20 checks for every Augment you own (including this one)." },
         { id: "aug_evasion", name: "Evasion", tier: "Gold", effectType: "FUMBLE_DODGE", effectValue: 0.40, fireCost: 0, waterCost: 18, earthCost: 0, windCost: 18, heartCost: 10, desc: "40% chance to completely ignore a Critical Fumble stun." },
@@ -1104,7 +1104,7 @@
         { id: "aug_necro", name: "Necromancy 101", tier: "Gold", effectType: "ZOMBIE_ON_KILL", effectValue: 0.15, fireCost: 0, waterCost: 20, earthCost: 20, windCost: 0, heartCost: 10, desc: "15% chance on slaying a monster to raise a zombie ally that attacks for 15 seconds." },
         { id: "aug_deck", name: "Deck of Many Things", tier: "Prismatic", effectType: "DECK_OF_MANY", effectValue: 3, fireCost: 40, waterCost: 40, earthCost: 40, windCost: 40, heartCost: 40, desc: "Immediately grants 3 random Gold-tier Augments for free — but all monsters gain +50% HP!" },
         { id: "aug_multiclass", name: "Multiclass Madness", tier: "Prismatic", effectType: "DOUBLE_AUGMENT_VALUES", effectValue: 2, fireCost: 45, waterCost: 45, earthCost: 45, windCost: 45, heartCost: 30, desc: "Doubles the passive bonus value of ALL your other active Augments." },
-        { id: "aug_steady", name: "Steady Hands", tier: "Iron", effectType: "KEEP_COMBO_ON_FUMBLE", effectValue: 1, fireCost: 12, waterCost: 0, earthCost: 8, windCost: 10, heartCost: 0, desc: "Critical Fumbles no longer reset your click combo counter." },
+        { id: "aug_steady", name: "Steady Hands", tier: "Iron", effectType: "KEEP_COMBO_ON_FUMBLE", effectValue: 1, fireCost: 12, waterCost: 0, earthCost: 6, windCost: 10, heartCost: 0, desc: "Critical Fumbles no longer reset your click combo counter." },
         { id: "aug_fortune", name: "Fortune's Favor", tier: "Gold", effectType: "GOLDEN_D20_BOOST", effectValue: 2, fireCost: 20, waterCost: 20, earthCost: 0, windCost: 0, heartCost: 15, desc: "Wandering d20s spawn 2x more often and their buffs last 50% longer!" }
       ],
       encounters: [
@@ -1512,7 +1512,7 @@
 
     function getClickDamage() {
       const base = getGlobal("baseClickDamage");
-      const strBonus = (state.stats.STR - 10) * 1.5 + Math.max(0, getStatMod("STR")) * 2;
+      const strBonus = (state.stats.STR - 10) * 1.0 + Math.max(0, getStatMod("STR")) * 1.0;
       const surgeMult = getActionSurgeClickMult();
       const frenzyMult = isClickFrenzyActive() ? 7 : 1;
       const itemClickFlat = getItemValue("ITEM_CLICK_DMG");
@@ -1767,7 +1767,7 @@
       // Savage Attacker augment: reroll base damage if below 50% of base stat, keep higher
       const savageThreshold = getAugmentValue("REROLL_CLICK");
       if (savageThreshold > 0) {
-        const rawBase = getGlobal("baseClickDamage") + (state.stats.STR - 10) * 1.5 + Math.max(0, getStatMod("STR")) * 2;
+        const rawBase = getGlobal("baseClickDamage") + (state.stats.STR - 10) * 1.0 + Math.max(0, getStatMod("STR")) * 1.0;
         const floor = rawBase * savageThreshold;
         if (baseDmg < floor) {
           const reroll = getClickDamage();
@@ -1780,6 +1780,8 @@
       // Fire mana gain on click + bonus on crit
       const fireGain = isCrit ? 3 : 1;
       addMana("fire", fireGain);
+      // Small earth mana gain on every click (helps with earth scarcity)
+      addMana("earth", isCrit ? 2 : 1);
 
       // Elemental Piercer augment: +1 of monster's element per click
       const piercerVal = getAugmentValue("ELEM_ON_HIT");
@@ -1859,7 +1861,7 @@
 
     function handleMonsterDefeated() {
       const template = getCurrentMonsterTemplate();
-      const conBonus = 1 + Math.max(0, getStatMod("CON")) * 0.05;
+      const conBonus = 1 + Math.max(0, getStatMod("CON")) * 0.10;
       const dropEl = ELEMENT_META[template.dropElement] ? template.dropElement : "earth";
       const dropAmt = Math.max(1, Math.round((Number(template.dropAmount) || 4) * conBonus));
 
@@ -2400,6 +2402,9 @@
       updateAllUI();
     }
 
+    const STAT_CAP = 20; // D&D ability score cap
+    const STAT_FLOOR = 8;  // D&D minimum ability score
+
     function buyUpgrade(upgradeId) {
       const upg = GAME_DB.upgrades.find(u => u.id === upgradeId);
       if (!upg) return;
@@ -2409,6 +2414,11 @@
       for (let i = 0; i < buyCount; i++) {
         const costs = getScaledCost(upg, lvl);
         if (!canAffordCosts(costs)) break;
+        // D&D attribute cap: max 20 (ASI style)
+        if (state.stats[upg.statTarget] !== undefined && state.stats[upg.statTarget] >= STAT_CAP) {
+          showToast(`${upg.statTarget} is at the D&D cap of ${STAT_CAP}!`, "info");
+          break;
+        }
         spendCosts(costs);
         lvl++;
         bought++;
@@ -2416,11 +2426,16 @@
         if (upg.statTarget === "WATER_GEN") {
           state.bonusWaterGen += bonus;
         } else if (state.stats[upg.statTarget] !== undefined) {
-          state.stats[upg.statTarget] += bonus;
+          state.stats[upg.statTarget] = Math.min(STAT_CAP, state.stats[upg.statTarget] + bonus);
         }
       }
       if (bought === 0) {
-        showToast("Not enough Elemental Mana!", "error");
+        // Check if it was a cap issue vs mana issue
+        if (state.stats[upg.statTarget] !== undefined && state.stats[upg.statTarget] >= STAT_CAP) {
+          showToast(`${upg.statTarget} has reached the D&D cap of ${STAT_CAP}!`, "info");
+        } else {
+          showToast("Not enough Elemental Mana!", "error");
+        }
         return;
       }
       state.ownedUpgrades[upg.id] = lvl;
@@ -5487,7 +5502,7 @@
     // ── AUTO VERSION CHECK ───────────────────────────────────────────
     // Fetches version.txt from the GitHub repo to detect new releases.
     // If a newer version is found, shows a toast prompting the player to refresh.
-    const CURRENT_VERSION = "v26.12.4-4.1";
+    const CURRENT_VERSION = "v26.12.4-5";
     let lastVersionCheck = 0;
 
     function checkForNewVersion() {
