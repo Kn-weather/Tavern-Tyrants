@@ -36,7 +36,7 @@
       #mana-wallet > div { flex-direction: row; gap: 0.15rem; padding: 0.1rem 0.3rem; }
     }
 
-    /* ── RESPONSIVE SCALING (v26.12.4-5.2) ── */
+    /* ── RESPONSIVE SCALING (v26.12.5-1) ── */
     /* Compact header on smaller screens */
     @media (max-width: 1280px) {
       header .max-w-\[1600px\] { gap: 0.25rem; }
@@ -157,7 +157,7 @@
           <h1 class="font-display text-base sm:text-lg font-bold tracking-wide text-amber-400 leading-tight">
             CRITICAL ELEMENTS
           </h1>
-          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.4-5.2</span></p>
+          <p class="text-[11px] text-zinc-400 leading-none">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="text-amber-500/70 font-mono-code">v26.12.5-1</span></p>
         </div>
       </div>
 
@@ -1050,8 +1050,8 @@
         { key: "wavesPerAugment", label: "Waves Per Augment Draft", value: 5, desc: "How many waves between 1-of-3 Augment drafts" },
         { key: "encounterIntervalSec", label: "DM Encounter Timer (sec)", value: 50, desc: "Seconds between random DM roleplay events" },
         { key: "advantageHeartCost", label: "Heart Cost for Advantage", value: 10, desc: "Heart mana spent to roll 2d20 take highest" },
-        { key: "rerollWaterCost", label: "Augment Reroll Water Cost", value: 15, desc: "Water cost to reroll the 3 Augment cards" },
-        { key: "rerollHeartCost", label: "Augment Reroll Heart Cost", value: 5, desc: "Heart cost to reroll the 3 Augment cards" },
+        { key: "rerollWaterCost", label: "Augment Reroll Water Cost", value: 200, desc: "Water cost to reroll the 3 Augment cards" },
+        { key: "rerollHeartCost", label: "Augment Reroll Heart Cost", value: 0, desc: "Heart cost to reroll (deprecated — now water only)" },
         { key: "prestigeWaveReq", label: "Prestige Min Wave", value: 50, desc: "Minimum wave reached before Retire to Tavern is allowed" },
         { key: "renownPerWave", label: "Renown Per Wave", value: 1, desc: "Base Heroic Renown earned per best wave on retire" },
         { key: "actionSurgeClicks", label: "Action Surge Click Interval", value: 100, desc: "Manual clicks between Action Surge frenzy triggers (needs perk)" },
@@ -2124,11 +2124,10 @@
         return;
       }
       const wCost = Math.max(0, getGlobal("rerollWaterCost") || 0);
-      const hCost = Math.max(0, getGlobal("rerollHeartCost") || 0);
-      const costs = { fire: 0, water: wCost, earth: 0, wind: 0, heart: hCost };
+      const costs = { fire: 0, water: wCost, earth: 0, wind: 0, heart: 0 };
 
       if (!canAffordCosts(costs)) {
-        showToast(`Need ${wCost} 💧 and ${hCost} 💖 to reroll!`, "error");
+        showToast(`Need ${wCost} 💧 Water Mana to reroll!`, "error");
         return;
       }
       spendCosts(costs);
@@ -2192,10 +2191,9 @@
       }
 
       const wCost = Math.max(0, getGlobal("rerollWaterCost") || 0);
-      const hCost = Math.max(0, getGlobal("rerollHeartCost") || 0);
       const rerollBtn = document.getElementById("btn-reroll-augments");
       if (rerollBtn) {
-        rerollBtn.textContent = `🎲 Reroll (${wCost} 💧, ${hCost} 💖)`;
+        rerollBtn.textContent = `🎲 Reroll (${wCost} 💧)`;
         rerollBtn.disabled = state.draftLocked;
       }
 
@@ -2312,18 +2310,8 @@
      *************************************************************************/
     function switchShopTab(tab) {
       state.activeShopTab = tab;
-      const uBtn = document.getElementById("tab-btn-units");
-      const upBtn = document.getElementById("tab-btn-upgrades");
-      if (uBtn && upBtn) {
-        if (tab === "units") {
-          uBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-zinc-950 cursor-pointer transition";
-          upBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer transition";
-        } else {
-          upBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-zinc-950 cursor-pointer transition";
-          uBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer transition";
-        }
-      }
-      renderShop();
+      // Re-render the tavern hirelings tab to show the correct sub-tab content
+      renderTavernHirelings();
     }
 
     function formatCostChips(costs) {
@@ -2601,7 +2589,7 @@
       const prismGen = getAugmentValue("ALL_ELEMENT_GEN");
       const rates = {
         fire: prismGen,
-        water: 1 + state.bonusWaterGen + prismGen,
+        water: 0.3 + state.bonusWaterGen + prismGen,
         earth: prismGen,
         wind: prismGen,
         heart: prismGen
@@ -2896,7 +2884,7 @@
       const affMult = 1 + getPerkValue("ELEM_GEN_MULT");
       const rates = {
         fire: prismGen,
-        water: 1 + state.bonusWaterGen + prismGen + wellspring,
+        water: 0.3 + state.bonusWaterGen + prismGen + wellspring,
         earth: prismGen,
         wind: prismGen,
         heart: prismGen
@@ -4831,6 +4819,21 @@
       state.shopStock.nextRefreshAt = Date.now() + 120000; // refresh every 2 min
     }
 
+    function forceRefreshShopStock() {
+      const cost = 20000;
+      if ((state.mana.water || 0) < cost) {
+        showToast(`Need ${cost.toLocaleString()} 💧 Water Mana to force refresh!`, "error");
+        return;
+      }
+      state.mana.water -= cost;
+      state.tavernStats.totalWagered += cost;
+      refreshShopStock();
+      renderPawnShop();
+      saveGameToLocal(false);
+      updateHeaderAndStatsUI();
+      showToast("🔄 Pawn shop stock refreshed!", "success");
+    }
+
     function renderPawnShop() {
       const body = document.getElementById("tavern-body");
       if (!body) return;
@@ -4911,7 +4914,7 @@
             </div>
             <p class="text-[10px] text-zinc-500 mb-2">Rotating stock of quest items. Prices are ~1.5x sell value. Buy to keep their passive buffs!</p>
             <div class="space-y-2">${shopHtml || '<div class="text-xs text-zinc-500 italic text-center py-2">No stock right now. Check back soon!</div>'}</div>
-            <button onclick="refreshShopStock();renderPawnShop();" class="mt-3 w-full text-[10px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 py-1.5 rounded cursor-pointer">🔄 Force Refresh (free)</button>
+            <button onclick="forceRefreshShopStock()" class="mt-3 w-full text-[10px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 py-1.5 rounded cursor-pointer">🔄 Force Refresh (20,000 💧)</button>
           </div>
 
         <!-- Black Market (Alchemy) — only if prestige perk owned -->
@@ -5502,7 +5505,7 @@
     // ── AUTO VERSION CHECK ───────────────────────────────────────────
     // Fetches version.txt from the GitHub repo to detect new releases.
     // If a newer version is found, shows a toast prompting the player to refresh.
-    const CURRENT_VERSION = "v26.12.4-5.2";
+    const CURRENT_VERSION = "v26.12.5-1";
     let lastVersionCheck = 0;
 
     function checkForNewVersion() {
