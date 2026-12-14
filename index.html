@@ -59,7 +59,12 @@
   --gold-text: linear-gradient(180deg, #fef3c7 0%, #fbbf24 55%, #b45309 100%);
 }
 
+/* page column: HUD, board, floating widgets (the body no longer carries Tailwind's min-h-screen,
+   so the fit-to-window shell in 10-hud.css can give it a fixed height) */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
@@ -573,15 +578,22 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
 @media (min-width: 1680px) { .brand-title { font-size: 16px; } }
 /* 1360-1439: the single row is tight — the draft call-to-action and the Guide button go short */
 @media (min-width: 1360px) and (max-width: 1439px) { #hud .hud-cta .cta-l, #hud .hud-guide .lbl-s { display: none; } }
-/* 861-979: room for brand + buttons on one line only with the short call-to-action */
-@media (min-width: 861px) and (max-width: 979px) { #hud .hud-cta .cta-l { display: none; } }
-@media (max-width: 860px), (min-width: 980px) and (max-width: 1359px), (min-width: 1440px) { #hud .hud-cta .cta-s { display: none; } }
+/* 768-979 (fit shell): room for brand + buttons on one line only with the short call-to-action */
+@media (min-width: 768px) and (max-width: 979px) and (min-height: 800px) { #hud .hud-cta .cta-l { display: none; } }
+@media (min-width: 980px) and (max-width: 1359px), (min-width: 1440px) { #hud .hud-cta .cta-s { display: none; } }
+/* phones and short windows always use the short call-to-action: the stacked bar has no room for it */
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 799px) { #hud .hud-cta .cta-l { display: none; } }
+/* 381-420px: the six buttons only fit one line with tighter padding */
+@media (min-width: 381px) and (max-width: 420px) {
+  .hud-actions { gap: 3px; }
+  #hud .hud-btn, #hud #btn-header-tutorial-toggle { padding: 0 6px; }
+}
 /* narrow phones: the Guide button shrinks to its book icon */
 @media (max-width: 430px) { #hud .hud-guide .lbl-s { display: none; } }
 
 /* the small script in the header adds .hud-2row once title + counters + buttons no longer fit
    on one line (late-game numbers, narrow laptops): row 1 = brand + actions, row 2 = counters */
-@media (min-width: 861px) {
+@media (min-width: 1024px), (min-width: 768px) and (min-height: 800px) {
   #hud.hud-2row .hud-actions { order: 2; margin-left: auto; }
   #hud.hud-2row #mana-bar { order: 3; flex: 1 1 100%; justify-content: center; }
 }
@@ -652,26 +664,42 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   align-items: stretch;
 }
 .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-@media (min-width: 1024px) {       /* two columns: arena | table, sheet spans below */
-  #game-container { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  #col-sheet { grid-column: 1 / -1; }
-}
-@media (min-width: 1281px) {       /* the 3-column hierarchy */
-  #game-container { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr) minmax(0, 0.95fr); }
-  #col-sheet { grid-column: auto; }
-}
+/* three columns from tablet-landscape up; laptops give the arena a little extra room */
+@media (min-width: 1024px) { #game-container { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.95fr); } }
+@media (min-width: 1281px) { #game-container { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr) minmax(0, 0.95fr); } }
 
-/* wide screens and tablets in landscape: the wallet becomes a docked rail and the page keeps clear of it */
-@media (min-width: 861px) {
-  body { padding-right: var(--rail); }
+/* ── Fit-to-window shell (desktops: 1024px and up at any height; 768–1023px wide from
+   800px tall) ──
+   The game fills the window, so the page itself never scrolls and nothing has to be
+   zoomed out to be seen. The HUD and the board share the viewport height; a column
+   taller than its share scrolls inside itself, and the character-sheet lists scroll in
+   their own sockets. Very tall screens cap the board and centre it. Smaller windows get
+   the stacked phone layout further down instead. */
+@media (min-width: 1024px), (min-width: 768px) and (min-height: 800px) {
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { height: 100vh; height: 100dvh; min-height: 0; padding-right: var(--rail); }
+  #hud { flex: 0 0 auto; }
+  #game-container { flex: 1 1 auto; min-height: 0; max-height: 1240px; margin: auto; padding-bottom: 14px; }
+  .col { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   body > .modal { padding-right: calc(var(--rail) + 12px); }
-  #toast-box, #tutorial-popup { right: calc(var(--rail) + 16px); }
   #mana-wallet { top: 0; width: var(--rail); padding-top: 0; border-radius: 0 0 0 14px; max-height: 100vh; }
   .wallet-grip { height: var(--hud-h); }
 }
+/* short windows: the rail's five pills must still fit under a tall two-row HUD */
+@media (min-width: 768px) and (max-height: 620px) {
+  #mana-wallet { gap: 4px; padding-bottom: 4px; }
+  .wallet-pill { padding: 4px 4px; gap: 0; }
+}
+/* 768–1023: arena | table on top and the sheet as a strip underneath. The strip takes what
+   the window can spare (never less than 150px, see 20-game.css) and the top row gets the
+   rest, so the board always fits without scrolling */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 800px) {
+  #game-container { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: minmax(0px, 1fr) minmax(150px, auto); overflow-y: auto; }
+  #col-sheet { grid-column: 1 / -1; }
+}
 
-/* ── Phones / small tablets ───────────────────────────────────────── */
-@media (max-width: 860px) {
+/* ── Phones (and windows under 800px tall): stacked, page scroll ─────── */
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 799px) {
   .hud-bar { flex-direction: column; align-items: stretch; gap: 6px; padding: 6px 10px 8px; min-height: 0; }
   .hud-brand { justify-content: center; }
   .brand-mark { width: 30px; height: 30px; flex-basis: 30px; font-size: 17px; border-radius: 8px; }
@@ -704,6 +732,8 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   #game-container { padding: 10px 10px 52px; gap: 10px; }
   .col { gap: 10px; }
 }
+/* landscape phones and short windows: the stacked bar is a third of the screen, so it scrolls away with the page */
+@media (max-width: 767px) and (max-height: 520px), (max-width: 1023px) and (max-height: 799px) { #hud { position: static; } }
 @media (max-width: 380px) {
   .hud-btn, #hud #btn-header-tutorial-toggle, #hud .hud-cta { font-size: 10.5px; padding: 0 6px; }
   .mana-rate { display: none; }
@@ -747,7 +777,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   background: var(--glass-deep);
 }
 #active-effects-bar { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; padding: 0 2px 10px; }
-#active-effects-bar:empty { padding-bottom: 0; }
+#active-effects-bar:empty { padding-bottom: 0; display: none; }   /* no gap for an empty bar */
 #active-effects-bar > span { border-radius: 999px; padding: 3px 9px; line-height: 1.35; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.35); }
 
 #monster-arena {
@@ -1016,12 +1046,15 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   white-space: nowrap;
 }
 #dm-timer-badge #ui-dm-timer { color: var(--gold-300); }
-.dm-body { position: relative; padding: 16px 14px; min-height: 200px; display: flex; flex-direction: column; justify-content: center; }
+/* The three views centre themselves with auto margins (a centred scroll box would hide its own
+   top when a view is taller than the room, see the shell rules at the end of this file); the
+   sigil is positioned against the table, so it never widens the body's scroll range. */
+.dm-body { position: static; padding: 16px 14px; min-height: var(--dm-body-min, 200px); display: flex; flex-direction: column; }
 .dm-sigil { position: absolute; right: -14px; bottom: -16px; width: 128px; height: 128px; color: rgba(212, 175, 55, 0.1); pointer-events: none; }
-#dm-idle-view:not(.hidden) { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 4px 0 6px; text-align: center; }
+#dm-idle-view:not(.hidden) { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 4px 0 6px; text-align: center; margin-block: auto; }
 #dm-idle-view p { font-size: 13px; line-height: 1.55; color: var(--ink-400); max-width: 44ch; }
 #dm-idle-view p .t-pink { color: #f472b6; font-weight: 600; }
-#dm-active-view:not(.hidden), #dm-roll-view:not(.hidden) { display: flex; flex-direction: column; gap: 10px; }
+#dm-active-view:not(.hidden), #dm-roll-view:not(.hidden) { display: flex; flex-direction: column; gap: 10px; margin-block: auto; }
 
 .dm-event {
   position: relative;
@@ -1167,8 +1200,9 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.6));
 }
 
-/* Session Combat Log: borderless stream with faded top edge */
-.log-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 196px; overflow: hidden; }
+/* Session Combat Log: borderless stream in a scroll socket (own scroll bar, like the sheet lists) */
+.log-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: var(--log-min, 196px); overflow: hidden; }
+.log-panel > .socket { flex: 1 1 auto; min-height: 0; }   /* the log takes the rest of the panel */
 .log-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; padding: 10px 14px 6px; }
 .log-title { font: 700 11px var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-300); }
 .log-filters { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
@@ -1210,25 +1244,31 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
 }
 .log-clear:hover { color: var(--ink-100); }
 #combat-log {
-  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 6px 14px 10px;
+  padding: 6px 24px 10px 14px;   /* the right padding keeps the text clear of the scroll bar */
   font: 400 11.5px/1.5 var(--font-mono);
   color: var(--ink-300);
   border: 0;
   background: none;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 6px), transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 6px), transparent 100%);
+  scrollbar-width: none;        /* the drawn bar replaces the OS one */
 }
+#combat-log::-webkit-scrollbar { display: none; }
+.log-panel > .socket > .socket-bar { top: 4px; bottom: 4px; }
 #combat-log > div { font-variant-numeric: tabular-nums; padding-left: 0; }
 #combat-log > div + div { margin-top: 2px; }
 
 /* save / prestige row */
 .foot-bar { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; padding: 0 4px; font-size: 11.5px; color: var(--ink-400); }
+.foot-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; }
 .foot-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .btn-prestige .renown { font: 600 11px var(--font-mono); font-variant-numeric: tabular-nums; color: #f0abfc; margin-left: 2px; }
+/* 1024–1279: the centre column is ~290px wide, so the save row drops the autosave note to stay on two lines */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .foot-meta > span { display: none; }
+  .foot-links { gap: 4px 8px; }
+}
 
 /* ── C · CHARACTER SHEET (one dark-parchment panel, hairline dividers) ─ */
 #col-sheet {
@@ -1238,9 +1278,9 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   background: linear-gradient(180deg, rgba(22, 19, 16, 0.84), rgba(14, 15, 22, 0.82));
 }
 .sheet-head { padding: 12px 14px 10px; border-bottom: 1px solid var(--hair); }
-.sheet-sec { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+.sheet-sec { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 0 0 auto; }   /* never squashed: the sheet scrolls instead */
 .sheet-sec + .sheet-sec { border-top: 1px solid var(--hair); }
-.sheet-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.sheet-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; min-width: 0; }   /* a narrow sheet wraps the button under the title instead of cutting it */
 .sheet-sec-head h3 {
   font-family: var(--font-display);
   font-weight: 700;
@@ -1254,7 +1294,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
 .sheet-attr h3 { color: var(--ink-100); }
 .sheet-aug h3 { color: var(--gold-300); }
 .sheet-inv h3 { color: #e879f9; }
-.sheet-aug .btn-quiet, .sheet-inv .btn-quiet { flex: 0 0 auto; }
+.sheet-aug .btn-quiet, .sheet-inv .btn-quiet { flex: 0 0 auto; margin-left: auto; }
 
 .attr-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .attr {
@@ -1298,17 +1338,58 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
 .st-con { --attr: #34d399; --attr-fg: #34d399; }
 .st-cha { --attr: #f472b6; --attr-fg: #f472b6; }
 
+/* lists are scroll sockets: once the entries no longer fit, the list scrolls inside itself and a
+   gold scroll bar appears at its right edge (drawn by the small script at the end of the page, so
+   it looks the same on every OS and on phones; it shows only while the list really overflows). */
+.socket { position: relative; display: flex; min-width: 0; }
+.socket > *:first-child { flex: 1 1 auto; min-width: 0; min-height: 0; }
 .slot-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(226px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(226px, 100%), 1fr));
+  grid-auto-rows: min-content;   /* rows keep their full height inside a short socket (the cards are scroll containers) */
   gap: 6px;
-  align-content: center;
+  align-content: start;
   min-height: 48px;
-  padding: 6px;
+  padding: 6px 16px 6px 6px;     /* the right padding keeps the entries clear of the scroll bar */
   border-radius: 10px;
   background: rgba(9, 9, 11, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.05);
   box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;        /* the drawn bar replaces the OS one */
+}
+.slot-list::-webkit-scrollbar { display: none; }
+.slot-list:has(> :only-child) { align-content: center; }   /* the "nothing yet" note sits centred */
+/* the drawn scroll bar: a dark track with a gold thumb, thumb travel mirrors the scroll range */
+.socket-bar {
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  bottom: 5px;
+  z-index: 2;
+  width: 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.42);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+.socket-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--gold-200), #b8791a);
+  box-shadow: 0 0 6px rgba(251, 191, 36, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.socket-bar:hover .socket-thumb, .socket-bar.dragging .socket-thumb { background: linear-gradient(180deg, var(--gold-100), #d08a1f); }
+@media (hover: hover) and (pointer: fine) {
+  .socket-thumb { cursor: default; touch-action: none; }
+}
+/* touch screens: the bar is an indicator only (the list is flicked directly) */
+@media (hover: none), (pointer: coarse) {
+  .socket-bar { pointer-events: none; width: 5px; border-radius: 0 5px 5px 0; right: 0; }
 }
 .slot-list > .col-span-full, .slot-empty { font-size: 11.5px; line-height: 1.45; font-style: italic; color: var(--ink-400); text-align: center; padding: 8px 6px; }
 .slot-empty { display: flex; align-items: center; justify-content: center; }
@@ -1343,7 +1424,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
 #active-augments-list > div:not(.col-span-full) > div:last-child { font-size: 10.5px; color: var(--ink-400); margin-top: 1px; line-height: 1.35; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
 /* quest items — framed icon badge + rarity-coloured name */
-#inventory-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); min-height: 40px; }
+#inventory-list { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); min-height: 40px; }
 #inventory-list > div:not(.col-span-full) {
   min-width: 0;
   padding: 3px 8px 3px 3px;
@@ -1369,25 +1450,36 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
 #inventory-list > div:not(.col-span-full) > span:last-child { font-size: 11px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #inventory-list > div:not(.col-span-full):hover { transform: translateY(-1px); box-shadow: 0 0 12px -4px rgba(255, 255, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
 
-/* 3-column desktop: attributes on top, augments and quest items share the remaining height */
-@media (min-width: 1281px) {
-  .sheet-sec.grow { flex: 1 1 0; min-height: 100px; }
-  .sheet-sec.grow .slot-list { flex: 1 1 auto; }
+/* Augments and quest items share the remaining sheet height, each list in its own scroll
+   socket. A section never shrinks below 132px or 30% of the sheet, and when both lists
+   are long the longer one gets more of the room. */
+@media (min-width: 1024px), (min-width: 768px) and (min-height: 800px) {
+  #col-sheet { overflow-y: auto; }        /* scrolls only when the window is too short for both sections */
+  .sheet-sec.grow { flex: 1 1 auto; min-height: max(132px, 30%); }
+  .sheet-sec.grow .socket { flex: 1 1 auto; min-height: 0; }   /* the list fills what the section was given */
 }
-/* 2-column laptops: the three blocks sit side by side under the arena */
-@media (min-width: 1024px) and (max-width: 1280px) {
-  #col-sheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* 768–1023: the sheet is a strip under the board; its three blocks sit side by side and
+   the strip takes what the window can spare for it (150px–38vh), the top row gets the rest */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 800px) {
+  #col-sheet {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+    max-height: clamp(150px, calc(100vh - var(--hud-h) - 590px), 38vh);
+  }
   .sheet-head { grid-column: 1 / -1; }
   .sheet-sec + .sheet-sec { border-top: 0; border-left: 1px solid var(--hair); }
-  .sheet-aug .slot-list, .sheet-inv .slot-list { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .sheet-sec.grow { min-height: 0; }
+  .sheet-aug .slot-list, .sheet-inv .slot-list { grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); }
 }
 
 /* ── responsive ─────────────────────────────────────────────────────── */
-@media (max-width: 1279px) and (min-width: 769px) {
+@media (min-width: 768px) and (max-width: 1279px) and (min-height: 520px) {
   #monster-arena { min-height: 360px; }
-  .dm-body { min-height: 190px; }
+  .dm-table { --dm-body-min: 190px; }
 }
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   #col-arena { padding: 10px; }
   #monster-arena { min-height: 310px; padding: 14px 12px 12px; gap: 8px; }
   #monster-name { font-size: 17px; }
@@ -1396,8 +1488,9 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   #monster-sprite-wrap::after { width: 96px; margin-left: -48px; }
   .arena-hp, .stat-strip { max-width: none; }
   .combo-badge { margin-left: 0; }
-  .dm-body { min-height: 0; padding: 14px 12px; }
-  .log-panel { min-height: 170px; }
+  .dm-table { --dm-body-min: 0px; }
+  .dm-body { padding: 14px 12px; }
+  .log-panel { --log-min: 170px; }
   .sheet-sec { padding: 10px 12px; }
   .sheet-head { padding: 10px 12px 8px; }
   .attr-row { gap: 6px; }
@@ -1408,6 +1501,122 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   .plaque { letter-spacing: 0.06em; font-size: 11.5px; }
   .stat { padding: 2px 4px; }
   .stat-value { font-size: 14px; }
+}
+
+/* ── fit-to-window shell: the board follows the window height (768px and up) ── */
+/* short windows (laptops, landscape tablets): the monster, the DM table and the log compact
+   so that the whole board still fits without an inner scroll bar */
+@media (min-width: 768px) and (max-height: 780px) {
+  #monster-arena { min-height: 340px; padding: 14px 16px 14px; }
+  #monster-sprite-wrap { width: 132px; height: 126px; }
+  #monster-emoji { font-size: 80px; }
+  #monster-sprite-wrap::after { width: 96px; margin-left: -48px; }
+  #monster-name { font-size: 18px; }
+  .dm-table { --dm-body-min: 150px; }
+  .dm-body { padding: 12px 14px; }
+  #dm-idle-view:not(.hidden) { gap: 10px; }
+  .log-panel { --log-min: 120px; }
+}
+@media (min-width: 768px) and (max-height: 640px) {
+  #monster-arena { min-height: 280px; padding: 12px 14px; gap: 8px; }
+  #monster-sprite-wrap { width: 112px; height: 106px; }
+  #monster-emoji { font-size: 68px; }
+  #monster-sprite-wrap::after { width: 84px; margin-left: -42px; }
+  .dm-head { padding: 8px 14px 8px; }
+  .dm-table { --dm-body-min: 120px; }
+  .dm-body { padding: 10px 14px; }
+  #dm-idle-view p { font-size: 12px; line-height: 1.45; }
+  #dm-idle-view:not(.hidden) { gap: 8px; padding: 2px 0 4px; }
+  .log-panel { --log-min: 104px; }
+}
+/* very short three-column windows (at most 560px tall): the arena and the sheet compact once
+   more so the three columns still fit without inner scroll bars */
+@media (min-width: 1024px) and (max-height: 560px) {
+  #col-arena { gap: 8px; }
+  #dm-table { --dm-body-min: 60px; }   /* a window this short: the panel may shrink, it scrolls inside */
+  #monster-arena { min-height: 238px; padding: 10px 14px; gap: 6px; }
+  #monster-sprite-wrap { height: 84px; }
+  #monster-emoji { font-size: 56px; }
+  #monster-sprite-wrap::after { width: 72px; margin-left: -36px; }
+  /* the wave toolbar stays on one line (the note shortens with an ellipsis if need be) */
+  .arena-toolbar { flex-wrap: nowrap; gap: 6px; padding: 0 0 4px; }
+  .arena-toolbar > * { font-size: 11px; white-space: nowrap; }
+  .toolbar-note { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #col-sheet .sheet-head { display: none; }   /* title row only */
+  .sheet-sec { padding: 10px 12px; }
+  .sheet-sec.grow { flex: 1 1 0; min-height: max(96px, 22%); }   /* equal shares in a window this short */
+}
+/* tall screens: the monster takes advantage of the extra room */
+@media (min-width: 768px) and (min-height: 820px) {
+  #monster-sprite-wrap { height: 196px; }
+  #monster-emoji { font-size: 120px; }
+}
+@media (min-width: 768px) and (min-height: 1000px) {
+  #monster-sprite-wrap { height: 236px; }
+  #monster-emoji { font-size: 148px; }
+}
+@media (min-width: 768px) and (min-height: 1240px) {
+  #monster-sprite-wrap { height: 280px; }
+  #monster-emoji { font-size: 176px; }
+}
+/* compact strip (768–1023px wide, 800–959px tall): the sheet strip is down to its 150px
+   minimum here, so the arena, the DM table and the log take their compact sizes (as in short
+   three-column windows) and the sheet gives up its title row */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 800px) and (max-height: 959px) {
+  #col-sheet .sheet-head { display: none; }
+  #col-arena { gap: 8px; }
+  #monster-arena { min-height: 238px; padding: 10px 14px; gap: 6px; }
+  #monster-sprite-wrap { height: 84px; }
+  #monster-emoji { font-size: 56px; }
+  #monster-sprite-wrap::after { width: 72px; margin-left: -36px; }
+  /* the wave toolbar stays on one line (the note shortens with an ellipsis if need be) */
+  .arena-toolbar { flex-wrap: nowrap; gap: 6px; padding: 0 0 4px; }
+  .arena-toolbar > * { font-size: 11px; white-space: nowrap; }
+  .toolbar-note { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .dm-head { padding: 8px 14px 8px; }
+  .dm-table { --dm-body-min: 120px; }
+  .dm-body { padding: 10px 14px; }
+  #dm-idle-view p { font-size: 12px; line-height: 1.45; }
+  #dm-idle-view:not(.hidden) { gap: 8px; padding: 2px 0 4px; }
+  .log-panel { --log-min: 104px; }
+}
+
+/* ── phones and short windows: long lists scroll inside their sockets instead of stretching the page ── */
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 799px) {
+  #active-augments-list { max-height: min(44vh, 300px); overscroll-behavior: auto; }
+  #inventory-list { max-height: min(30vh, 220px); overscroll-behavior: auto; }
+  .log-panel > .socket { max-height: min(40vh, 320px); }
+  #combat-log { overscroll-behavior: auto; }
+}
+
+/* ── fit-to-window shell: the DM panel keeps its own height ─────────────
+   The combat log takes the room the DM table leaves free; its content never counts as a
+   claim on the column (in the late game the log is long, and a long log must not starve
+   the table). While an encounter is open the log steps back to a few lines so the choice
+   buttons and the roll result get the room. A table taller than its share never clips: its
+   body scrolls inside the panel, with a thin gold scroll bar like the sheet lists. */
+@media (min-width: 1024px), (min-width: 768px) and (min-height: 800px) {
+  #dm-table { display: flex; flex-direction: column; min-height: calc(var(--dm-body-min, 200px) + 72px); }
+  .dm-head { flex: 0 0 auto; }
+  .dm-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold-200) rgba(0, 0, 0, 0.42);
+  }
+  .dm-body::-webkit-scrollbar { width: 8px; }
+  .dm-body::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.42); border-radius: 8px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7); }
+  .dm-body::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+    background: linear-gradient(180deg, var(--gold-200), #b8791a);
+    box-shadow: 0 0 6px rgba(251, 191, 36, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .log-panel { flex: 1 1 0; }
+  .foot-bar { flex-shrink: 0; }
+  #col-table:has(#dm-active-view:not(.hidden)) > .log-panel,
+  #col-table:has(#dm-roll-view:not(.hidden)) > .log-panel { min-height: min(84px, var(--log-min, 196px)); }
 }
 /* ═══════════════════════════════════════════════════════════════════════
    Part 4 · Dialogs: overlays, Eldritch Boon Draft cards, Tavern (inventory
@@ -1428,7 +1637,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   backdrop-filter: blur(6px) saturate(1.1);
   animation: fadeIn 0.18s ease-out;
 }
-/* (861px and up: the mana wallet is a docked rail — the page grid reserves room for it) */
+/* (fit shell, 768px and up: the mana wallet is a docked rail — the page grid reserves room for it) */
 
 /* ── Dialog shell ────────────────────────────────────────────────────── */
 .dialog {
@@ -1953,24 +2162,14 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
 .tip-track { height: 4px; background: rgba(9, 9, 11, 0.9); }
 #tutorial-progress-bar { height: 100%; background: linear-gradient(90deg, #10b981, #fbbf24); transition: width 0.1s linear; }
 
-/* ── Music credit ────────────────────────────────────────────────────── */
+/* ── Music credit (a quiet line in the save row of the centre column) ── */
 .credit {
-  position: fixed;
-  left: 8px;
-  bottom: 8px;
-  z-index: 30;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 12px 5px 10px;
+  white-space: nowrap;
   font: 500 10px var(--font-mono);
   color: var(--ink-400);
-  background: rgba(9, 9, 11, 0.86);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  border-radius: 999px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 16px -10px rgba(0, 0, 0, 0.8);
 }
 .credit a { display: inline-block; padding: 6px 0; margin: -6px 0; color: var(--gold-300); font-weight: 600; text-decoration: underline dotted; text-underline-offset: 2px; transition: color 0.12s; }
 .credit a:hover { color: var(--gold-100); }
@@ -2001,7 +2200,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   .g-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 380px) { .g-tiles { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 860px) {
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 799px) {
   .modal { padding: 10px 10px calc(2.5rem + 56px); }
   /* every dialog ends above the wallet strip and scrolls inside instead of running under it */
   .dialog { max-height: calc(100vh - 118px); display: flex; flex-direction: column; }
@@ -2010,13 +2209,23 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   /* the mana wallet becomes a bottom strip: lift everything that lives in that corner above it */
   #toast-box, #tutorial-popup { right: 10px; bottom: calc(2.5rem + 50px); }
   #tutorial-popup { width: min(360px, calc(100vw - 20px)); }
-  /* the credit leaves the corner and flows after the game instead of colliding with the wallet strip */
-  .credit { position: static; margin: 0 auto 12px; border-left: 1px solid rgba(212, 175, 55, 0.3); border-bottom: 1px solid rgba(212, 175, 55, 0.3); border-radius: 8px; }
   #tavern-body button[class~="text-[10px]"] { min-height: 30px; }
+}
+
+/* ── Fit-to-window shell (desktops: 1024px and up at any height; 768–1023px wide from 800px tall) ──
+   The page fills the window and never scrolls, so the bottom-right corner is the character
+   sheet's quest list now. Toasts drop in under the top bar instead, and the tutorial tip
+   docks right above the save row of the centre column (it is markup inside that row), where
+   it only covers the lower lines of the combat log. Windows that get the stacked layout
+   keep the floating bottom-right corner defined above. */
+@media (min-width: 1024px), (min-width: 768px) and (min-height: 800px) {
+  #toast-box { top: calc(var(--hud-h) + 8px); right: calc(var(--rail) + 16px); bottom: auto; }
+  .foot-bar { position: relative; }
+  #tutorial-popup { position: absolute; top: auto; left: auto; right: 2px; bottom: calc(100% + 6px); width: min(380px, calc(100% - 4px)); }
 }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
   <!-- ══ TOP HUD: title + 5 elemental mana counters + actions in one glass bar ══ -->
   <header id="hud">
@@ -2095,7 +2304,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
         var r = hud.getBoundingClientRect();
         document.documentElement.style.setProperty("--hud-h", Math.round(r.height) + "px");
         if (!bar || !brand || !mana || !acts) return;
-        if (window.matchMedia("(max-width: 860px)").matches) { hud.classList.remove("hud-2row"); return; }
+        if (window.matchMedia("(max-width: 767px), (max-width: 1023px) and (max-height: 799px)").matches) { hud.classList.remove("hud-2row"); return; }
         var cs = getComputedStyle(bar), pills = mana.children, i,
             need = brand.getBoundingClientRect().width + acts.getBoundingClientRect().width,
             pillGap = parseFloat(getComputedStyle(mana).columnGap) || 0;
@@ -2245,14 +2454,53 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
             <button onclick="clearCombatLog()" class="log-clear">Clear</button>
           </div>
         </div>
-        <div id="combat-log">
-          <div class="text-amber-400">&gt; Welcome to Critical Elements! Click the monster to roll an attack!</div>
+        <div class="socket">
+          <div id="combat-log">
+            <div class="text-amber-400">&gt; Welcome to Critical Elements! Click the monster to roll an attack!</div>
+          </div>
+          <div class="socket-bar" hidden><div class="socket-thumb"></div></div>
         </div>
       </div>
 
-      <!-- Bottom Quick Save / Prestige Info -->
+      <!-- Bottom Quick Save / Prestige Info (+ music credit, in the same row) -->
+      <!-- The tutorial tip lives in this row too: wide screens dock it right above the save row
+           (inside this column, clear of the character sheet); phones keep it floating bottom-right. -->
       <div class="foot-bar">
-        <span>Auto-saves every 10s</span>
+        <!-- NON-INTRUSIVE STEP-BY-STEP TUTORIAL POP-UP CARD -->
+        <div id="tutorial-popup" class="hidden">
+          <!-- Top Accent & Header -->
+          <div class="tip-head">
+            <div class="tip-lead">
+              <span class="tip-ico" aria-hidden="true">💡</span>
+              <span id="tutorial-step-badge">Tutorial Tip 1 / 6</span>
+            </div>
+            <div class="tip-tools">
+              <button class="tip-off" onclick="disableTutorialFromPopup()" title="Turn off all tutorial pop-ups">Turn Off Tips</button>
+              <button class="tip-close" onclick="dismissCurrentTutorialPopup()" title="Close tip" aria-label="Close tip">✕</button>
+            </div>
+          </div>
+
+          <!-- Body -->
+          <div class="tip-body">
+            <h4 id="tutorial-popup-title">Welcome to Critical Elements!</h4>
+            <p id="tutorial-popup-body">Click the monster card on the left to roll a d20 attack! Build click combos for Wind mana and land Natural 20s for bonus Fire mana.</p>
+            <div class="tip-foot">
+              <span>Auto-closes in <strong id="tutorial-countdown-sec">10</strong>s</span>
+              <button class="tip-link" onclick="openHowToPlayModal()">Open Full Guide →</button>
+            </div>
+          </div>
+
+          <!-- 10-Second Auto-Close Progress Bar -->
+          <div class="tip-track"><div id="tutorial-progress-bar" style="width: 100%"></div></div>
+        </div>
+
+        <div class="foot-meta">
+          <span>Auto-saves every 10s</span>
+          <footer class="credit">
+            <span>🎵 Music by</span>
+            <a href="https://github.com/rtificr" target="_blank" rel="noopener noreferrer" title="Rust is love, Rust is life">spiderpig_20</a>
+          </footer>
+        </div>
         <div class="foot-links">
           <button class="link" onclick="openHowToPlayModal()">How to Play</button>
           <button class="link" onclick="saveGameToLocal(true)">Save Now</button>
@@ -2297,8 +2545,11 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
           <h3>✨ Active Augments (<span id="ui-augment-count">0</span>)</h3>
           <button class="btn btn-xs btn-quiet" onclick="openAugmentModal()" id="btn-center-augment">View Drafts</button>
         </div>
-        <div id="active-augments-list" class="slot-list">
-          <div class="slot-empty">No Augments drafted yet. Reach Wave 5 to draft 1 of 3!</div>
+        <div class="socket">
+          <div id="active-augments-list" class="slot-list">
+            <div class="slot-empty">No Augments drafted yet. Reach Wave 5 to draft 1 of 3!</div>
+          </div>
+          <div class="socket-bar" hidden><div class="socket-thumb"></div></div>
         </div>
       </div>
 
@@ -2307,8 +2558,11 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
           <h3>🎁 Quest Items (<span id="ui-inventory-count">0</span>)</h3>
           <button class="btn btn-xs btn-quiet" onclick="openTavernModal();switchTavernTab('shop');">💰 Pawn Shop</button>
         </div>
-        <div id="inventory-list" class="slot-list">
-          <div class="slot-empty">No quest items. Succeed at DM encounters to find loot!</div>
+        <div class="socket">
+          <div id="inventory-list" class="slot-list">
+            <div class="slot-empty">No quest items. Succeed at DM encounters to find loot!</div>
+          </div>
+          <div class="socket-bar" hidden><div class="socket-thumb"></div></div>
         </div>
       </div>
     </section>
@@ -2683,39 +2937,79 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   <!-- TOAST NOTIFICATION BANNER -->
   <div id="toast-box"></div>
 
-  <!-- NON-INTRUSIVE STEP-BY-STEP TUTORIAL POP-UP CARD (BOTTOM-RIGHT) -->
-  <div id="tutorial-popup" class="hidden">
-    <!-- Top Accent & Header -->
-    <div class="tip-head">
-      <div class="tip-lead">
-        <span class="tip-ico" aria-hidden="true">💡</span>
-        <span id="tutorial-step-badge">Tutorial Tip 1 / 6</span>
-      </div>
-      <div class="tip-tools">
-        <button class="tip-off" onclick="disableTutorialFromPopup()" title="Turn off all tutorial pop-ups">Turn Off Tips</button>
-        <button class="tip-close" onclick="dismissCurrentTutorialPopup()" title="Close tip" aria-label="Close tip">✕</button>
-      </div>
-    </div>
-
-    <!-- Body -->
-    <div class="tip-body">
-      <h4 id="tutorial-popup-title">Welcome to Critical Elements!</h4>
-      <p id="tutorial-popup-body">Click the monster card on the left to roll a d20 attack! Build click combos for Wind mana and land Natural 20s for bonus Fire mana.</p>
-      <div class="tip-foot">
-        <span>Auto-closes in <strong id="tutorial-countdown-sec">10</strong>s</span>
-        <button class="tip-link" onclick="openHowToPlayModal()">Open Full Guide →</button>
-      </div>
-    </div>
-
-    <!-- 10-Second Auto-Close Progress Bar -->
-    <div class="tip-track"><div id="tutorial-progress-bar" style="width: 100%"></div></div>
-  </div>
-
-  <!-- Music Credit Footer -->
-  <footer class="credit">
-    <span>🎵 Music by</span>
-    <a href="https://github.com/rtificr" target="_blank" rel="noopener noreferrer" title="Rust is love, Rust is life">spiderpig_20</a>
-  </footer>
+  <!-- v26.12.14.1: scroll bars for the character-sheet lists and the combat log. Each list sits in a
+       "socket"; this keeps the gold thumb of the socket's bar in step with the list's scroll
+       position and shows the bar only while the list really overflows (so it follows window resizes
+       and content re-renders). Presentation only; no game state is touched. -->
+  <script>
+    (function () {
+      "use strict";
+      var sockets = [].slice.call(document.querySelectorAll(".socket"));
+      function sync(socket) {
+        var box = socket.firstElementChild, bar = socket.lastElementChild, thumb = bar.firstElementChild,
+            view, all, track, len, span, t;
+        view = box.clientHeight; all = box.scrollHeight;
+        if (all <= view + 1) { if (!bar.hidden) bar.hidden = true; return; }
+        if (bar.hidden) bar.hidden = false;
+        track = bar.clientHeight;
+        if (!track) return;
+        len = Math.min(track, Math.max(28, Math.round(track * view / all)));
+        span = all - view;
+        t = span > 0 ? Math.min(1, Math.max(0, box.scrollTop / span)) : 0;
+        thumb.style.height = len + "px";
+        thumb.style.transform = "translateY(" + Math.round(t * (track - len)) + "px)";
+      }
+      sockets.forEach(function (socket) {
+        var box = socket.firstElementChild, bar = socket.lastElementChild, thumb = bar.firstElementChild;
+        if (!box || !thumb) return;
+        var run = function () { sync(socket); };
+        box.addEventListener("scroll", run, { passive: true });
+        if (window.ResizeObserver) new ResizeObserver(run).observe(box);
+        new MutationObserver(run).observe(box, { childList: true, subtree: true, characterData: true });
+        if (window.FontFaceSet && document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+        // drag the thumb (mouse / pen): the list moves in proportion to the thumb's travel
+        thumb.addEventListener("pointerdown", function (e) {
+          if (e.button) return;
+          e.preventDefault();
+          try { thumb.setPointerCapture(e.pointerId); } catch (err) { /* older browsers: capture is optional */ }
+          var track = bar.clientHeight - thumb.offsetHeight, span = box.scrollHeight - box.clientHeight,
+              y0 = e.clientY, s0 = box.scrollTop;
+          var move = function (ev) { box.scrollTop = s0 + (ev.clientY - y0) / (track || 1) * span; };
+          var up = function () {
+            bar.classList.remove("dragging");
+            thumb.removeEventListener("pointermove", move);
+            thumb.removeEventListener("pointerup", up);
+            thumb.removeEventListener("pointercancel", up);
+          };
+          bar.classList.add("dragging");
+          thumb.addEventListener("pointermove", move);
+          thumb.addEventListener("pointerup", up);
+          thumb.addEventListener("pointercancel", up);
+        });
+        // click the track: one page toward the click
+        bar.addEventListener("click", function (e) {
+          if (e.target !== bar) return;
+          box.scrollTop += (e.offsetY > thumb.offsetTop + thumb.offsetHeight / 2 ? 1 : -1) * box.clientHeight * 0.9;
+        });
+        run();
+      });
+      // The DM panel scrolls inside itself when an encounter is taller than the room (short
+      // windows); each new view (choices, roll result) starts from its top.
+      var dmBody = document.querySelector("#dm-table .dm-body");
+      if (dmBody) {
+        var shown = "";
+        var reset = function () {
+          var now = [].map.call(dmBody.children, function (c) {
+            return c.id && !c.classList.contains("hidden") ? c.id : "";
+          }).join();
+          if (now === shown) return;
+          shown = now;
+          dmBody.scrollTop = 0;
+        };
+        new MutationObserver(reset).observe(dmBody, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+      }
+    })();
+  </script>
   <script>
     /*************************************************************************
      * 1. REACTIVE GAME DATABASE (GAME_DB)
