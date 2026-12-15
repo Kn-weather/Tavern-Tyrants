@@ -4632,6 +4632,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
         { id: "qi_warrior_medal",name: "Warrior's Medal",       emoji: "🏅", rarity: "Rare",     sellElement: "earth", sellValue: 85,  effectType: "ITEM_ALL_DAMAGE",   effectValue: 0.15, desc: "+15% to all damage (clicks & party)." },
         { id: "qi_rogue_dagger", name: "Rogue's Dagger",        emoji: "🗡️", rarity: "Uncommon", sellElement: "wind",  sellValue: 55,  effectType: "ITEM_CLICK_DMG",    effectValue: 3,    desc: "+3 flat click damage." }
       ],
+      tavernCheats: [],
       alchemyRecipes: [
         { id: "alch_f2w", name: "Fire to Water",     inputEl: "fire",  inputAmt: 30, outputEl: "water", outputAmt: 20, desc: "Transmute 30 🔥 into 20 💧 (33% loss)" },
         { id: "alch_f2e", name: "Fire to Earth",     inputEl: "fire",  inputAmt: 30, outputEl: "earth", outputAmt: 20, desc: "Transmute 30 🔥 into 20 ⛰️ (33% loss)" },
@@ -9131,7 +9132,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
 const EL=["fire","water","earth","wind","heart"], EM=()=>ELEMENT_META;
 const G=()=>{const p=state.prestige; if(!p.gx) p.gx={gold:0,buffs:{},bounty:null}; if(!p.gx.buffs) p.gx.buffs={}; return p.gx;};
 const now=()=>Date.now(), fmt=n=>Math.floor(n).toLocaleString();
-const TUN=[["goldPerTavernWin",.5,"Gold per mana won in Tavern"],["bossGoldBase",25,"Boss gold base drop"],["gearCostPerLevel",.15,"Extra gear cost per owned level"],["hirelingExhaustMult",.3,"DPS multiplier when hireling is out of mana"],["shopPriceMult",3,"Pawn Shop price multiplier"],["shopRestockHours",8,"Pawn Shop restock hours"],["goldCarryPerRank",.25,"Gold kept on Retire per Vault rank"],["chaDiscountPerPoint",.01,"CHA discount per point above 10 (Gold prices)"],["maxChaDiscount",.25,"Max CHA Gold discount"],["goldPerMana",1.4,"Gold price per 1 basic mana"],["goldPerHeart",3,"Gold price per 1 Heart mana"],["boss_bounty_seconds",25,"Boss Bounty timer (sec)"]];
+const TUN=[["baseBetToGoldRatio",1,"Gold paid per 1 mana of Tavern winnings (payouts are Gold, not mana)"],["bossGoldBase",25,"Boss gold base drop"],["gearCostPerLevel",.15,"Extra gear cost per owned level"],["hirelingExhaustMult",.3,"DPS multiplier when hireling is out of mana"],["shopPriceMult",3,"Pawn Shop price multiplier"],["shopRestockHours",8,"Pawn Shop restock hours"],["goldCarryPerRank",.25,"Gold kept on Retire per Vault rank"],["chaDiscountPerPoint",.01,"CHA discount per point above 10 (Gold prices)"],["maxChaDiscount",.25,"Max CHA Gold discount"],["goldPerMana",1.4,"Gold price per 1 basic mana"],["goldPerHeart",3,"Gold price per 1 Heart mana"],["boss_bounty_seconds",25,"Boss Bounty timer (sec)"]];
 const gv=(k,d)=>{ const r=(GAME_DB.globals||[]).find(g=>g.key===k); return (r&&Number.isFinite(Number(r.value)))?Number(r.value):d; };
 const bossEvery=()=>Math.max(1,getGlobal("wavesPerAugment")||5);
 const isBossWave=w=>w%bossEvery()===0;
@@ -9149,6 +9150,12 @@ const NEW_PERKS=[
 ];
 function ensurePerks(){ if(!GAME_DB||!GAME_DB.prestigePerks) return; if(GAME_DB.globals) for(const [k,v,d] of TUN) if(!GAME_DB.globals.find(g=>g.key===k)) GAME_DB.globals.push({key:k,label:"🍻 "+d,value:v,desc:d}); for(const p of NEW_PERKS) if(!GAME_DB.prestigePerks.find(x=>x.id===p.id)) GAME_DB.prestigePerks.push(Object.assign({},p)); }
 
+/* ---------- Tavern winnings -> Gold conversion ---------- */
+function conv(fn,betOf,key){ return function(...a){ const before=Object.assign({},state.mana); const r=fn.apply(this,a); const bet=betOf(...a); let tot=0;
+  for(const e of EL){ const d=(state.mana[e]||0)-(before[e]||0); if(d>0.0001&&Math.abs(d-bet)>0.001){ state.mana[e]=before[e]; tot+=d; } }
+  if(tot>0){ const g=Math.floor(tot*gv("baseBetToGoldRatio",1)*goldMult()); addGold(g); logCombat(`🪙 Tavern winnings paid out as +${fmt(g)} Gold Coins!`,"text-amber-300 font-bold"); showToast(`🪙 +${fmt(g)} Gold`,"success");
+    const note=` → paid as +${fmt(g)} 🪙 Gold`; const o=key==="slots"?tavern.slots.lastResult:tavern[key]; if(o){ if(key==="slots"){ if(o.msg) o.msg+=note; } else if(o.resultMsg!==undefined) o.resultMsg+=note; } }
+  return r; }; }
 /* ---------- Gold ---------- */
 window.addGold=function(n){ const g=G(); g.gold=Math.max(0,(g.gold||0)+n); updateWalletX(); };
 const goldMult=()=>1+getPerkValue("TAVERN_GOLD_BOOST")+((G().sub&&G().sub.blindspot)?.15:0);
@@ -9212,7 +9219,9 @@ function netRate(el){
 }
 
 /* ---------- Wallet: gold pill + net rates, hide top bar ---------- */
-function initWallet(){
+function initDevTab(){ if(typeof DEV_DB_SCHEMAS!=="undefined"&&!DEV_DB_SCHEMAS.tavernCheats) DEV_DB_SCHEMAS.tavernCheats=rowOf(SUB_DEFAULT[1]); SUBS();
+  const ab=document.querySelector('.dev-tab-btn[data-tab="alchemyRecipes"]'); if(ab&&!document.querySelector('.dev-tab-btn[data-tab="tavernCheats"]')) ab.insertAdjacentHTML("afterend",`<button onclick="switchDevTab('tavernCheats')" data-tab="tavernCheats" class="dev-tab-btn px-3 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-300 cursor-pointer">tavernCheats</button>`); }
+function initWallet(){ initDevTab();
   const w=document.getElementById("mana-wallet"); if(!w||document.getElementById("wallet-gold-pill")) return;
   const css=document.createElement("style"); css.textContent=`#mana-bar{display:none!important}.wnet{font-size:.62rem;margin-left:3px;opacity:.9}.wnet.pos{color:#4ade80}.wnet.neg{color:#fb923c}
   #gx-buffs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:22px;margin:4px 0}.gx-b{padding:1px 8px;border-radius:999px;font-size:.7rem;font-weight:700;border:1px solid;background:rgba(0,0,0,.35)}
@@ -9248,7 +9257,7 @@ window.gxQuickBet=function(){
   let el="water",best=-1; for(const e of EL){const v=state.mana[e]||0; if(v>best){best=v;el=e;}}
   const bet=Math.max(10,Math.floor(best*.10)); if(best<bet){showToast("Not enough mana for a quick bet!","error");return;}
   state.mana[el]-=bet; state.tavernStats.totalWagered+=bet;
-  if(Math.random()<.5){ grantTavernWinBuff("slots",false); addGold(Math.floor(bet*.5*goldMult())); showToast(`🎰 Quick Bet won! +50% DMG for 3 min`,"success"); }
+  if(Math.random()<.5){ grantTavernWinBuff("slots",false); addGold(Math.floor(bet*1.9*gv("baseBetToGoldRatio",1)*goldMult())); showToast(`🎰 Quick Bet won! +50% DMG for 3 min`,"success"); }
   else showToast(`Lost ${bet} ${EM()[el].emoji}. The house wins this one.`,"error");
   waveStartedAt=now(); updateAllUI();
 };
@@ -9291,7 +9300,7 @@ const _dp=doPrestige; doPrestige=function(){ const n=state.prestige.totalRetirem
 
 /* ---------- Tavern cheats: Card Counting, Arcane Nudge, Chrono-Reel ---------- */
 let pend=null;
-const _rsl=resolveSlots; resolveSlots=function(grid,bet){
+const _rsl=conv(resolveSlots,(g,b)=>b,"slots"); resolveSlots=function(grid,bet){
   if(hasPerk("perk_card_shark")&&!pend){ pend={grid,bet,charges:1+getPerkRank("perk_croupier")+((G().sub&&G().sub.tumblers)||0),chrono:hasPerk("perk_house_loses")}; tavern.slots.spinning=true; renderSlots(); return; }
   _rsl(grid,bet); };
 const _rr=renderSlots; renderSlots=function(){ _rr(); if(!pend) return; const body=document.getElementById("tavern-body"); if(!body) return;
@@ -9316,13 +9325,13 @@ const _gl=gameLoop; gameLoop=function(){
   if(ts.totalWon>prev.won){ const delta=ts.totalWon-prev.won; let g=null;
     if(ts.bjWins>prev.bj) g="blackjack"; else if(ts.diceWins>prev.dice) g="duel"; else if(ts.spins>prev.spins) g="slots";
     if(g){ const jp=g==="slots"&&(tavern.slots.winningLines||[]).some(w=>w.mult>=50); grantTavernWinBuff(g,jp);
-      const gold=Math.floor(delta*gv("goldPerTavernWin",.5)*goldMult()); if(gold>0){addGold(gold); logCombat(`🪙 Tavern winnings converted: +${gold} 🪙`,"text-amber-300");} }
+    }
     prev.won=ts.totalWon; prev.spins=ts.spins; prev.bj=ts.bjWins; prev.dice=ts.diceWins; } else { prev.won=Math.max(prev.won,ts.totalWon); prev.spins=ts.spins; prev.bj=ts.bjWins; prev.dice=ts.diceWins; }
   tsec+=dt; if(tsec>=.5){tsec=0; ensurePerks(); renderBuffs(); updateWalletX();}
 };
 
 /* ---------- Subterfuge tree (per-run, bought with mana) ---------- */
-const SUB=[
+const SUB_DEFAULT=[
  {id:"keen_eye",name:"Keen Eye of the Mark",icon:"👁️",tier:0,max:1,mult:1,cost:{water:50,heart:15},desc:"Tavern header shows live Gold⇄mana rates and your net 🪙 profit. Unlocks the tree."},
  {id:"card_shark",name:"Scry the Shoe",icon:"🔮",tier:1,max:3,mult:2.0,cost:{water:350,heart:50},game:"blackjack",active:true,cd:[25,5,8],bet:.20,el:"water",req:"keen_eye",desc:"Active: reveal the dealer's hidden card. Costs 20% of your bet in 💧. Cooldown shrinks per rank."},
  {id:"weighted",name:"Weighted Fate",icon:"🎲",tier:1,max:3,mult:2.4,cost:{earth:100,heart:25},game:"dice",active:true,cd:[45,8,15],bet:.40,el:"earth",req:"keen_eye",desc:"Active: your next duel roll gets +2 per rank. Costs 40% of your bet in ⛰️."},
@@ -9335,16 +9344,19 @@ const SUB=[
  {id:"ledger",name:"Broker's Ledger",icon:"📒",tier:2,max:1,mult:1,cost:{water:500,earth:300},passive:true,req:"keen_eye",desc:"Auto-convert: every 10s, 🪙 above 500 buys your lowest element pool."},
  {id:"blindspot",name:"Pit Boss's Blindspot",icon:"🕶️",tier:4,max:1,mult:1,cost:{water:5000,heart:500},passive:true,req:"glamour",desc:"Capstone: +15% 🪙 payouts (High Roller Comp) and -10% Pawn Shop Gold prices."}
 ];
+const rowOf=n=>({id:n.id,name:n.name,icon:n.icon,tier:n.tier,game:n.game||"",type:n.active?"active":"passive",req:n.req||"",maxRank:n.max,costMult:n.mult,fireCost:n.cost.fire||0,waterCost:n.cost.water||0,earthCost:n.cost.earth||0,windCost:n.cost.wind||0,heartCost:n.cost.heart||0,castElement:n.el||"",betRatio:n.bet||0,cdBase:n.cd?n.cd[0]:0,cdStep:n.cd?n.cd[1]:0,cdMin:n.cd?n.cd[2]:0,desc:n.desc});
+const nodeOf=r=>{const cost={}; for(const e of EL){const v=Number(r[e+"Cost"])||0; if(v>0) cost[e]=v;} return {id:r.id,name:r.name,icon:r.icon,tier:Number(r.tier)||0,game:r.game||undefined,active:r.type==="active",passive:r.type!=="active",req:r.req||undefined,max:Number(r.maxRank)||1,mult:Number(r.costMult)||1,cost,el:r.castElement,bet:Number(r.betRatio)||0,cd:[Number(r.cdBase)||0,Number(r.cdStep)||0,Number(r.cdMin)||0],desc:r.desc};};
+const SUBS=()=>{ if(!GAME_DB.tavernCheats||!GAME_DB.tavernCheats.length) GAME_DB.tavernCheats=SUB_DEFAULT.map(rowOf); return GAME_DB.tavernCheats.map(nodeOf); };
 const subs=()=>{const g=G(); if(!g.sub) g.sub={}; return g.sub;}, sr=id=>subs()[id]||0, subCd={}, armed={weighted:0,bane:0,scry:null,purify:0,fix:0};
 const sleight=()=>getPerkRank("perk_sleight");
 function subCost(n){ const r=sr(n.id), m=Math.pow(n.mult,r)*((n.tier===1)?(1-.25*sleight()):1), c={}; for(const k in n.cost) c[k]=Math.max(1,Math.round(n.cost[k]*m)); return c; }
 function cdOf(n){ const r=sr(n.id); return Math.max(n.cd[2],(n.cd[0]-r*n.cd[1])*(1-.2*sleight())); }
 function castCost(n){ if(n.game==="market"){ let v=0; for(const f of (state.market.fighters||[])){const h=(state.market.portfolio||{})[f.id]; if(h&&h.shares>0) v+=h.shares*f.price;} return Math.max(5,Math.floor(v*n.bet)); } const b=({blackjack:tavern.bj,dice:tavern.dice,slots:tavern.slots})[n.game]; return Math.max(5,Math.floor((b?b.betAmount:10)*n.bet)); }
-window.gxBuySub=function(id){ const n=SUB.find(x=>x.id===id), r=sr(id); if(!n||r>=n.max) return;
+window.gxBuySub=function(id){ const n=SUBS().find(x=>x.id===id), r=sr(id); if(!n||r>=n.max) return;
   if(n.req&&!sr(n.req)){showToast("Unlock the previous node first!","error");return;}
   const c=subCost(n); for(const k in c) if((state.mana[k]||0)<c[k]){showToast(`Need ${fmt(c[k])} ${EM()[k].emoji}!`,"error");return;}
   for(const k in c) state.mana[k]-=c[k]; subs()[id]=r+1; showToast(`🕶️ ${n.name} ${r+1}/${n.max}`,"success"); updateAllUI(); renderTavern(); };
-window.gxCast=function(id){ const n=SUB.find(x=>x.id===id); if(!n||!sr(id)) return; const t=now();
+window.gxCast=function(id){ const n=SUBS().find(x=>x.id===id); if(!n||!sr(id)) return; const t=now();
   if((subCd[id]||0)>t){showToast(`${n.name} on cooldown (${Math.ceil((subCd[id]-t)/1000)}s)`,"error");return;}
   if(id==="purify"&&tavern.dice.mode!=="cursed"){showToast("Purify only works in Cursed Dice mode.","info");return;}
   if(id==="fixbrawl"&&!Object.values(state.market.portfolio||{}).some(h=>h&&h.shares>0)){showToast("Hold some brawler shares first.","info");return;}
@@ -9359,7 +9371,7 @@ const _rt=renderTavern; renderTavern=function(){
   if(tavern.activeTab==="cheats"){ renderCheats(); return; }
   _rt(); };
 function cheatBar(game){ const body=document.getElementById("tavern-body"); if(!body) return; const old=document.getElementById("gx-cheatbar"); if(old) old.remove();
-  const list=SUB.filter(n=>n.active&&n.game===game&&sr(n.id)); let h="";
+  const list=SUBS().filter(n=>n.active&&n.game===game&&sr(n.id)); let h="";
   if(sr("keen_eye")) h+=`<div class="text-[11px] text-zinc-400">👁️ ${hrCost(gv("goldPerMana",1.4))} 🪙/mana · ${hrCost(gv("goldPerHeart",3))} 🪙/💖 · Gold: <b class="text-amber-300">${fmt(G().gold)}</b></div>`;
   for(const n of list){ const cd=Math.max(0,Math.ceil(((subCd[n.id]||0)-now())/1000)); h+=`<button class="gx-btn" onclick="gxCast('${n.id}')" ${cd?"disabled":""}>${n.icon} ${n.name} (${castCost(n)} ${EM()[n.el].emoji})${cd?` ${cd}s`:""}</button> `; }
   if(armed.purify&&game==="dice") h+=`<span class="text-xs text-sky-300">Purify ${Math.round(armed.purify*100)}% armed</span> `; if(armed.fix&&game==="market") h+=`<span class="text-xs text-rose-300">Fix active: ${armed.fix} ticks</span> `; if(armed.weighted&&game==="dice") h+=`<span class="text-xs text-emerald-300">Weighted +${armed.weighted} armed</span> `; if(armed.bane&&game==="dice") h+=`<span class="text-xs text-red-300">Keeper -${armed.bane} armed</span> `;
@@ -9367,7 +9379,7 @@ function cheatBar(game){ const body=document.getElementById("tavern-body"); if(!
   if(h) body.insertAdjacentHTML("afterbegin",`<div id="gx-cheatbar" class="rounded-xl border border-fuchsia-500/40 bg-zinc-950 p-2 mb-2 flex flex-wrap items-center gap-2">${h}</div>`); }
 for(const [fn,game] of [["renderBlackjack","blackjack"],["renderDice","dice"],["renderSlots","slots"],["renderMarket","market"]]){ try{ const o=eval(fn); eval(fn+"=function(){o();cheatBar('"+game+"');}"); }catch(e){} }
 function renderCheats(){ const body=document.getElementById("tavern-body"); if(!body) return;
-  const cards=SUB.map(n=>{ const r=sr(n.id), maxed=r>=n.max, locked=n.req&&!sr(n.req), c=subCost(n);
+  const cards=SUBS().map(n=>{ const r=sr(n.id), maxed=r>=n.max, locked=n.req&&!sr(n.req), c=subCost(n);
     const ok=!maxed&&!locked&&Object.keys(c).every(k=>(state.mana[k]||0)>=c[k]);
     return `<div class="border-2 ${r?"border-fuchsia-400/70":"border-zinc-700"} rounded-xl p-3 bg-zinc-950 flex flex-col justify-between gap-2 ${locked?"opacity-50":""}"><div><div class="flex justify-between"><b class="text-sm text-zinc-100">${n.icon} ${n.name}</b><span class="text-[10px] text-fuchsia-300">T${n.tier} · ${r}/${n.max}</span></div><p class="text-[11px] text-zinc-400 mt-1">${n.desc}</p></div>
     <button class="gx-btn" ${ok?"":"disabled"} onclick="gxBuySub('${n.id}')">${maxed?"✓ MAX":locked?"🔒 Locked":"Unlock: "+Object.keys(c).map(k=>fmt(c[k])+EM()[k].emoji).join(" + ")}</button></div>`; }).join("");
@@ -9377,10 +9389,10 @@ function initCheatTab(){ const shop=document.getElementById("tavern-tab-shop"); 
 const _st=switchTavernTab; switchTavernTab=function(t){ initCheatTab(); _st(t); const b=document.getElementById("tavern-tab-cheats"); if(b) b.className=t==="cheats"?"px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-zinc-950 cursor-pointer transition":"px-4 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer transition"; };
 const _ot=openTavernModal; openTavernModal=function(){ initCheatTab(); _ot(); };
 const _tfm=tickFighterMarket; tickFighterMarket=function(){ _tfm(); if(armed.fix>0){ armed.fix--; for(const f of (state.market.fighters||[])){ const h=(state.market.portfolio||{})[f.id]; if(h&&h.shares>0){ f.price*=1+.06; f.momentum=(f.momentum||0)+1; } } } };
-const _rdd=resolveDiceDuel; resolveDiceDuel=function(p,k,bet,mode){ if(armed.purify&&mode==="cursed"){ const dd=tavern.dice.playerDice||[]; if(dd.length>1) p+=Math.round(Math.max(...dd)*armed.purify); armed.purify=0; } if(armed.weighted){p+=armed.weighted;armed.weighted=0;} if(armed.bane){k-=armed.bane;armed.bane=0;} return _rdd(p,k,bet,mode); };
-const _bjr=bjResolve; bjResolve=function(o){ armed.scry=null;
+const _rdd=conv(resolveDiceDuel,(p,k,b)=>b,"dice"); resolveDiceDuel=function(p,k,bet,mode){ if(armed.purify&&mode==="cursed"){ const dd=tavern.dice.playerDice||[]; if(dd.length>1) p+=Math.round(Math.max(...dd)*armed.purify); armed.purify=0; } if(armed.weighted){p+=armed.weighted;armed.weighted=0;} if(armed.bane){k-=armed.bane;armed.bane=0;} return _rdd(p,k,bet,mode); };
+const _bjr=conv(bjResolve,()=>tavern.bj.betAmount,"bj"); bjResolve=function(o){ armed.scry=null;
   if(o==="bust"&&sr("glamour")&&(subCd.glamour||0)<=now()){ const h=tavern.bj.player, last=h[h.length-1], keep=last; h[h.length-1]={rank:"A",suit:last.suit};
-    if(bjHandValue(h)<=21){ subCd.glamour=now()+cdOf(SUB.find(x=>x.id==="glamour"))*1000; showToast("🎭 Glamour! Your bust became a 1!","success"); renderBlackjack(); return; } h[h.length-1]=keep; }
+    if(bjHandValue(h)<=21){ subCd.glamour=now()+cdOf(SUBS().find(x=>x.id==="glamour"))*1000; showToast("🎭 Glamour! Your bust became a 1!","success"); renderBlackjack(); return; } h[h.length-1]=keep; }
   return _bjr(o); };
 setInterval(()=>{ if(!sr("ledger")) return; const g=G(); const price=gv("goldPerMana",1.4)*(1-chaDisc()); if(g.gold<=500) return;
   let lo="fire"; for(const e of ["fire","water","earth","wind"]) if((state.mana[e]||0)<(state.mana[lo]||0)) lo=e;
