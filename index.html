@@ -1467,6 +1467,8 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
     max-height: none;
     overflow: visible;
   }
+  /* dragged: released from the bottom edge so it moves instead of stretching */
+  #mana-wallet[data-dragged] { bottom: auto; right: auto; width: max-content; max-width: calc(100vw - 8px); border-radius: 12px; }
   .wallet-grip { display: none; }
   .wallet-pill { flex-direction: row; width: auto; flex: 0 0 auto; gap: 3px; padding: 3px 6px; }
   #game-container { padding: 10px 10px 52px; gap: 10px; }
@@ -3763,7 +3765,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
             <div class="g-tile g-wind"><div class="g-tile-name text-teal-300">🌪️ Wind Mana</div><p>Earned from rapid click combo streaks and agile party members. Boosts speed &amp; crits.</p></div>
             <div class="g-tile g-heart"><div class="g-tile-name text-pink-400">💖 Heart Mana</div><p>Earned from Dungeon Master encounters. Spend 10 💖 to roll <strong>Advantage (2d20)</strong> or buy Augments.</p></div>
           </div>
-          <p class="g-note">Hover any element in the floating <strong>Mana Wallet</strong> to see its full breakdown: current amount, how it is generated, and the net <strong>(+/-X/s)</strong> after party upkeep. Elemental hirelings drain their element each second; if it hits 0 they fall to 30% DPS (⚠️ Low badge) until it regenerates. The 🪙 pill shows your Gold Coins.</p>
+          <p class="g-note">Hover any element in the floating <strong>Mana Wallet</strong> to see its full breakdown: current amount, how it is generated, and the net <strong>(+/-X/s)</strong> after party upkeep. Elemental hirelings drain their element each second; the <strong>Hirelings</strong> tab shows a full upkeep breakdown, and <strong>🪙 Mana Gear</strong> (bought with Gold) adds permanent mana/s to fix a negative net. If it hits 0 they fall to 30% DPS (⚠️ Low badge) until it regenerates. The 🪙 pill shows your Gold Coins.</p>
         </section>
 
         <div class="g-grid-2">
@@ -5940,6 +5942,48 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
       updateAllUI();
     }
 
+    // ── Selling hirelings (v26.12.17) ────────────────────────────────
+    // A sold hireling refunds a share of what its most recent copy cost, in the same elements.
+    function getSellRefundRate() {
+      const row = (GAME_DB.globals || []).find(g => g.key === "hirelingSellRefund");
+      const v = row ? Number(row.value) : NaN;
+      return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5;
+    }
+    function getSellCount(unitId) {
+      const owned = state.ownedUnits[unitId] || 0;
+      return state.buyMultiplier === "max" ? owned : Math.min(owned, Number(state.buyMultiplier) || 1);
+    }
+    function getUnitSellRefund(unit, count) {
+      const owned = state.ownedUnits[unit.id] || 0, rate = getSellRefundRate(), refund = {};
+      for (let i = 0; i < count; i++) {
+        const costs = getScaledCost(unit, Math.max(0, owned - 1 - i));
+        for (const el of ["fire", "water", "earth", "wind", "heart"]) {
+          if (costs[el] > 0) refund[el] = (refund[el] || 0) + Math.floor(costs[el] * rate);
+        }
+      }
+      return refund;
+    }
+    function formatRefundChips(refund) {
+      const parts = Object.entries(refund).filter(([, v]) => v > 0).map(([el, v]) => `+${v} ${ELEMENT_META[el].emoji}`);
+      return parts.length ? parts.join(" ") : "nothing";
+    }
+    function sellUnit(unitId) {
+      const unit = GAME_DB.units.find(u => u.id === unitId);
+      if (!unit) return;
+      const owned = state.ownedUnits[unit.id] || 0;
+      if (owned <= 0) { showToast("You have no one to sell!", "error"); return; }
+      const count = getSellCount(unit.id);
+      const refund = getUnitSellRefund(unit, count);
+      if (count > 1 && !window.confirm(`Sell ${count}x ${unit.name} for ${formatRefundChips(refund)}?`)) return;
+      for (const [el, v] of Object.entries(refund)) state.mana[el] = (state.mana[el] || 0) + v;   // a refund, not income: no multipliers
+      const left = owned - count;
+      if (left > 0) state.ownedUnits[unit.id] = left; else delete state.ownedUnits[unit.id];
+      logCombat(`🪙 Sold ${count}x ${unit.name} (${left} left) for ${formatRefundChips(refund)}.`, "text-amber-300");
+      showToast(`Sold ${count}x ${unit.emoji} ${formatRefundChips(refund)}`, "success");
+      saveGameToLocal(false);
+      updateAllUI();
+    }
+
     const STAT_CAP = 20; // D&D ability score cap
     const STAT_FLOOR = 8;  // D&D minimum ability score
 
@@ -7182,6 +7226,9 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
             <button id="tab-btn-upgrades" onclick="switchShopTab('upgrades')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.activeShopTab === 'upgrades' ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'} cursor-pointer transition">
               ⚒️ Gear &amp; Stats
             </button>
+            <button id="tab-btn-gear" onclick="switchShopTab('gear')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.activeShopTab === 'gear' ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'} cursor-pointer transition">
+              🪙 Mana Gear
+            </button>
           </div>
           <div class="flex items-center gap-1">
             ${discPct > 0 ? `<span class="text-[11px] font-mono-code text-pink-400">Discount -${discPct}%</span>` : ""}
@@ -7231,6 +7278,14 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
             tooltipLines.push(`Upkeep: -${upkeepPer.toFixed(2)} ${elMeta.emoji}/s per unit (-${(upkeepPer * owned).toFixed(1)}/s total)`);
             tooltipLines.push(`If ${elMeta.emoji} runs dry: only 30% DPS until it regenerates`);
           } else if (!isHealer) tooltipLines.push(`Upkeep: none (free physical unit)`);
+          const upkRep = window.gxUpkeepReport ? window.gxUpkeepReport() : null;
+          if (upkRep && upkRep[unit.element] && owned > 0) {
+            const rr = upkRep[unit.element];
+            tooltipLines.push(`${elMeta.label} pool: +${rr.gen.toFixed(1)} gen / -${rr.drain.toFixed(1)} upkeep = ${rr.net >= 0 ? "+" : ""}${rr.net.toFixed(1)}/s net`);
+          }
+          const sellCount = getSellCount(unit.id);
+          const sellRefund = owned > 0 ? getUnitSellRefund(unit, sellCount) : {};
+          if (owned > 0) tooltipLines.push(`Sell ${sellCount}x: ${formatRefundChips(sellRefund)} (${Math.round(getSellRefundRate() * 100)}% refund)`);
           if (owned > 0) {
             if (!isHealer) tooltipLines.push(`Total DPS: ${totalDps.toFixed(1)}`);
             if (isHealer) tooltipLines.push(`Total Heart: +${heartGen.toFixed(1)}/s`);
@@ -7243,6 +7298,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
               <div class="gear-info">
                 <div class="gear-title"><span class="gear-name">${unit.name}</span><span class="gear-count">x${owned}</span></div>
                 <p class="gear-desc">${unit.desc}</p>
+                ${owned > 0 ? `<p class="gear-sellinfo">Sell ${sellCount}x: ${formatRefundChips(sellRefund)}</p>` : ""}
               </div>
               <div class="gear-side">
                 <span class="gear-stat ${elMeta.color}">${isHealer ? "❌ No DPS" : baseDps + " DPS"}</span>
@@ -7250,10 +7306,15 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
                 ${owned > 0 && window.gxUpkeepOf && window.gxUpkeepOf(unit) > 0 ? `<span class="gear-sub ${window.gxIsLowMana && window.gxIsLowMana(unit.id) ? "text-orange-400 font-bold" : "text-zinc-400"}">${window.gxIsLowMana && window.gxIsLowMana(unit.id) ? "⚠️ Low " + elMeta.emoji : "upkeep -" + (window.gxUpkeepOf(unit) * owned).toFixed(1) + " " + elMeta.emoji + "/s"}</span>` : ""}
               </div>
               <div class="gear-costs">${formatCostChips(costs)}</div>
-              <button class="btn btn-gold gear-buy" onclick="buyUnit('${unit.id}')" ${!affordable ? "disabled" : ""}>Hire${state.buyMultiplier !== 1 ? " x" + (state.buyMultiplier === "max" ? "Max" : state.buyMultiplier) : ""}</button>
+              <div class="gear-actions">
+                ${owned > 0 ? `<button class="gear-sell" onclick="sellUnit('${unit.id}')" title="Sell for ${formatRefundChips(sellRefund)}">Sell${state.buyMultiplier !== 1 ? " x" + (state.buyMultiplier === "max" ? "All" : Math.min(owned, state.buyMultiplier)) : ""}</button>` : ""}
+                <button class="btn btn-gold gear-buy" onclick="buyUnit('${unit.id}')" ${!affordable ? "disabled" : ""}>Hire${state.buyMultiplier !== 1 ? " x" + (state.buyMultiplier === "max" ? "Max" : state.buyMultiplier) : ""}</button>
+              </div>
             </div>
           `;
         }).join("");
+      } else if (state.activeShopTab === "gear") {
+        itemsHtml = window.gxManaGearHtml ? window.gxManaGearHtml() : "";
       } else {
         itemsHtml = (GAME_DB.upgrades || []).map(upg => {
           const lvl = state.ownedUpgrades[upg.id] || 0;
@@ -7285,7 +7346,8 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
       // when nothing changed — keeps hover/press state and the native stat tooltips stable. If
       // another tavern tab has replaced the content meanwhile, the old wrapper is detached and we
       // always rewrite.
-      const html = `<div class="space-y-2">${headerHtml}${itemsHtml}</div>`;
+      const upkeepHtml = (window.gxUpkeepPanelHtml && (state.activeShopTab === "units" || state.activeShopTab === "gear")) ? window.gxUpkeepPanelHtml(state.activeShopTab === "gear") : "";
+      const html = `<div class="space-y-2">${headerHtml}${upkeepHtml}${itemsHtml}</div>`;
       const prevWrap = body.__hirelingsWrap;
       if (body.__hirelingsHtml !== html || !prevWrap || !prevWrap.isConnected) {
         body.innerHTML = html;
@@ -8054,6 +8116,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
           history: Array(20).fill(basePrice)
         };
       });
+      state.market.fighters.forEach(f => { f.candles = mkBackfill(f); });
       state.market.portfolio = state.market.portfolio || {};
       state.market.log = state.market.log || [];
       state.market.initialized = true;
@@ -8108,6 +8171,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
         f.price = Math.max(2, Math.round(f.price * (1 + delta)));
         f.history.push(f.price);
         if (f.history.length > 20) f.history.shift();
+        mkRecordCandle(f);
       }
 
       // Log top 2 events
@@ -8205,18 +8269,239 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
       updateHeaderAndStatsUI();
     }
 
-    function renderSparkline(history) {
-      if (!history || history.length < 2) return "";
-      const max = Math.max(...history);
-      const min = Math.min(...history);
-      const range = Math.max(1, max - min);
-      const up = history[history.length - 1] >= history[0];
-      const color = up ? "bg-emerald-400" : "bg-red-400";
-      const bars = history.map((v, i) => {
-        const h = Math.max(2, Math.round(((v - min) / range) * 22));
-        return `<div class="${color}" style="width:3px;height:${h}px;border-radius:1px;display:inline-block;vertical-align:bottom;margin-right:1px"></div>`;
-      }).join("");
-      return bars;
+    // ── Fighter Market charts (v26.12.17): real OHLC candles, volume, moving average ──
+    // Each fighter keeps up to MK_MAX_CANDLES candles as [open, high, low, close, volume]. One candle
+    // per market tick; wicks are drawn from a small intra-tick wobble so the chart reads like a stock.
+    const MK_MAX_CANDLES = 90;
+    const MK_UP = "#34d399", MK_DOWN = "#f87171", MK_MA = "#fbbf24";
+    const mkR1 = v => Math.round(v * 10) / 10;
+
+    function mkWick(f, hi0) { return Math.max(0.6, hi0 * (0.010 + (Number(f.rank) || 10) * 0.0011)); }
+    function mkMakeCandle(f, o, c) {
+      const hi0 = Math.max(o, c), lo0 = Math.min(o, c), w = mkWick(f, hi0);
+      const moved = Math.abs(c - o) / Math.max(1, o);
+      return [mkR1(o), mkR1(hi0 + Math.random() * w), mkR1(Math.max(1, lo0 - Math.random() * w)), mkR1(c),
+              Math.round(14 + moved * 420 + Math.random() * 46)];
+    }
+    // old saves only have 20 closing prices: rebuild candles from them and walk further back for context.
+    // A brand-new fighter (flat history) gets a believable random-walk past that ends at today's price.
+    function mkBackfill(f) {
+      const hist = (f.history && f.history.length ? f.history : [f.price]).slice();
+      const flat = hist.every(v => v === hist[0]);
+      let p = hist[0];
+      const back = [];
+      for (let i = 0, n = flat ? 70 : 40; i < n; i++) {
+        const vol = 0.022 + (Number(f.rank) || 10) * 0.0026;      // roughly what a live tick does (fights move 4-16%)
+        const prev = Math.max(2, p / (1 + (Math.random() - 0.5) * vol * 2.4));
+        back.push(mkMakeCandle(f, prev, p));
+        p = prev;
+      }
+      back.reverse();
+      const out = back;
+      if (!flat) for (let i = 1; i < hist.length; i++) out.push(mkMakeCandle(f, hist[i - 1], hist[i]));
+      else f.history = out.slice(-20).map(k => Math.round(k[3]));
+      return out.slice(-MK_MAX_CANDLES);
+    }
+    function mkRecordCandle(f) {
+      if (!Array.isArray(f.candles) || !f.candles.length) {
+        // history already holds this tick's close; rebuild from it
+        f.candles = mkBackfill(f);
+        return;
+      }
+      f.candles.push(mkMakeCandle(f, f.prevPrice, f.price));
+      if (f.candles.length > MK_MAX_CANDLES) f.candles.shift();
+    }
+    // other systems (e.g. "Fix the Brawl") move the price after the tick: keep chart + history in step
+    window.mkAmendLast = function (f) {
+      const k = f.candles && f.candles[f.candles.length - 1];
+      if (k) { k[3] = mkR1(f.price); k[1] = Math.max(k[1], k[3]); k[2] = Math.min(k[2], k[3]); }
+      if (f.history && f.history.length) f.history[f.history.length - 1] = f.price;
+    };
+    function mkEnsureCandles(f) { if (!Array.isArray(f.candles) || f.candles.length < 8) f.candles = mkBackfill(f); return f.candles; }
+
+    function mkAggregate(candles, n) {
+      if (n <= 1) return candles;
+      const out = [];
+      for (let i = candles.length; i > 0; i -= n) {
+        const ch = candles.slice(Math.max(0, i - n), i);
+        out.push([ch[0][0], Math.max(...ch.map(k => k[1])), Math.min(...ch.map(k => k[2])), ch[ch.length - 1][3], ch.reduce((s, k) => s + k[4], 0)]);
+      }
+      return out.reverse();
+    }
+    function mkTicker(f) { return String(f.name).replace(/^(Sir|Old|The)\s+/i, "").split(" ")[0].slice(0, 4).toUpperCase(); }
+    function mkFmt(v, range) { return (range < 12 ? v.toFixed(1) : String(Math.round(v))); }
+    function mkPct(a, b) { return a > 0 ? (b - a) / a * 100 : 0; }
+
+    // compact area chart for each row of the board
+    function renderSparkline(closes, id) {
+      if (!closes || closes.length < 2) return "";
+      const W = 96, H = 34, pad = 3;
+      const hi = Math.max(...closes), lo = Math.min(...closes), rng = Math.max(0.5, hi - lo);
+      const x = i => pad + (W - pad * 2) * i / (closes.length - 1);
+      const y = v => pad + (H - pad * 2) * (1 - (v - lo) / rng);
+      const up = closes[closes.length - 1] >= closes[0], col = up ? MK_UP : MK_DOWN;
+      const pts = closes.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+      const gid = `mkg-${id || "x"}`;
+      return `<svg class="mk-spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
+        <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".38"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+        <line x1="${pad}" x2="${W - pad}" y1="${y(closes[0]).toFixed(1)}" y2="${y(closes[0]).toFixed(1)}" stroke="#52525b" stroke-width=".7" stroke-dasharray="2 2"/>
+        <polygon points="${x(0).toFixed(1)},${H - pad} ${pts.join(" ")} ${x(closes.length - 1).toFixed(1)},${H - pad}" fill="url(#${gid})"/>
+        <polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="${x(closes.length - 1).toFixed(1)}" cy="${y(closes[closes.length - 1]).toFixed(1)}" r="2.2" fill="${col}"/></svg>`;
+    }
+
+    // the big chart for the selected fighter
+    function mkBigChart(f) {
+      const tf = tavern.marketTf || 1, type = tavern.marketChart || "candle";
+      const cs = mkEnsureCandles(f);
+      const all = mkAggregate(cs, tf), N = Math.min(all.length, 44), vis = all.slice(-N);
+      if (vis.length < 2) return "";
+      const W = 640, H = 276, L = 8, R = 52, T = 12, B = 20, VH = 46, GAP = 8;
+      const pw = W - L - R, ph = H - T - B - VH - GAP;
+      let hi = -Infinity, lo = Infinity;
+      for (const k of vis) { hi = Math.max(hi, k[1]); lo = Math.min(lo, k[2]); }
+      const held = state.market.portfolio[f.id];
+      const avg = held && held.shares > 0 ? held.avgCost : null;
+      if (avg !== null) { hi = Math.max(hi, avg); lo = Math.min(lo, avg); }
+      const padv = Math.max(1, (hi - lo) * 0.1); hi += padv; lo = Math.max(0, lo - padv);
+      const rng = hi - lo, y = v => T + (hi - v) / rng * ph;
+      const step = pw / vis.length, bw = Math.max(2, Math.min(15, step * 0.64)), cx = i => L + step * (i + 0.5);
+      const vmax = Math.max(1, ...vis.map(k => k[4])), vBase = T + ph + GAP + VH;
+      const last = vis[vis.length - 1], first = vis[0], upAll = last[3] >= first[0], lastCol = last[3] >= last[0] ? MK_UP : MK_DOWN;
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const v = lo + rng * i / 4, yy = y(v).toFixed(1);
+        grid += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#27272a" stroke-width="1"/><text x="${W - R + 5}" y="${(+yy + 3.5).toFixed(1)}" class="mk-ax">${mkFmt(v, rng)}</text>`;
+      }
+      // vertical time grid + labels
+      let tgrid = "";
+      for (const i of [0, Math.floor((vis.length - 1) / 2), vis.length - 1]) {
+        const secs = (vis.length - 1 - i) * MARKET_TICK_SEC * tf;
+        const lab = secs === 0 ? "now" : secs >= 60 ? `-${Math.floor(secs / 60)}m${secs % 60 ? (secs % 60) + "s" : ""}` : `-${secs}s`;
+        tgrid += `<line x1="${cx(i).toFixed(1)}" x2="${cx(i).toFixed(1)}" y1="${T}" y2="${vBase}" stroke="#1f1f23" stroke-width="1"/><text x="${cx(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === vis.length - 1 ? "end" : "middle"}" class="mk-ax">${lab}</text>`;
+      }
+      // volume
+      let vols = "";
+      vis.forEach((k, i) => {
+        const h = Math.max(1, k[4] / vmax * VH), col = k[3] >= k[0] ? MK_UP : MK_DOWN;
+        vols += `<rect x="${(cx(i) - bw / 2).toFixed(1)}" y="${(vBase - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}" opacity=".45"/>`;
+      });
+      // moving average over the full aggregated series (so it is warm at the left edge)
+      const MAP = 5, maAll = all.map((k, i) => i < MAP - 1 ? null : all.slice(i - MAP + 1, i + 1).reduce((s, q) => s + q[3], 0) / MAP).slice(-N);
+      const maPts = maAll.map((v, i) => v === null ? null : `${cx(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(" ");
+
+      let body = "";
+      if (type === "line") {
+        const pts = vis.map((k, i) => `${cx(i).toFixed(1)},${y(k[3]).toFixed(1)}`);
+        const col = upAll ? MK_UP : MK_DOWN;
+        body = `<defs><linearGradient id="mk-bg-${f.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+          <polygon points="${cx(0).toFixed(1)},${T + ph} ${pts.join(" ")} ${cx(vis.length - 1).toFixed(1)},${T + ph}" fill="url(#mk-bg-${f.id})"/>
+          <polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      } else {
+        vis.forEach((k, i) => {
+          const upc = k[3] >= k[0], col = upc ? MK_UP : MK_DOWN, top = y(Math.max(k[0], k[3])), bot = y(Math.min(k[0], k[3]));
+          body += `<line x1="${cx(i).toFixed(1)}" x2="${cx(i).toFixed(1)}" y1="${y(k[1]).toFixed(1)}" y2="${y(k[2]).toFixed(1)}" stroke="${col}" stroke-width="1.3"/>` +
+                  `<rect x="${(cx(i) - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1.2, bot - top).toFixed(1)}" fill="${col}" rx="1"/>`;
+        });
+        if (maPts.split(" ").length > 1) body += `<polyline points="${maPts}" fill="none" stroke="${MK_MA}" stroke-width="1.5" stroke-linejoin="round" opacity=".9"/>`;
+      }
+      const ly = y(last[3]);
+      const avgLine = avg !== null ? `<line x1="${L}" x2="${W - R}" y1="${y(avg).toFixed(1)}" y2="${y(avg).toFixed(1)}" stroke="#38bdf8" stroke-width="1" stroke-dasharray="5 4"/><text x="${L + 3}" y="${(y(avg) - 3).toFixed(1)}" class="mk-ax" fill="#38bdf8">your avg ${Math.round(avg)}</text>` : "";
+      const tag = `<line x1="${L}" x2="${W - R}" y1="${ly.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${lastCol}" stroke-width="1" stroke-dasharray="3 3" opacity=".8"/>
+        <rect x="${W - R + 1}" y="${(ly - 8).toFixed(1)}" width="${R - 3}" height="16" rx="3" fill="${lastCol}"/><text x="${W - R + 1 + (R - 3) / 2}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" class="mk-tag">${mkFmt(last[3], rng)}</text>`;
+
+      window.__mkView = { vis, ma: maAll, geo: { W, H, L, R, T, ph, hi, lo, step, VH, GAP, N } };
+      const readout = mkReadoutHtml(vis[vis.length - 1], vis.length >= 2 ? vis[vis.length - 2][3] : vis[vis.length - 1][0], MKB(maAll[maAll.length - 1]));
+      return `<svg id="mk-big" class="mk-big" viewBox="0 0 ${W} ${H}" onpointermove="mkHover(event,this)" onpointerdown="mkHover(event,this)" onpointerleave="mkHoverEnd()">
+          <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>${grid}${tgrid}${avgLine}${vols}${body}${tag}
+          <g id="mk-cross" style="display:none;pointer-events:none"><line id="mk-cv" y1="${T}" y2="${vBase}" stroke="#a1a1aa" stroke-width="1" stroke-dasharray="3 3"/><line id="mk-ch" x1="${L}" x2="${W - R}" stroke="#a1a1aa" stroke-width="1" stroke-dasharray="3 3"/><rect id="mk-ct" x="${W - R + 1}" width="${R - 3}" height="16" rx="3" fill="#3f3f46"/><text id="mk-ctt" x="${W - R + 1 + (R - 3) / 2}" text-anchor="middle" class="mk-tag"></text></g>
+        </svg><div id="mk-read" class="mk-read">${readout}</div>`;
+    }
+    function MKB(v) { return v === null || v === undefined ? null : v; }
+    function mkReadoutHtml(k, prevClose, ma) {
+      const chg = mkPct(prevClose, k[3]), cls = k[3] >= k[0] ? "up" : "dn";
+      return `<span>O <b>${mkR1(k[0])}</b></span><span>H <b>${mkR1(k[1])}</b></span><span>L <b>${mkR1(k[2])}</b></span><span>C <b class="${cls}">${mkR1(k[3])}</b></span><span class="${chg >= 0 ? "up" : "dn"}">${chg >= 0 ? "+" : ""}${chg.toFixed(1)}%</span><span>Vol <b>${Math.round(k[4])}</b></span>${ma !== null && ma !== undefined ? `<span style="color:${MK_MA}">MA5 <b>${mkR1(ma)}</b></span>` : ""}`;
+    }
+    window.mkHover = function (ev, svg) {
+      const v = window.__mkView; if (!v || !svg) return;
+      const g = v.geo, r = svg.getBoundingClientRect(); if (!r.width) return;
+      const xr = (ev.clientX - r.left) / r.width * g.W;
+      const i = Math.max(0, Math.min(v.vis.length - 1, Math.floor((xr - g.L) / g.step)));
+      const k = v.vis[i], cxp = g.L + g.step * (i + 0.5), yy = g.T + (g.hi - k[3]) / (g.hi - g.lo) * g.ph;
+      const $ = id => document.getElementById(id);
+      $("mk-cross").style.display = "";
+      $("mk-cv").setAttribute("x1", cxp); $("mk-cv").setAttribute("x2", cxp);
+      $("mk-ch").setAttribute("y1", yy); $("mk-ch").setAttribute("y2", yy);
+      $("mk-ct").setAttribute("y", yy - 8); $("mk-ctt").setAttribute("y", yy + 4); $("mk-ctt").textContent = mkFmt(k[3], g.hi - g.lo);
+      $("mk-read").innerHTML = mkReadoutHtml(k, i > 0 ? v.vis[i - 1][3] : k[0], v.ma[i]);
+    };
+    window.mkHoverEnd = function () {
+      const v = window.__mkView, c = document.getElementById("mk-cross"); if (c) c.style.display = "none";
+      const rd = document.getElementById("mk-read"); if (v && rd) rd.innerHTML = mkReadoutHtml(v.vis[v.vis.length - 1], v.vis.length >= 2 ? v.vis[v.vis.length - 2][3] : v.vis[v.vis.length - 1][0], v.ma[v.ma.length - 1]);
+    };
+    window.mkSelect = function (id) { tavern.marketSel = id; renderMarket(); };
+    window.mkSetTf = function (n) { tavern.marketTf = n; renderMarket(); };
+    window.mkSetType = function (t) { tavern.marketChart = t; renderMarket(); };
+    window.mkSetSort = function (s) { tavern.marketSort = s; renderMarket(); };
+
+    function mkPanelHtml(f) {
+      const tf = tavern.marketTf || 1, type = tavern.marketChart || "candle";
+      const vis = mkAggregate(mkEnsureCandles(f), tf).slice(-44);
+      const chgW = mkPct(vis[0][0], f.price), up = chgW >= 0;
+      const hi = Math.max(...vis.map(k => k[1])), lo = Math.min(...vis.map(k => k[2]));
+      const held = state.market.portfolio[f.id], shares = held ? held.shares : 0;
+      const pnl = shares > 0 ? (f.price - held.avgCost) * shares : 0;
+      const win = vis.length * MARKET_TICK_SEC * tf, winLab = win >= 60 ? `${Math.round(win / 60)}m` : `${win}s`;
+      const tfBtn = n => `<button onclick="mkSetTf(${n})" class="mk-btn ${tf === n ? "on" : ""}">${n * MARKET_TICK_SEC}s</button>`;
+      const tyBtn = (t, l) => `<button onclick="mkSetType('${t}')" class="mk-btn ${type === t ? "on" : ""}">${l}</button>`;
+      return `<div class="mk-panel">
+        <div class="mk-head">
+          <div class="mk-id"><span class="mk-sym">${mkTicker(f)}</span><span class="mk-nm">${f.emoji} ${f.name}</span><span class="mk-rk">#${f.rank}</span></div>
+          <div class="mk-px"><b>${f.price}</b><span class="${up ? "up" : "dn"}">${up ? "▲" : "▼"} ${Math.abs(chgW).toFixed(1)}% <i>${winLab}</i></span></div>
+        </div>
+        ${mkBigChart(f)}
+        <div class="mk-ctl">
+          <div class="mk-grp">${tfBtn(1)}${tfBtn(3)}${tfBtn(6)}</div>
+          <div class="mk-grp">${tyBtn("candle", "🕯️ Candles")}${tyBtn("line", "📈 Line")}</div>
+          <div class="mk-stats"><span>Hi <b>${mkR1(hi)}</b></span><span>Lo <b>${mkR1(lo)}</b></span>${shares > 0 ? `<span>Held <b>${shares}</b></span><span class="${pnl >= 0 ? "up" : "dn"}">P&amp;L <b>${pnl >= 0 ? "+" : ""}${Math.round(pnl)}</b></span>` : ""}</div>
+        </div>
+        <div class="mk-trade">
+          <button onclick="buyFighterShares('${f.id}',1)" class="mk-tb buy">Buy 1</button>
+          <button onclick="buyFighterShares('${f.id}',5)" class="mk-tb buy">Buy 5</button>
+          ${shares > 0 ? `<button onclick="sellFighterShares('${f.id}',1)" class="mk-tb sell">Sell 1</button><button onclick="sellFighterShares('${f.id}',${shares})" class="mk-tb sell">Sell all</button>` : ""}
+        </div>
+      </div>`;
+    }
+    function mkMoversHtml() {
+      const fs = state.market.fighters, ch = f => f.prevPrice > 0 ? (f.price - f.prevPrice) / f.prevPrice : 0;
+      const sorted = fs.slice().sort((a, b) => ch(b) - ch(a));
+      const chip = (f, cls) => `<button class="mk-chip ${cls}" onclick="mkSelect('${f.id}')">${cls === "up" ? "▲" : "▼"} ${mkTicker(f)} ${ch(f) >= 0 ? "+" : ""}${(ch(f) * 100).toFixed(1)}%</button>`;
+      return `<div class="mk-movers"><span class="mk-lab">Movers</span>${sorted.slice(0, 3).filter(f => ch(f) > 0).map(f => chip(f, "up")).join("")}${sorted.slice(-3).reverse().filter(f => ch(f) < 0).map(f => chip(f, "dn")).join("")}</div>`;
+    }
+    function mkSortBar() {
+      const cur = tavern.marketSort || "rank";
+      const b = (k, l) => `<button onclick="mkSetSort('${k}')" class="mk-btn ${cur === k ? "on" : ""}">${l}</button>`;
+      return `<div class="mk-sortbar"><span class="mk-lab">Sort</span>${b("rank", "Rank")}${b("change", "% Move")}${b("price", "Price")}${b("held", "Held")}</div>`;
+    }
+    function mkSortedFighters() {
+      const fs = state.market.fighters.slice(), cur = tavern.marketSort || "rank";
+      const ch = f => f.prevPrice > 0 ? (f.price - f.prevPrice) / f.prevPrice : 0, sh = f => (state.market.portfolio[f.id] || { shares: 0 }).shares;
+      if (cur === "change") fs.sort((a, b) => ch(b) - ch(a));
+      else if (cur === "price") fs.sort((a, b) => b.price - a.price);
+      else if (cur === "held") fs.sort((a, b) => sh(b) * b.price - sh(a) * a.price || a.rank - b.rank);
+      else fs.sort((a, b) => a.rank - b.rank);
+      return fs;
+    }
+    function mkSelected() {
+      const fs = state.market.fighters;
+      let sel = fs.find(x => x.id === tavern.marketSel);
+      if (!sel) {
+        const heldList = fs.filter(x => (state.market.portfolio[x.id] || {}).shares > 0).sort((a, b) => state.market.portfolio[b.id].shares * b.price - state.market.portfolio[a.id].shares * a.price);
+        sel = heldList[0] || fs.slice().sort((a, b) => a.rank - b.rank)[0];
+        tavern.marketSel = sel.id;
+      }
+      return sel;
     }
 
     function renderMarket() {
@@ -8230,7 +8515,8 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
       const pnl = portVal - portCost;
       const pnlPct = portCost > 0 ? (pnl / portCost * 100) : 0;
 
-      const fighterRows = state.market.fighters.map(f => {
+      const mkSel = mkSelected();
+      const fighterRows = mkSortedFighters().map(f => {
         const held = state.market.portfolio[f.id];
         const shares = held ? held.shares : 0;
         const avgCost = held ? held.avgCost : 0;
@@ -8243,12 +8529,13 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
         const ownPnlCls = ownPnl >= 0 ? "text-emerald-400" : "text-red-400";
 
         return `
-          <div class="bg-zinc-950 border ${shares > 0 ? "border-sky-500/40" : "border-zinc-800"} rounded-lg p-2.5 space-y-1.5">
+          <div class="bg-zinc-950 border ${shares > 0 ? "border-sky-500/40" : "border-zinc-800"} ${f.id === mkSel.id ? "ring-1 ring-amber-400/70" : ""} rounded-lg p-2.5 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="text-xl shrink-0">${f.emoji}</span>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
+                    <span class="mk-tk">${mkTicker(f)}</span>
                     <span class="font-bold text-xs sm:text-sm text-zinc-100 truncate">${f.name}</span>
                     <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded border ${rankBadge} shrink-0">#${f.rank}</span>
                     ${f.momentum >= 3 ? `<span class="text-[9px] font-bold text-fuchsia-400 shrink-0">🔥${f.momentum}</span>` : ""}
@@ -8257,7 +8544,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                ${renderSparkline(f.history)}
+                <div class="mk-spark-wrap" onclick="mkSelect('${f.id}')" title="Click for the full chart">${renderSparkline(mkEnsureCandles(f).slice(-30).map(k => k[3]), f.id)}</div>
               </div>
             </div>
             ${shares > 0 ? `
@@ -8307,6 +8594,10 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
             </div>
           </div>
 
+          <!-- Featured chart -->
+          ${mkPanelHtml(mkSel)}
+          ${mkMoversHtml()}
+
           <!-- Market Ticker / Event Log -->
           ${state.market.log.length > 0 ? `
             <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5">
@@ -8318,6 +8609,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
           ` : ""}
 
           <!-- Fighter Stocks -->
+          ${mkSortBar()}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${fighterRows}
           </div>
@@ -8936,55 +9228,88 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
     }
 
     // ── Mana Wallet Drag Logic ──────────────────────────────────────
+    // v26.12.17: pointer-based drag. On phones the wallet is pinned with `bottom`; the old code only
+    // set `top`, so the box was stretched between the two edges (it "kept expanding") instead of
+    // moving. A drag now releases bottom/right, keeps the card its natural size, stays clamped inside
+    // the screen (also after rotating / resizing) and the spot is remembered per layout.
     (function initWalletDrag() {
       const wallet = document.getElementById("mana-wallet");
       if (!wallet) return;
-      let isDragging = false;
-      let offsetX = 0, offsetY = 0;
+      const POS_KEY = "critical_elements_wallet_pos_v1";
+      const phoneMq = window.matchMedia("(max-width: 767px), (max-width: 1023px) and (max-height: 799px)");
+      let dragging = false, active = false, pid = null, offX = 0, offY = 0, downX = 0, downY = 0;
 
-      function startDrag(e) {
-        // Don't drag if clicking on a button inside
-        if (e.target.tagName === "BUTTON" || e.target.tagName === "A") return;
-        isDragging = true;
-        const rect = wallet.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        offsetX = clientX - rect.left;
-        offsetY = clientY - rect.top;
-        wallet.style.cursor = "grabbing";
-        e.preventDefault();
-      }
-
-      function doDrag(e) {
-        if (!isDragging) return;
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        let x = clientX - offsetX;
-        let y = clientY - offsetY;
-        // Clamp to viewport
-        const w = wallet.offsetWidth;
-        const h = wallet.offsetHeight;
-        x = Math.max(0, Math.min(window.innerWidth - w, x));
+      function viewW() { return document.documentElement.clientWidth || window.innerWidth; }
+      function place(x, y) {
+        const w = wallet.offsetWidth, h = wallet.offsetHeight;
+        x = Math.max(0, Math.min(viewW() - w, x));
         y = Math.max(0, Math.min(window.innerHeight - h, y));
+        wallet.dataset.dragged = "1";
         wallet.style.left = x + "px";
         wallet.style.top = y + "px";
         wallet.style.right = "auto";
-        e.preventDefault();
+        wallet.style.bottom = "auto";     // the fix: a fixed box with top AND bottom set gets stretched
+        return [x, y];
+      }
+      function release() {
+        delete wallet.dataset.dragged;
+        for (const p of ["left", "top", "right", "bottom"]) wallet.style.removeProperty(p);
+        try { localStorage.removeItem(POS_KEY); } catch (e) { /* storage unavailable */ }
+      }
+      function save(x, y) {
+        try { localStorage.setItem(POS_KEY, JSON.stringify({ x, y, phone: phoneMq.matches })); } catch (e) { /* ignore */ }
+      }
+      function reclamp() {
+        if (!wallet.dataset.dragged) return;
+        const r = wallet.getBoundingClientRect();
+        place(r.left, r.top);
       }
 
-      function endDrag() {
-        if (isDragging) {
-          isDragging = false;
-          wallet.style.cursor = "move";
+      wallet.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        if (e.target.closest && e.target.closest("button, a, input, select, textarea")) return;
+        const r = wallet.getBoundingClientRect();
+        active = true; dragging = false; pid = e.pointerId;
+        downX = e.clientX; downY = e.clientY;
+        offX = e.clientX - r.left; offY = e.clientY - r.top;
+        try { wallet.setPointerCapture(pid); } catch (err) { /* ignore */ }
+      });
+      wallet.addEventListener("pointermove", (e) => {
+        if (!active || e.pointerId !== pid) return;
+        if (!dragging) {
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) < 4) return;   // a tap is not a drag
+          dragging = true;
+          wallet.style.cursor = "grabbing";
+        }
+        place(e.clientX - offX, e.clientY - offY);
+        e.preventDefault();
+      });
+      function endDrag(e) {
+        if (!active || (e && e.pointerId !== pid)) return;
+        active = false;
+        try { wallet.releasePointerCapture(pid); } catch (err) { /* ignore */ }
+        if (dragging) {
+          dragging = false;
+          wallet.style.cursor = "";
+          const r = wallet.getBoundingClientRect();
+          save(r.left, r.top);
         }
       }
+      wallet.addEventListener("pointerup", endDrag);
+      wallet.addEventListener("pointercancel", endDrag);
 
-      wallet.addEventListener("mousedown", startDrag);
-      document.addEventListener("mousemove", doDrag);
-      document.addEventListener("mouseup", endDrag);
-      wallet.addEventListener("touchstart", startDrag, { passive: false });
-      document.addEventListener("touchmove", doDrag, { passive: false });
-      document.addEventListener("touchend", endDrag);
+      // keep it on-screen when the window changes; switching between phone and desktop layout resets it
+      window.addEventListener("resize", reclamp);
+      window.addEventListener("orientationchange", () => setTimeout(reclamp, 250));
+      const onMode = () => release();
+      if (phoneMq.addEventListener) phoneMq.addEventListener("change", onMode); else if (phoneMq.addListener) phoneMq.addListener(onMode);
+      if ("ResizeObserver" in window) new ResizeObserver(reclamp).observe(wallet);   // pills grow (gold, net rates)
+
+      // restore a remembered spot (only for the layout it was saved in)
+      try {
+        const s = JSON.parse(localStorage.getItem(POS_KEY) || "null");
+        if (s && typeof s.x === "number" && typeof s.y === "number" && s.phone === phoneMq.matches) place(s.x, s.y);
+      } catch (e) { /* ignore */ }
     })();
 
     function checkManaWalletVisibility() {
@@ -9173,7 +9498,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
 const EL=["fire","water","earth","wind","heart"], EM=()=>ELEMENT_META;
 const G=()=>{const p=state.prestige; if(!p.gx) p.gx={gold:0,buffs:{},bounty:null}; if(!p.gx.buffs) p.gx.buffs={}; return p.gx;};
 const now=()=>Date.now(), fmt=n=>Math.floor(n).toLocaleString();
-const TUN=[["baseBetToGoldRatio",1,"Gold paid per 1 mana of Tavern winnings (payouts are Gold, not mana)"],["bossGoldBase",25,"Boss gold base drop"],["gearCostPerLevel",.15,"Extra gear cost per owned level"],["hirelingExhaustMult",.3,"DPS multiplier when hireling is out of mana"],["shopPriceMult",3,"Pawn Shop price multiplier"],["shopRestockHours",8,"Pawn Shop restock hours"],["goldCarryPerRank",.25,"Gold kept on Retire per Vault rank"],["chaDiscountPerPoint",.01,"CHA discount per point above 10 (Gold prices)"],["maxChaDiscount",.25,"Max CHA Gold discount"],["goldPerMana",1.4,"Gold price per 1 basic mana"],["goldPerHeart",3,"Gold price per 1 Heart mana"],["boss_bounty_seconds",25,"Boss Bounty timer (sec)"]];
+const TUN=[["baseBetToGoldRatio",1,"Gold paid per 1 mana of Tavern winnings (payouts are Gold, not mana)"],["bossGoldBase",25,"Boss gold base drop"],["gearCostPerLevel",.15,"Extra gear cost per owned level"],["hirelingExhaustMult",.3,"DPS multiplier when hireling is out of mana"],["shopPriceMult",3,"Pawn Shop price multiplier"],["shopRestockHours",8,"Pawn Shop restock hours"],["goldCarryPerRank",.25,"Gold kept on Retire per Vault rank"],["chaDiscountPerPoint",.01,"CHA discount per point above 10 (Gold prices)"],["maxChaDiscount",.25,"Max CHA Gold discount"],["goldPerMana",1.4,"Gold price per 1 basic mana"],["goldPerHeart",3,"Gold price per 1 Heart mana"],["boss_bounty_seconds",25,"Boss Bounty timer (sec)"],["hirelingSellRefund",.5,"Share of a hireling's last purchase price refunded in mana when sold (0-1)"]];
 const gv=(k,d)=>{ const r=(GAME_DB.globals||[]).find(g=>g.key===k); return (r&&Number.isFinite(Number(r.value)))?Number(r.value):d; };
 const bossEvery=()=>Math.max(1,getGlobal("wavesPerAugment")||5);
 const isBossWave=w=>w%bossEvery()===0;
@@ -9252,14 +9577,24 @@ const _dm=damageMonster; damageMonster=function(a,c,s){ const w=state.wave; _dm(
 
 const _mb=getManaBreakdown; getManaBreakdown=function(el){
   const notes={fire:"Click & Crit mana, Golden d20s. Buy at Pawn Shop with 🪙.",water:"Passive regen (+ Water upgrades & Deep Wellspring perk).",earth:"Manual clicks & Earth-find items.",wind:"Combo-streak clicks & Rogue synergy.",heart:"DM encounters, Druids, Boss Bounties, Heroic Advantage."};
-  let t=_mb(el); const net=netRate(el);
-  t+=`\n--- Net per second ---\nGeneration: +${net.gen.toFixed(1)}/s\nParty upkeep: -${net.drain.toFixed(1)}/s\nNet: ${net.net>=0?"+":""}${net.net.toFixed(1)}/s`;
+  let t=_mb(el); const n=netRate(el), rows=unitRows(el), hc=rows.reduce((s,x)=>s+x.c,0);
+  t+=`\n--- Generation ---\nPassive & perks: ${sg(n.passive)}/s`;
+  if(hc>0) t+=`\nHirelings (${hc}): ${sg(n.hire)}/s`;
+  if(n.heal>.005) t+=`\nDruids: ${sg(n.heal)}/s`;
+  if(n.gear>.005) t+=`\nMana Gear: ${sg(n.gear)}/s`;
+  t+=`\nTotal generation: ${sg(n.gen)}/s\n--- Party upkeep ---`;
+  const paying=rows.filter(x=>x.drain>0);
+  if(isOverdrive()) t+=`\nElixir of Overdrive active: upkeep waived`;
+  else if(!paying.length) t+=`\nNo hireling upkeep here: none`;
+  for(const x of paying) t+=`\n${x.u.name} x${x.c}${x.low?" (tired)":""}: -${x.drain.toFixed(2)}/s`;
+  t+=`\nTotal upkeep: -${n.drain.toFixed(1)}/s\n--- Net per second ---\nNet: ${sg(n.net)}/s`;
+  const rw=runway(state.mana[el]||0,n.net); if(n.net<-.005&&n.drain>0) t+=(state.mana[el]||0)<1?`\nPool is empty: hirelings tired`:`\nRuns dry in: ~${rw}`;
   t+=`\n--- How it's made ---\n${notes[el]}`; return t; };
 function netRate(el){
-  const aff=1+getPerkValue("ELEM_GEN_MULT"), sur=isActionSurgeActive()?2:1, ms=isManaSurgeActive()?5:1, it=1+getItemValue("ITEM_MANA_GEN"), ef=el==="earth"?1+getItemValue("ITEM_EARTH_FIND"):1;
-  let gen=(state.rates[el]||0)*aff*sur*ms*it*ef;
-  if(el==="heart") for(const u of GAME_DB.units) if(u.isHealer) gen+=(Number(u.heartGenPerSec)||0)*(state.ownedUnits[u.id]||0);
-  const drain=drainRate[el]||0; return {gen,drain,net:gen-drain};
+  const m=genMult(el); let hire=0, heal=0;
+  for(const u of GAME_DB.units){ if(u.element===el) hire+=(state.ownedUnits[u.id]||0)*.35; if(el==="heart"&&u.isHealer) heal+=(Number(u.heartGenPerSec)||0)*(state.ownedUnits[u.id]||0); }
+  const rate=state.rates[el]||0, gear=gearBase(el), gen=(rate+heal+gear)*m, drain=demandOf(el);
+  return {gen,drain,net:gen-drain,m,passive:Math.max(0,rate-hire)*m,hire:hire*m,heal:heal*m,gear:gear*m};
 }
 
 /* ---------- Wallet: gold pill + net rates, hide top bar ---------- */
@@ -9340,7 +9675,7 @@ const _rp=renderPawnShop; renderPawnShop=function(){ _rp(); const body=document.
 
 /* ---------- Retire: gold carryover ---------- */
 const _dp=doPrestige; doPrestige=function(){ const n=state.prestige.totalRetirements, gold=G().gold; _dp();
-  if(state.prestige.totalRetirements>n){ const r=getPerkRank("perk_vault"); G().gold=Math.floor(gold*gv("goldCarryPerRank",.25)*r)+(r>0?100:0)+(hasPerk("perk_tavern_regular")?50:0); G().buffs={}; G().sub=hasPerk("perk_tavern_regular")?{keen_eye:1}:{}; closeBounty(); updateWalletX(); } };
+  if(state.prestige.totalRetirements>n){ const r=getPerkRank("perk_vault"); G().gold=Math.floor(gold*gv("goldCarryPerRank",.25)*r)+(r>0?100:0)+(hasPerk("perk_tavern_regular")?50:0); G().buffs={}; G().mgear={}; G().sub=hasPerk("perk_tavern_regular")?{keen_eye:1}:{}; closeBounty(); updateWalletX(); } };
 
 /* ---------- Tavern cheats: Card Counting, Arcane Nudge, Chrono-Reel ---------- */
 let pend=null;
@@ -9364,7 +9699,7 @@ const _rb=renderBlackjack; renderBlackjack=function(){ _rb(); if(!hasPerk("perk_
 /* ---------- Game loop: upkeep, win detection, buffs UI ---------- */
 let prev={won:0,spins:0,bj:0,dice:0,t:now(),sec:0}, tsec=0;
 const _gl=gameLoop; gameLoop=function(){
-  const t=now(), dt=Math.min(1,(t-prev.t)/1000); prev.t=t; upkeepTick(dt); _gl();
+  const t=now(), dt=Math.min(1,(t-prev.t)/1000); prev.t=t; upkeepTick(dt); gearTick(dt); _gl();
   const ts=state.tavernStats; if(prev.won===0&&prev.spins===0&&!prev.init){prev={...prev,won:ts.totalWon,spins:ts.spins,bj:ts.bjWins,dice:ts.diceWins,init:1};}
   if(ts.totalWon>prev.won){ const delta=ts.totalWon-prev.won; let g=null;
     if(ts.bjWins>prev.bj) g="blackjack"; else if(ts.diceWins>prev.dice) g="duel"; else if(ts.spins>prev.spins) g="slots";
@@ -9434,7 +9769,7 @@ function initCheatTab(){ const shop=document.getElementById("tavern-tab-shop"); 
   shop.insertAdjacentHTML("afterend",`<button id="tavern-tab-cheats" onclick="switchTavernTab('cheats')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer transition">🕶️ Subterfuge</button>`); }
 const _st=switchTavernTab; switchTavernTab=function(t){ initCheatTab(); _st(t); const b=document.getElementById("tavern-tab-cheats"); if(b) b.className=t==="cheats"?"px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-zinc-950 cursor-pointer transition":"px-4 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer transition"; };
 const _ot=openTavernModal; openTavernModal=function(){ initCheatTab(); _ot(); };
-const _tfm=tickFighterMarket; tickFighterMarket=function(){ _tfm(); if(armed.fix>0){ armed.fix--; for(const f of (state.market.fighters||[])){ const h=(state.market.portfolio||{})[f.id]; if(h&&h.shares>0){ f.price*=1+.06; f.momentum=(f.momentum||0)+1; } } } };
+const _tfm=tickFighterMarket; tickFighterMarket=function(){ _tfm(); if(armed.fix>0){ armed.fix--; for(const f of (state.market.fighters||[])){ const h=(state.market.portfolio||{})[f.id]; if(h&&h.shares>0){ f.price*=1+.06; f.momentum=(f.momentum||0)+1; if(window.mkAmendLast) window.mkAmendLast(f); } } } };
 const _rdd=conv(resolveDiceDuel,(p,k,b)=>b,"dice"); resolveDiceDuel=function(p,k,bet,mode){ if(armed.purify&&mode==="cursed"){ const dd=tavern.dice.playerDice||[]; if(dd.length>1) p+=Math.round(Math.max(...dd)*armed.purify); armed.purify=0; } if(armed.weighted){p+=armed.weighted;armed.weighted=0;} if(armed.bane){k-=armed.bane;armed.bane=0;} return _rdd(p,k,bet,mode); };
 const _bjr=conv(bjResolve,()=>tavern.bj.betAmount,"bj"); bjResolve=function(o){ armed.scry=null;
   if(o==="bust"&&sr("glamour")&&(subCd.glamour||0)<=now()){ const h=tavern.bj.player, last=h[h.length-1], keep=last; h[h.length-1]={rank:"A",suit:last.suit};
@@ -9444,6 +9779,98 @@ setInterval(()=>{ if(!sr("ledger")) return; const g=G(); const price=gv("goldPer
   let lo="fire"; for(const e of ["fire","water","earth","wind"]) if((state.mana[e]||0)<(state.mana[lo]||0)) lo=e;
   const spend=g.gold-500, mana=Math.floor(spend/price); if(mana<1) return; addGold(-Math.ceil(mana*price)); addMana(lo,mana); logCombat(`📒 Broker's Ledger: ${fmt(mana*price)} 🪙 → +${fmt(mana)} ${EM()[lo].emoji}`,"text-amber-300"); },10000);
 NEW_PERKS.push({id:"perk_sleight",name:"Sleight of Hand",renownCost:4,costMult:1.75,maxRank:2,effectType:"SLEIGHT",effectValue:1,desc:"-20% cheat cooldowns and -25% Tier 1 Subterfuge unlock costs per rank."});
+
+
+/* ═══ V26.12.17: Upkeep breakdown · gold-bought Mana Gear (cures a negative net) ═══ */
+const demandOf=el=>{ if(isOverdrive()) return 0; let d=0; for(const u of GAME_DB.units){ if(u.element===el) d+=drainOf(u)*(state.ownedUnits[u.id]||0); } return d; };
+const genMult=el=>(1+getPerkValue("ELEM_GEN_MULT"))*(isActionSurgeActive()?2:1)*(isManaSurgeActive()?5:1)*(1+getItemValue("ITEM_MANA_GEN"))*(el==="earth"?1+getItemValue("ITEM_EARTH_FIND"):1);
+
+/* Mana Gear: every level adds permanent mana/s of one element. Prices are Gold Coins and climb steeply
+   per level (cost = base x scale^level, minus CHA / Pit Boss discounts). Resets when you Retire. */
+const GEAR_MAX=25;
+const MANA_GEAR=[
+ {id:"mg_fire_blade",  name:"Emberforged Blade",    emoji:"🗡️", kind:"Weapon", el:"fire",  gen:.6,  gold:90, scale:1.55, desc:"A blade that never cools. Each level feeds the forge: +Fire mana every second."},
+ {id:"mg_fire_gaunt",  name:"Cinder Gauntlets",     emoji:"🧤", kind:"Gear",   el:"fire",  gen:.3,  gold:45, scale:1.45, desc:"Smoldering gloves. A cheaper, gentler trickle of Fire mana."},
+ {id:"mg_water_tri",   name:"Tidecaller Trident",   emoji:"🔱", kind:"Weapon", el:"water", gen:.6,  gold:90, scale:1.55, desc:"Draws the tide into your pool: +Water mana every second."},
+ {id:"mg_water_amu",   name:"Wellspring Amulet",    emoji:"📿", kind:"Gear",   el:"water", gen:.3,  gold:45, scale:1.45, desc:"A cool pendant that keeps a small spring flowing."},
+ {id:"mg_earth_maul",  name:"Stonebreaker Maul",    emoji:"🔨", kind:"Weapon", el:"earth", gen:.6,  gold:90, scale:1.55, desc:"Every heavy swing shakes loose Earth mana."},
+ {id:"mg_earth_brace", name:"Mossback Bracers",     emoji:"🛡️", kind:"Gear",   el:"earth", gen:.3,  gold:45, scale:1.45, desc:"Living moss that slowly pays out Earth mana."},
+ {id:"mg_wind_bow",    name:"Zephyr Longbow",       emoji:"🏹", kind:"Weapon", el:"wind",  gen:.6,  gold:90, scale:1.55, desc:"Arrows that ride the gale and bring Wind mana back."},
+ {id:"mg_wind_boots",  name:"Gale Treads",          emoji:"👢", kind:"Gear",   el:"wind",  gen:.3,  gold:45, scale:1.45, desc:"Boots that never quite touch the floor: a steady Wind breeze."},
+ {id:"mg_heart_staff", name:"Heartwood Staff",      emoji:"🪄", kind:"Weapon", el:"heart", gen:.3,  gold:110,scale:1.6,  desc:"Warm, living wood. Heart mana is scarce, so each level is smaller and dearer."},
+ {id:"mg_heart_ring",  name:"Ring of Kindred Souls",emoji:"💍", kind:"Gear",   el:"heart", gen:.15, gold:55, scale:1.5,  desc:"A tavern-keeper's keepsake: a whisper of Heart mana."}
+];
+const gearLv=id=>{ const g=G(); return (g.mgear&&g.mgear[id])||0; };
+const gearCost=(g,lv)=>hrCost(Math.round(g.gold*Math.pow(g.scale,lv)));
+function gearBase(el){ let t=0; for(const g of MANA_GEAR) if(g.el===el) t+=g.gen*gearLv(g.id); return t; }
+window.gxGearGen=gearBase;
+function gearTick(dt){ for(const e of EL){ const g=gearBase(e); if(g>0) addMana(e,g*dt); } }
+
+function unitRows(el){ const od=isOverdrive(), m=genMult(el), rows=[];
+  for(const u of GAME_DB.units){ if(u.element!==el) continue; const c=state.ownedUnits[u.id]||0; if(c<=0) continue;
+    const each=od?0:drainOf(u), heal=u.isHealer?(Number(u.heartGenPerSec)||0)*c:0, gen=(c*.35+heal)*m;
+    rows.push({u,c,each,drain:each*c,gen,net:gen-each*c,low:!!lowMana[u.id]}); }
+  return rows; }
+function runway(mana,net){ if(net>=-.005) return ""; const s=mana/-net; if(s<10) return "<10s"; const t=Math.round(s/(s<60?5:15))*(s<60?5:15), m=Math.floor(t/60), r=t%60; return m?`${m}m${r?r+"s":""}`:`${t}s`; }
+const sg=n=>(n>=0?"+":"-")+Math.abs(n).toFixed(1);
+window.gxUpkeepReport=function(){ const o={}; for(const e of EL){ const n=netRate(e), mana=state.mana[e]||0; o[e]=Object.assign(n,{mana,rows:unitRows(e),runway:runway(mana,n.net)}); } return o; };
+
+function cheapestGear(el){ let best=null; for(const g of MANA_GEAR){ if(g.el!==el) continue; const lv=gearLv(g.id); if(lv>=GEAR_MAX) continue; const c=gearCost(g,lv), eff=c/g.gen; if(!best||eff<best.eff) best={g,c,eff}; } return best; }
+
+window.gxUpkeepPanelHtml=function(compact){
+  const rep=window.gxUpkeepReport(), M=EM(), any=EL.some(e=>rep[e].drain>0), neg=EL.filter(e=>rep[e].drain>0&&rep[e].net<-.005);
+  const chip=isOverdrive()?`<span class="gx-chip od">🧪 Overdrive: upkeep waived</span>`:!any?`<span class="gx-chip ok">No upkeep yet</span>`:neg.length?`<span class="gx-chip bad">⚠️ ${neg.length} pool${neg.length>1?"s":""} draining</span>`:`<span class="gx-chip ok">✅ Sustainable</span>`;
+  const shown=EL.filter(e=>rep[e].gen>.005||rep[e].drain>.005);
+  const rowHtml=e=>{ const r=rep[e], tired=r.rows.some(x=>x.low);
+    const st=tired?`<span class="neg">💤 tired</span>`:(r.net<-.005&&r.drain>0)?(r.mana<1?`<span class="neg">empty</span>`:`<span class="neg">dry in ~${r.runway}</span>`):(r.drain>0?`<span class="pos">✓ ok</span>`:`<span class="mut">-</span>`);
+    return `<div class="gx-upk-row ${r.net<-.005&&r.drain>0?"neg":""}"><span class="gx-el">${M[e].emoji} ${M[e].label}</span><span class="pos">${sg(r.gen)}</span><span class="${r.drain>0?"neg":"mut"}">${r.drain>0?"-"+r.drain.toFixed(1):"0.0"}</span><b class="${r.net>=-.005?"pos":"neg"}">${sg(r.net)}</b>${st}</div>`; };
+  let det="";
+  if(!compact){
+    const grp=shown.map(e=>{ const r=rep[e], hc=r.rows.reduce((s,x)=>s+x.c,0), L=[];
+      L.push(`<div class="gx-ur hd"><span>${M[e].emoji} ${M[e].label}</span><span></span><span>${sg(r.net)}/s net</span></div>`);
+      if(r.passive>.005) L.push(`<div class="gx-ur"><span>Passive &amp; perks</span><span class="pos">${sg(r.passive)}</span><span></span></div>`);
+      if(hc>0) L.push(`<div class="gx-ur"><span>Hirelings (${hc} x 0.35)</span><span class="pos">${sg(r.hire)}</span><span></span></div>`);
+      if(r.heal>.005) L.push(`<div class="gx-ur"><span>Druids</span><span class="pos">${sg(r.heal)}</span><span></span></div>`);
+      if(r.gear>.005) L.push(`<div class="gx-ur"><span>🪙 Mana Gear</span><span class="pos">${sg(r.gear)}</span><span></span></div>`);
+      for(const x of r.rows) if(x.drain>0) L.push(`<div class="gx-ur"><span>${x.u.emoji} ${x.u.name} x${x.c}${x.low?" 💤":""}</span><span class="neg">-${x.drain.toFixed(2)}</span><span class="mut">${x.each.toFixed(2)} each</span></div>`);
+      return `<div class="gx-ugrp">${L.join("")}</div>`; }).join("");
+    det=`<details class="gx-upk-det" ${window.gxUpkOpen?"open":""} ontoggle="window.gxUpkOpen=this.open"><summary>Where the mana goes &mdash; per source &amp; hireling</summary>${grp||`<div class="gx-ur"><span class="mut">Nothing generating or draining yet.</span></div>`}</details>`; }
+  let tip="";
+  if(neg.length){
+    const fix=neg.map(e=>{ const c=cheapestGear(e); return `${M[e].emoji} needs +${Math.abs(rep[e].net).toFixed(1)}/s`+(c?` (cheapest fix: ${c.g.emoji} ${c.g.name} Lv.${gearLv(c.g.id)+1}, ${c.c} 🪙)`:""); }).join("; ");
+    tip=`<div class="gx-upk-tip">💡 When a pool hits 0, its hirelings drop to 30% DPS. ${fix}. ${compact?"":`<button class="gx-btn" onclick="switchShopTab('gear')">🪙 Open Mana Gear</button> or sell a hireling.`}</div>`; }
+  return `<div class="gx-upk" title="Net = generation minus party upkeep, per second, after all multipliers">
+    <div class="gx-upk-head"><b>⚖️ Mana Balance &amp; Party Upkeep</b>${chip}</div>
+    <div class="gx-upk-row hd"><span>Pool</span><span>Gen/s</span><span>Upkeep/s</span><span>Net/s</span><span>Status</span></div>
+    ${shown.length?shown.map(rowHtml).join(""):`<div class="gx-upk-row"><span class="mut">Nothing is generating or draining yet.</span></div>`}${det}${tip}</div>`; };
+
+window.gxManaGearHtml=function(){
+  const gold=G().gold||0, rep=window.gxUpkeepReport(), M=EM(), mult=state.buyMultiplier;
+  const order=e=>(rep[e].drain>0&&rep[e].net<-.005)?rep[e].net:1e6+EL.indexOf(e);
+  const items=MANA_GEAR.slice().sort((a,b)=>order(a.el)-order(b.el)||MANA_GEAR.indexOf(a)-MANA_GEAR.indexOf(b));
+  const cards=items.map(g=>{ const lv=gearLv(g.id), maxed=lv>=GEAR_MAX, cost=maxed?0:gearCost(g,lv), m=genMult(g.el), r=rep[g.el], deficit=r.drain>0&&r.net<-.005;
+    let n=0,gl=gold,l=lv,spent=0; const want=mult==="max"?GEAR_MAX:Number(mult)||1; while(!maxed&&n<want&&l<GEAR_MAX){ const c=gearCost(g,l); if(gl<c) break; gl-=c; spent+=c; l++; n++; }
+    const afford=!maxed&&gold>=cost, shownCost=(n>1?spent:cost);
+    const tt=`${g.name} (${g.kind}) Lv.${lv}/${GEAR_MAX}\n+${g.gen} ${M[g.el].emoji}/s per level (x${m.toFixed(2)} with your bonuses)\nTotal now: +${(g.gen*lv*m).toFixed(1)}/s`+(maxed?"":`\nNext level: ${cost} Gold`);
+    return `<div class="gear-card gx-mgear ${deficit?"gx-need":""}" data-mgear="${g.id}" title="${tt}">
+      <span class="gear-icon" aria-hidden="true">${g.emoji}</span>
+      <div class="gear-info"><div class="gear-title"><span class="gear-name">${g.name}</span><span class="gear-count">Lv.${lv}</span></div><p class="gear-desc">${g.desc}</p>${deficit?`<p class="gx-needtxt">${M[g.el].emoji} ${M[g.el].label} is draining ${sg(r.net)}/s: this helps!</p>`:""}</div>
+      <div class="gear-side"><span class="gear-stat ${M[g.el].color}">+${(g.gen*m).toFixed(2)} ${M[g.el].emoji}/s / lvl</span>${lv>0?`<span class="gear-sub">+${(g.gen*lv*m).toFixed(1)} ${M[g.el].emoji}/s total</span>`:""}</div>
+      <div class="gear-costs"><span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded border border-amber-500/40 bg-amber-950/40 ${afford?"text-amber-300":"text-red-400"}">${maxed?"MAX":shownCost+" 🪙"}</span></div>
+      <div class="gear-actions"><button class="btn btn-gold gear-buy" onclick="gxBuyGear('${g.id}')" ${afford?"":"disabled"}>${maxed?"Maxed":"Forge"+(mult!==1?" x"+(mult==="max"?"Max":mult):"")}</button></div></div>`; }).join("");
+  return `<div class="gx-goldbar"><span>🪙 <b>${fmt(gold)}</b> Gold Coins</span><span class="mut">Earn Gold from boss waves, bounties and Tavern wins. Costs climb steeply with each level.</span></div>${cards}`; };
+
+window.gxBuyGear=function(id){
+  const g=MANA_GEAR.find(x=>x.id===id); if(!g) return; const gx=G(); if(!gx.mgear) gx.mgear={};
+  let lv=gearLv(id), n=0; const want=state.buyMultiplier==="max"?GEAR_MAX:Number(state.buyMultiplier)||1;
+  if(lv>=GEAR_MAX){ showToast(`${g.name} is maxed!`,"info"); return; }
+  while(n<want&&lv<GEAR_MAX){ const c=gearCost(g,lv); if((gx.gold||0)<c) break; addGold(-c); lv++; n++; }
+  if(!n){ showToast(`Need ${gearCost(g,lv)} 🪙 Gold for ${g.name}!`,"error"); return; }
+  gx.mgear[id]=lv;
+  logCombat(`🪙 Forged ${g.emoji} ${g.name} to Lv.${lv}: +${(g.gen*lv*genMult(g.el)).toFixed(1)} ${EM()[g.el].emoji}/s total.`,"text-amber-300 font-bold");
+  showToast(`${g.emoji} ${g.name} Lv.${lv}`,"success");
+  try{ saveGameToLocal(false); }catch(e){}
+  updateAllUI(); if(typeof renderTavernHirelings==="function") renderTavernHirelings(); };
 
 ensurePerks(); initWallet(); updateWalletX();
 })();
@@ -9537,6 +9964,66 @@ html:not(.fx-reduce) .fx-wildflash{animation:fxWild .5s ease-in-out 4}
 #fx-away button{margin-top:12px;padding:8px 22px;border-radius:10px;background:#b45309;color:#fff;font-weight:800;cursor:pointer;border:0}
 html.fx-reduce #fxl-layer,html.fx-reduce #fx-vignette,html.fx-reduce #fx-aura,html.fx-reduce #fx-ring,html.fx-reduce #fx-flash{display:none!important}
 html.fx-reduce .gx-b-low,html.fx-reduce .wallet-pill.fx-pos,html.fx-reduce .wallet-pill.fx-neg,html.fx-reduce #monster-arena.fx-boss #monster-hp-bar{animation:none}
+</style>
+<style id="v1217-css">
+/* ═══ V26.12.17: selling · upkeep panel · mana gear · market charts ═══ */
+.gear-actions{grid-area:action;justify-self:end;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.gear-sell{min-height:30px;padding:0 10px;font-size:12px;font-weight:700;border-radius:8px;background:#2a1414;color:#fca5a5;border:1px solid rgba(248,113,113,.45);cursor:pointer;transition:background .15s,border-color .15s}
+.gear-sell:hover{background:#4a1a1a;border-color:rgba(248,113,113,.8)}
+.gear-sellinfo{margin-top:2px;font-size:10.5px;color:#a1a1aa;font-family:var(--font-mono,ui-monospace,monospace)}
+.gx-mgear.gx-need{border-color:rgba(251,146,60,.55)}
+.gx-needtxt{margin-top:2px;font-size:11px;font-weight:700;color:#fb923c}
+.gx-goldbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(120,53,15,.25);border:1px solid rgba(245,158,11,.35);color:#fde68a;font-size:12px}
+.gx-goldbar .mut,.gx-upk .mut{color:#71717a;font-size:11px}
+/* upkeep panel */
+.gx-upk{padding:10px;border-radius:12px;background:rgba(9,9,11,.8);border:1px solid rgba(255,255,255,.09);font-size:12px;font-variant-numeric:tabular-nums}
+.gx-upk-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;color:#e4e4e7}
+.gx-chip{padding:1px 9px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid}
+.gx-chip.ok{color:#4ade80;border-color:rgba(74,222,128,.5)}.gx-chip.bad{color:#fb923c;border-color:rgba(251,146,60,.6)}.gx-chip.od{color:#c084fc;border-color:rgba(192,132,252,.6)}
+.gx-upk-row{display:grid;grid-template-columns:minmax(70px,1.3fr) .8fr 1fr .8fr 1.3fr;gap:6px;align-items:center;padding:3px 4px;border-radius:6px}
+.gx-upk-row.hd{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#71717a;border-bottom:1px solid rgba(255,255,255,.07);border-radius:0}
+.gx-upk-row.neg{background:rgba(251,146,60,.08)}
+.gx-upk .pos{color:#4ade80}.gx-upk .neg{color:#fb923c}
+.gx-upk-det{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}
+.gx-upk-det summary{cursor:pointer;color:#fcd34d;font-size:11.5px;font-weight:700;user-select:none}
+.gx-ugrp{margin-top:6px;padding-top:4px;border-top:1px dashed rgba(255,255,255,.07)}
+.gx-ur{display:grid;grid-template-columns:minmax(0,2fr) .9fr 1.1fr;gap:6px;padding:1px 4px;color:#d4d4d8}
+.gx-ur.hd{font-weight:800;color:#fde68a}
+.gx-ur span:nth-child(2),.gx-ur span:nth-child(3){text-align:right}
+.gx-upk-tip{margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.35);color:#fdba74;font-size:11.5px;line-height:1.45}
+.gx-upk-tip .gx-btn{margin:2px 2px 0 0}
+@media (max-width:480px){.gx-upk-row{grid-template-columns:1.2fr .8fr .9fr .8fr;}.gx-upk-row>:nth-child(5){grid-column:1/-1;font-size:10.5px;padding-left:2px}}
+/* fighter market */
+.mk-lab{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#71717a;margin-right:2px}
+.mk-panel{background:linear-gradient(180deg,#0f1117,#09090b);border:1px solid #27272a;border-radius:14px;padding:10px 10px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.mk-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:6px 12px;margin-bottom:6px}
+.mk-id{display:flex;align-items:center;gap:7px;min-width:0}
+.mk-sym{font:800 11px var(--font-mono,ui-monospace,monospace);letter-spacing:.08em;padding:2px 7px;border-radius:5px;background:#18181b;border:1px solid #3f3f46;color:#fcd34d}
+.mk-nm{font-weight:800;font-size:14px;color:#f4f4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-rk{font:700 10px var(--font-mono,monospace);color:#a1a1aa}
+.mk-px{display:flex;align-items:baseline;gap:8px;font-family:var(--font-mono,ui-monospace,monospace)}
+.mk-px b{font-size:22px;font-weight:800;color:#f4f4f5}.mk-px span{font-size:12px;font-weight:700}.mk-px i{font-style:normal;color:#71717a;font-weight:600;font-size:10px}
+.mk-panel .up,.mk-read .up,.mk-chip.up{color:#34d399}.mk-panel .dn,.mk-read .dn,.mk-chip.dn{color:#f87171}
+.mk-big{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.mk-ax{font:600 9.5px var(--font-mono,ui-monospace,monospace);fill:#71717a}
+@media (max-width:560px){.mk-ax{font-size:15px}.mk-tag{font-size:15px!important}}
+.mk-tag{font:800 10px var(--font-mono,ui-monospace,monospace);fill:#052e16}
+.mk-read{display:flex;flex-wrap:wrap;gap:2px 12px;margin:2px 0 6px;font:600 11px var(--font-mono,ui-monospace,monospace);color:#a1a1aa;min-height:16px}
+.mk-read b{color:#e4e4e7}.mk-read b.up{color:#34d399}.mk-read b.dn{color:#f87171}
+.mk-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px}
+.mk-grp{display:flex;gap:2px;padding:2px;border-radius:8px;background:#09090b;border:1px solid #27272a}
+.mk-btn{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;background:transparent;color:#a1a1aa;cursor:pointer;border:0}
+.mk-btn:hover{color:#e4e4e7;background:#18181b}.mk-btn.on{background:#f59e0b;color:#1c1003}
+.mk-stats{display:flex;flex-wrap:wrap;gap:2px 10px;margin-left:auto;font:600 11px var(--font-mono,monospace);color:#71717a}.mk-stats b{color:#e4e4e7}
+.mk-trade{display:flex;flex-wrap:wrap;gap:6px}
+.mk-tb{font-size:11px;font-weight:800;padding:4px 12px;border-radius:7px;cursor:pointer;color:#fff;border:0}
+.mk-tb.buy{background:#047857}.mk-tb.buy:hover{background:#059669}.mk-tb.sell{background:#b91c1c}.mk-tb.sell:hover{background:#dc2626}
+.mk-movers,.mk-sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.mk-chip{font:700 10.5px var(--font-mono,monospace);padding:2px 8px;border-radius:999px;background:#111114;border:1px solid #27272a;cursor:pointer}
+.mk-chip:hover{border-color:#52525b}
+.mk-tk{font:800 9px var(--font-mono,monospace);letter-spacing:.06em;padding:1px 5px;border-radius:4px;background:#18181b;border:1px solid #3f3f46;color:#fcd34d;flex:0 0 auto}
+.mk-spark-wrap{cursor:pointer;line-height:0;padding:2px;border-radius:8px}.mk-spark-wrap:hover{background:rgba(255,255,255,.05)}
+.mk-spark{display:block}
 </style>
 
 <script>
@@ -9789,7 +10276,7 @@ function offline(){ try{ if(!GAME_DB.globals.find(g=>g.key==="offlineEfficiency"
     const eff=getGlobal("offlineEfficiency"), maxH=getGlobal("offlineMaxHours")||8; const raw=localStorage.getItem(SAVE_KEY); if(!raw) return; const saved=JSON.parse(raw).savedAt||0;
     const seen=+localStorage.getItem("critical_elements_lastaway")||0, ref=Math.max(saved,seen), away=Date.now()-ref; try{ localStorage.setItem("critical_elements_lastaway",String(Date.now())); }catch(e){}
     if(!saved||away<120000) return; const secs=Math.min(away/1000,maxH*3600); const gains={}; let tot=0; const aff=1+getPerkValue("ELEM_GEN_MULT");
-    if(eff>0) for(const el of EL){ const g=Math.floor((state.rates[el]||0)*aff*secs*eff); if(g>0){ gains[el]=g; tot+=g; _am(el,g); } }
+    if(eff>0) for(const el of EL){ const g=Math.floor(((state.rates[el]||0)+(window.gxGearGen?window.gxGearGen(el):0))*aff*secs*eff); if(g>0){ gains[el]=g; tot+=g; _am(el,g); } }
     const h=Math.floor(away/3600000), m=Math.floor(away%3600000/60000), t=h?`${h}h ${m}m`:`${m}m`;
     const o=doc.createElement("div"); o.id="fx-away"; o.innerHTML=`<div class="box"><div style="font-size:34px">🌙</div><h3 style="font:800 1.1rem Georgia,serif;color:#fde68a;margin:4px 0">While you were away</h3><div style="color:#a1a1aa;font-size:12px">${t} at the tavern${away/1000>maxH*3600?` (capped at ${maxH}h)`:""}${eff>0?` · ${Math.round(eff*100)}% efficiency`:""}</div>
       <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${tot>0?Object.keys(gains).map(el=>`<span style="padding:3px 10px;border-radius:999px;border:1px solid ${ELC[el]};color:${ELC[el]};font-weight:800">${ELEMENT_META[el].emoji} +${fmt(gains[el])}</span>`).join(""):'<span style="color:#a1a1aa;font-size:12px">Nothing was brewing. Passive mana sources will earn while you are away.</span>'}</div>
