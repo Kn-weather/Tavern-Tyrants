@@ -3191,7 +3191,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
         <div class="brand-mark" aria-hidden="true">🐉</div>
         <div>
           <h1 class="brand-title">CRITICAL ELEMENTS</h1>
-          <p class="brand-sub">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="ver">v26.12.15-6</span></p>
+          <p class="brand-sub">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="ver">v26.12.18</span></p>
         </div>
       </div>
 
@@ -9504,6 +9504,7 @@ const bossEvery=()=>Math.max(1,getGlobal("wavesPerAugment")||5);
 const isBossWave=w=>w%bossEvery()===0;
 const chaDisc=()=>Math.min(gv("maxChaDiscount",.25),Math.max(0,(state.stats.CHA||10)-10)*gv("chaDiscountPerPoint",.01));
 const hrCost=n=>Math.max(1,Math.round(n*(1-chaDisc())*(blind()?.9:1)));
+const pcost=n=>Math.max(1,Math.round(hrCost(n)*(window.gtPawn?window.gtPawn("p"):1))), gcost=n=>Math.max(1,Math.round(hrCost(n)*(window.gtPawn?window.gtPawn("g"):1)));
 let waveStartedAt=now();
 
 /* ---------- New prestige perks (ensure present) ---------- */
@@ -9563,7 +9564,7 @@ const _gs=getScaledCost; getScaledCost=function(item,count){ const c=_gs(item,co
   if(GAME_DB.upgrades&&GAME_DB.upgrades.includes(item)){ const m=1+gv("gearCostPerLevel",.15)*(count||0); for(const k in c) if(typeof c[k]==="number") c[k]=Math.ceil(c[k]*m); }
   return c; };
 
-const gearGold=lvl=>Math.round(40*Math.pow(lvl-9,1.6)); // cost to reach level lvl (11..20)
+const gearGold=lvl=>Math.round(40*Math.pow(lvl-9,1.6)*(window.gtPawn?window.gtPawn("g"):1)); // cost to reach level lvl (11..20)
 const _bu=buyUpgrade; buyUpgrade=function(id){
   const u=GAME_DB.upgrades.find(x=>x.id===id), lvl=u?(state.ownedUpgrades[id]||0):0;
   if(u&&lvl>=10&&state.stats[u.statTarget]!==undefined&&state.stats[u.statTarget]<STAT_CAP){
@@ -9664,14 +9665,14 @@ function closeBounty(){ clearInterval(bountyTimer); const c=document.getElementB
 
 /* ---------- Pawn Shop: 8h restock, x3 prices, Gold section ---------- */
 const _rs=refreshShopStock; refreshShopStock=function(){ _rs(); for(const it of state.shopStock.items) it.cost=Math.round(it.cost*gv("shopPriceMult",3)); state.shopStock.nextRefreshAt=now()+gv("shopRestockHours",8)*3600000*(1-getPerkValue("TIMER_SPEEDUP")); };
-window.gxBuyMana=function(el){ const bulk=el==="heart"?10:50, price=hrCost(bulk*(el==="heart"?gv("goldPerHeart",3):gv("goldPerMana",1.4))); if(G().gold<price){showToast(`Need ${price} 🪙!`,"error");return;} addGold(-price); addMana(el,bulk); showToast(`+${bulk} ${EM()[el].emoji}`,"success"); renderPawnShop(); };
-window.gxBuyScroll=function(){ const c=hrCost(scrollCost(state.wave)); if(G().gold<c){showToast(`Need ${c} 🪙!`,"error");return;} addGold(-c); state.monsterHp=Math.max(1,state.monsterHp-state.monsterMaxHp*.25); logCombat("📜 Scroll of Boss Vulnerability: -25% enemy HP!","text-amber-300"); updateAllUI(); renderPawnShop(); };
-window.gxBuyElixir=function(){ const c=hrCost(400+state.wave*20); if(G().gold<c){showToast(`Need ${c} 🪙!`,"error");return;} addGold(-c); const b=G().buffs; b.overdrive=Math.max(b.overdrive||0,now())+300000; logCombat("🧪 Elixir of Overdrive: no hireling upkeep for 5 min!","text-purple-300"); renderPawnShop(); };
+window.gxBuyMana=function(el){ const bulk=el==="heart"?10:50, price=pcost(bulk*(el==="heart"?gv("goldPerHeart",3):gv("goldPerMana",1.4))); if(G().gold<price){showToast(`Need ${price} 🪙!`,"error");return;} addGold(-price); addMana(el,bulk); showToast(`+${bulk} ${EM()[el].emoji}`,"success"); renderPawnShop(); };
+window.gxBuyScroll=function(){ const c=pcost(scrollCost(state.wave)); if(G().gold<c){showToast(`Need ${c} 🪙!`,"error");return;} addGold(-c); state.monsterHp=Math.max(1,state.monsterHp-state.monsterMaxHp*.25); logCombat("📜 Scroll of Boss Vulnerability: -25% enemy HP!","text-amber-300"); updateAllUI(); renderPawnShop(); };
+window.gxBuyElixir=function(){ const c=pcost(400+state.wave*20); if(G().gold<c){showToast(`Need ${c} 🪙!`,"error");return;} addGold(-c); const b=G().buffs; b.overdrive=Math.max(b.overdrive||0,now())+300000; logCombat("🧪 Elixir of Overdrive: no hireling upkeep for 5 min!","text-purple-300"); renderPawnShop(); };
 const _rp=renderPawnShop; renderPawnShop=function(){ _rp(); const body=document.getElementById("tavern-body"); if(!body) return;
   const d=chaDisc(), btn=(f,l,c)=>`<button class="gx-btn" onclick="${f}" ${G().gold<c?"disabled":""}>${l} — ${c} 🪙</button>`;
   body.insertAdjacentHTML("beforeend",`<div class="rounded-xl border border-amber-500/40 bg-zinc-950 p-3 mt-3 space-y-2"><h3 class="font-bold text-amber-300 text-sm">🪙 Gold Exchange <span class="text-xs text-zinc-400">(you have ${fmt(G().gold)} 🪙${d>0?` · CHA discount ${Math.round(d*100)}%`:""})</span></h3>
-  <div class="flex flex-wrap gap-2">${EL.map(e=>btn(`gxBuyMana('${e}')`,`+${e==="heart"?10:50} ${EM()[e].emoji}`,hrCost((e==="heart"?10:50)*(e==="heart"?gv("goldPerHeart",3):gv("goldPerMana",1.4))))).join("")}</div>
-  <div class="flex flex-wrap gap-2">${btn("gxBuyScroll()","📜 Boss Vulnerability (-25% HP)",hrCost(scrollCost(state.wave)))}${btn("gxBuyElixir()","🧪 Elixir of Overdrive (5 min)",hrCost(400+state.wave*20))}</div></div>`); };
+  <div class="flex flex-wrap gap-2">${EL.map(e=>btn(`gxBuyMana('${e}')`,`+${e==="heart"?10:50} ${EM()[e].emoji}`,pcost((e==="heart"?10:50)*(e==="heart"?gv("goldPerHeart",3):gv("goldPerMana",1.4))))).join("")}</div>
+  <div class="flex flex-wrap gap-2">${btn("gxBuyScroll()","📜 Boss Vulnerability (-25% HP)",pcost(scrollCost(state.wave)))}${btn("gxBuyElixir()","🧪 Elixir of Overdrive (5 min)",pcost(400+state.wave*20))}</div></div>`); };
 
 /* ---------- Retire: gold carryover ---------- */
 const _dp=doPrestige; doPrestige=function(){ const n=state.prestige.totalRetirements, gold=G().gold; _dp();
@@ -9801,7 +9802,7 @@ const MANA_GEAR=[
  {id:"mg_heart_ring",  name:"Ring of Kindred Souls",emoji:"💍", kind:"Gear",   el:"heart", gen:.15, gold:55, scale:1.5,  desc:"A tavern-keeper's keepsake: a whisper of Heart mana."}
 ];
 const gearLv=id=>{ const g=G(); return (g.mgear&&g.mgear[id])||0; };
-const gearCost=(g,lv)=>hrCost(Math.round(g.gold*Math.pow(g.scale,lv)));
+const gearCost=(g,lv)=>gcost(Math.round(g.gold*Math.pow(g.scale,lv)));
 function gearBase(el){ let t=0; for(const g of MANA_GEAR) if(g.el===el) t+=g.gen*gearLv(g.id); return t; }
 window.gxGearGen=gearBase;
 function gearTick(dt){ for(const e of EL){ const g=gearBase(e); if(g>0) addMana(e,g*dt); } }
@@ -10285,6 +10286,126 @@ function offline(){ try{ if(!GAME_DB.globals.find(g=>g.key==="offlineEfficiency"
 setTimeout(offline,900);
 window.addEventListener("pagehide",()=>{ try{ localStorage.setItem("critical_elements_lastaway",String(Date.now())); }catch(e){} });
 })();
+</script>
+<script id="gt-addon">
+/* ═══ V26.12.18 ADD-ON: Guild Tavern (Prestige tab) · progressive unlocks · click/kill stats ═══ */
+(function(){"use strict";
+const EL=["fire","water","earth","wind","heart"],$=id=>document.getElementById(id),now=()=>Date.now(),fmt=n=>Math.floor(n).toLocaleString();
+const P=()=>state.prestige,GX=()=>{const p=P();if(!p.gx)p.gx={gold:0,buffs:{},bounty:null};return p.gx},
+T=()=>{const p=P();if(!p.gt)p.gt={own:false,lv:{},guilds:[],slots:{},tick:now(),earned:0,qd:0};if(!p.gt.lv)p.gt.lv={};if(!p.gt.slots)p.gt.slots={};if(!p.gt.guilds)p.gt.guilds=[];return p.gt},
+LT=()=>{const p=P();if(!p.lt){const b=Math.max(0,(p.bestWave||1)-1);p.lt={clicks:state.clickCount||0,kills:b,bosses:Math.floor(b/Math.max(1,getGlobal("wavesPerAugment")||5))}}return p.lt},
+UX=()=>{const p=P();if(!p.ux)p.ux={};return p.ux},L=id=>T().lv[id]||0,S={clicks:0,kills:0,bosses:0};
+const gv=(k,d)=>{const r=(GAME_DB.globals||[]).find(x=>x.key===k);return r&&isFinite(+r.value)?+r.value:d};
+const bossEv=()=>Math.max(1,getGlobal("wavesPerAugment")||5),EM=()=>ELEMENT_META,rr=()=>{try{renderPrestigeModal();updateAllUI()}catch(e){}};
+const TUN=[["guildIncomeMult",1,"Guild Tavern income multiplier"],["guildUpkeepMult",1,"Guild mana upkeep multiplier (0 = free to run)"],["guildOfflineEff",.6,"Guild Tavern offline efficiency (base)"],["guildOfflineHours",8,"Guild Tavern offline cap, hours (base)"]];
+function ens(){if(GAME_DB&&GAME_DB.globals)for(const[k,v,d]of TUN)if(!GAME_DB.globals.some(g=>g.key===k))GAME_DB.globals.push({key:k,label:"🏕️ "+d,value:v,desc:d})}
+
+/* ---------- Stats: clicks / tyrants / bosses (session + lifetime) ---------- */
+const _hc=handleManualClick;handleManualClick=function(e){const c=state.clickCount;_hc(e);const d=state.clickCount-c;if(d>0){LT().clicks+=d;S.clicks+=d}};
+const _hm=handleMonsterDefeated;handleMonsterDefeated=function(){const w=state.wave;_hm();LT().kills++;S.kills++;if(w%bossEv()===0){LT().bosses++;S.bosses++}};
+function statsUI(){const l=LT(),s=(i,a,b)=>{const x=$(i);if(x)x.innerHTML=`<b>${fmt(a)}</b><b>${fmt(b)}</b>`};s("gs-c",S.clicks,l.clicks);s("gs-k",S.kills,l.kills);s("gs-b",S.bosses,l.bosses)}
+
+/* ---------- Progressive unlocks (flags are permanent; old saves unlock from Best Wave) ---------- */
+const UL={stats:["Stats",b=>b>=2],log:["Combat Log",b=>b>=2],strip:["Crit stats",b=>b>=2],tavern:["🍻 Tavern",b=>b>=2],earth:["⛰️ Earth Mana",b=>b>=2],water:["💧 Water Mana",b=>b>=3],tup:["Gear & Stats",b=>b>=3],sheet:["Character Sheet",b=>b>=3],dm:["Dungeon Master's Table",b=>b>=4],wind:["🌪️ Wind Mana",b=>b>=4],heart:["💖 Heart Mana",b=>b>=4],inv:["Quest Items",b=>b>=4||state.inventory.length>0],aug:["Augments",b=>b>bossEv()],gold:["🪙 Gold Coins",b=>b>bossEv()],tgear:["Mana Gear",b=>b>bossEv()],tshop:["Pawn Shop",b=>b>bossEv()],dev:["Dev DB",b=>b>=10],tslots:["Slot Machine",b=>b>=10],tbj:["Blackjack",b=>b>=12],tdice:["Dice Duels",b=>b>=14],tmkt:["Fighter Market",b=>b>=18],tcheat:["Subterfuge",b=>b>=22],ret:["Prestige (Retire)",b=>b>=25||P().totalRetirements>0]};
+function unlocks(){const b=P().bestWave||1,u=UX(),quiet=performance.now()<4000;for(const k in UL){if(!u[k]&&UL[k][1](b)){u[k]=1;if(!quiet)showToast("🔓 Unlocked: "+UL[k][0],"success")}document.body.classList.toggle("u-"+k,!!u[k])}}
+const _tt=triggerTutorialStep;triggerTutorialStep=function(id){const m={step_shop:"tavern",step_dm:"dm",step_prestige:"ret"};if(m[id]&&!UX()[m[id]])return;_tt(id)};
+const _tre=triggerRandomEncounter;triggerRandomEncounter=function(){if(!UX().dm){state.dmTimer=15;return}_tre()};
+
+/* ---------- Guild Tavern data ---------- */
+const TV={base:1200,sc:2.8,max:8};
+const V=[["taproom","Taproom","🍺",1,60,1.16,1.2,"water",.05,"Alcohol sales: watered-down ale at full price."],["slots","Rigged Slots","🎰",2,400,1.17,7,"wind",.08,"Gambling profits: gently tilted reels."],["cards","Marked Cards","🃏",3,2500,1.17,40,"earth",.12,"Gambling profits: a very friendly dealer."],["dice","Loaded Dice","🎲",4,13000,1.18,210,"fire",.2,"Gambling profits: they always roll your way."],["fights","Fixed Fights","🥊",5,65000,1.18,1100,"fire",.5,"The underdog always takes a dive."],["alley","Back Alley Dealings","🌿",6,320000,1.19,5800,"heart",.05,"Dreamleaf & moondust. No questions asked."]].map(a=>({id:a[0],n:a[1],i:a[2],req:a[3],base:a[4],sc:a[5],inc:a[6],el:a[7],up:a[8],d:a[9]}));
+const WG=[["hall","Guild Hall","🏰",2,4000,3,8,0,"",0,"Hire guilds that run idle quests, even while the game is closed. Levels add guilds, member slots, training and quests."],["house","Guild House","🏆",3,8000,3.2,5,0,"",0,"Display trophies: each one placed gives +4% Tavern gold. Levels add display slots."],["smith","Weapon & Armor Shop","⚒️",3,15000,2.6,10,15,"earth",.25,"-3% gear costs per level in the main game (max -30%) + passive gold."],["pawn","Pawn Shop","💰",4,25000,2.6,10,25,"wind",.25,"-3.5% pawn prices, +4% sell value, faster restock, cheaper refresh (also payable in 🪙) per level + passive gold."]].map(a=>({id:a[0],n:a[1],i:a[2],req:a[3],base:a[4],sc:a[5],max:a[6],inc:a[7],el:a[8],up:a[9],d:a[10]}));
+const CL=[["Fighter","⚔️",10,120],["Rogue","🗡️",8,100],["Cleric","✨",6,100],["Mage","🔮",14,180]];
+const Q=[["rat","Cellar Rats",60,10,40,"earth",10],["wolf","Wolf Pack",300,40,260,"fire",30],["bandit","Bandit Camp",900,110,900,"wind",60],["crypt","Haunted Crypt",3600,300,4500,"heart",30],["drake","Drake's Hoard",10800,900,20000,"water",300],["lich","Lich's Vault",28800,2500,90000,"heart",150]].map(a=>({id:a[0],n:a[1],d:a[2],pw:a[3],g:a[4],m:[a[5],a[6]]}));
+const TR=[["Goblin Ear Garland","👺","100 tyrants slain",()=>LT().kills>=100],["Owlbear Pelt","🦉","10 bosses slain",()=>LT().bosses>=10],["Eye Tyrant's Eye","👁️","Reach Wave 50",()=>P().bestWave>=50],["Wyrm Fang","🐉","Reach Wave 100",()=>P().bestWave>=100],["Callused Gauntlet","🧤","10,000 clicks",()=>LT().clicks>=1e4],["Retirement Gold Watch","⌚","Retire once",()=>P().totalRetirements>=1],["Crown of Ten Retirements","👑","Retire 10 times",()=>P().totalRetirements>=10],["Brawl Trophy","🍻","Taproom Lv 25",()=>L("taproom")>=25],["Golden Dice","🎲","Loaded Dice Lv 10",()=>L("dice")>=10],["Champion's Belt","🥊","Fixed Fights Lv 10",()=>L("fights")>=10],["Lich's Phylactery","💀","25 guild quests",()=>(T().qd||0)>=25],["Dragon Hoard Chest","💰","Earn 1,000,000 🪙 in the Tavern",()=>(T().earned||0)>=1e6]];
+const ng=()=>Math.min(4,Math.ceil(L("hall")/2)),cap=()=>3+L("hall"),eg=()=>{const g=T();while(g.guilds.length<ng())g.guilds.push({m:[0,0,0,0],q:"",st:0,auto:0})};
+const pw=g=>(g.m[0]*10+g.m[1]*8+g.m[2]*6+g.m[3]*14)*(1+.1*L("hall")),qDur=(g,q)=>q.d*(1-Math.min(.4,.03*g.m[2]));
+const placed=()=>Object.values(T().slots).filter(Boolean).length,earnedTr=()=>TR.map((t,i)=>t[3]()?i:-1).filter(i=>i>=0);
+const legend=()=>(1+.12*P().totalRetirements+.02*Math.sqrt(P().bestWave||1))*(1+.04*placed())*gv("guildIncomeMult",1),ms=l=>(l>=10?2:1)*(l>=25?2:1)*(l>=50?2:1)*(l>=100?2:1);
+const maxH=()=>gv("guildOfflineHours",8)+2*L("tavern"),effOff=()=>Math.min(1,gv("guildOfflineEff",.6)+.04*L("tavern")),keep=()=>Math.min(.4,.05*L("tavern"));
+let fd={},AW={gold:0,q:0},dirty=0;
+function calc(){const m=legend(),um=gv("guildUpkeepMult",1),rows=[],dem={};for(const b of[...V,...WG]){const l=L(b.id);if(!l||!b.inc)continue;rows.push({b,l,inc:b.inc*l*ms(l)*m,el:b.el});dem[b.el]=(dem[b.el]||0)+b.up*l*um}
+ for(const g of T().guilds)if(g.q)dem.earth=(dem.earth||0)+.1*g.m.reduce((a,b)=>a+b,0)*um;return{rows,dem,inc:rows.reduce((s,r)=>s+r.inc,0)}}
+function settle(s,eff){const c=calc(),ex=gv("hirelingExhaustMult",.3),f={};for(const e of EL){const n=(c.dem[e]||0)*s*eff;if(n<=0){f[e]=1;continue}const h=state.mana[e]||0,pay=Math.min(h,n);state.mana[e]=h-pay;f[e]=ex+(1-ex)*pay/n}
+ let g=0;for(const r of c.rows)g+=r.inc*f[r.el];g*=s*eff;if(g>0){window.addGold(g);T().earned=(T().earned||0)+g}fd=f;return g}
+function qTick(){let any=0;const mh=maxH();for(const g of T().guilds){const q=g.q&&Q.find(x=>x.id===g.q);if(!q)continue;const dur=qDur(g,q)*1000,el=now()-g.st;if(el<dur)continue;
+ const n=g.auto?Math.max(1,Math.min(Math.floor(el/dur),Math.floor(mh*3600000/dur))):1,r=Math.max(.1,Math.min(1,pw(g)/q.pw)),r2=r*r,gold=q.g*r2*(1+Math.min(.5,.08*g.m[1]))*legend()*n*(fd.earth??1);
+ window.addGold(gold);T().earned+=gold;addMana(q.m[0],q.m[1]*(1+.1*g.m[3])*r2*n);T().qd=(T().qd||0)+n;AW.gold+=gold;AW.q+=n;if(g.auto)g.st+=n*dur;else{g.q="";g.st=0}any=1;logCombat(`🏰 Guild ${n>1?n+"x ":""}${q.n} complete: +${fmt(gold)} 🪙`,"text-amber-300")}
+ if(any)dirty=1}
+function tick(){if(typeof state==="undefined"||!state.prestige)return;ens();unlocks();statsUI();const g=T();if(!g.own){g.tick=now();return}eg();const t=now(),dt=Math.max(0,(t-g.tick)/1000);g.tick=t;
+ if(dt>=120){const s=Math.min(dt,maxH()*3600),h=Math.floor(dt/3600),m=Math.floor(dt%3600/60);AW={gold:0,q:0};const gold=settle(s,effOff());qTick();const msg=`🏕️ Your Tavern earned +${fmt(gold+AW.gold)} 🪙 while you were away (${h?h+"h ":""}${m}m)${AW.q?`, ${AW.q} guild quest${AW.q>1?"s":""} done`:""}`;showToast(msg,"success");logCombat(msg,"text-amber-300 font-bold")}
+ else{settle(dt,1);qTick()}}
+setInterval(tick,250);addEventListener("pagehide",()=>{try{if(T().own){T().tick=now();saveGameToLocal(false)}}catch(e){}});
+
+/* ---------- Shop hooks (Weapon & Armor Shop / Pawn Shop) ---------- */
+const sl=()=>L("smith"),pl=()=>L("pawn");window.gtPawn=k=>k==="g"?1-Math.min(.3,.03*sl()):1-Math.min(.35,.035*pl());
+const _gs=getScaledCost;getScaledCost=function(it,n){const c=_gs(it,n);if(sl()&&GAME_DB.upgrades&&GAME_DB.upgrades.includes(it)){const d=window.gtPawn("g");for(const k in c)if(typeof c[k]==="number"&&c[k]>0)c[k]=Math.max(1,Math.round(c[k]*d))}return c};
+const refCost=()=>Math.round(20000*(1-Math.min(.5,.05*pl()))),goldRef=()=>Math.round(1500*(1-Math.min(.5,.06*pl())));
+const _rf=refreshShopStock;refreshShopStock=function(){_rf();if(pl()){const d=Math.min(.5,.05*pl());state.shopStock.nextRefreshAt=now()+(state.shopStock.nextRefreshAt-now())*(1-d)}};
+const _fr=forceRefreshShopStock;forceRefreshShopStock=function(){if(!pl())return _fr();const c=refCost();if((state.mana.water||0)<c){showToast(`Need ${fmt(c)} 💧 Water Mana to force refresh!`,"error");return}state.mana.water-=c;state.tavernStats.totalWagered+=c;refreshShopStock();renderPawnShop();saveGameToLocal(false);updateHeaderAndStatsUI();showToast("🔄 Pawn shop stock refreshed!","success")};
+window.gtPawnRefresh=function(){const c=goldRef();if(GX().gold<c){showToast(`Need ${fmt(c)} 🪙 to refresh!`,"error");return}window.addGold(-c);refreshShopStock();renderPawnShop();saveGameToLocal(false);showToast("🔄 Pawn shop restocked with Gold!","success")};
+const _rp=renderPawnShop;renderPawnShop=function(){if(!state.shopStock.items.length||now()>=state.shopStock.nextRefreshAt)refreshShopStock();for(const s of state.shopStock.items){if(s.base===undefined)s.base=s.cost;s.cost=pl()?Math.max(1,Math.round(s.base*window.gtPawn("p"))):s.base}
+ _rp();if(!pl())return;const b=$("tavern-body"),rb=b&&b.querySelector('button[onclick="forceRefreshShopStock()"]');if(!rb)return;rb.textContent=`🔄 Force Refresh (${fmt(refCost())} 💧)`;const c=goldRef();rb.insertAdjacentHTML("afterend",`<button class="gt-b" style="width:100%;margin-top:6px" data-gc="${c}" ${GX().gold<c?"disabled":""} onclick="gtPawnRefresh()">🔄 Refresh with Gold · ${fmt(c)} 🪙 (Pawn Shop owner)</button><div class="text-[10px] text-amber-300 mt-1">Your Pawn Shop Lv ${pl()}: -${Math.round((1-window.gtPawn("p"))*100)}% prices · +${4*pl()}% sell value · faster restock</div>`)};
+const _si=sellItem;sellItem=function(uid){const v=state.inventory.find(x=>x.uid===uid),it=v&&GAME_DB.questItems.find(q=>q.id===v.itemId);_si(uid);if(it&&pl()&&!state.inventory.some(x=>x.uid===uid)){const x=Math.round((+it.sellValue||0)*.04*pl());if(x>0){state.mana[it.sellElement]=(state.mana[it.sellElement]||0)+x;showToast(`💰 Pawn Shop owner bonus: +${x} ${EM()[it.sellElement].emoji}`,"success")}}};
+
+/* ---------- Retire: Strongroom keeps part of your Gold ---------- */
+const _dp=doPrestige;doPrestige=function(){const n=P().totalRetirements,gold=GX().gold;_dp();if(P().totalRetirements>n&&T().own){GX().gold=Math.max(GX().gold,Math.floor(gold*keep()));T().tick=now();updateAllUI()}};
+
+/* ---------- Actions ---------- */
+function plan(b,l,gold){const m=state.buyMultiplier,mx=m==="max",want=mx?500:Math.max(1,+m||1);let n=0,tot=0;while(n<want){const c=Math.ceil(b.base*Math.pow(b.sc,l+n));if(mx&&tot+c>gold)break;tot+=c;n++}if(!n){tot=Math.ceil(b.base*Math.pow(b.sc,l));n=1}return{n,tot}}
+window.gtBuy=function(id){const t=T(),isT=id==="tavern",b=isT?TV:[...V,...WG].find(x=>x.id===id);if(!b)return;const l=L(id);if(!isT&&L("tavern")<b.req){showToast(`Needs Tavern Lv ${b.req}!`,"error");return}if(b.max&&l>=b.max)return;
+ const p=V.includes(b)?plan(b,l,GX().gold):{n:1,tot:Math.ceil(b.base*Math.pow(b.sc,l))};if(GX().gold<p.tot){showToast(`Need ${fmt(p.tot)} 🪙!`,"error");return}
+ window.addGold(-p.tot);t.lv[id]=l+p.n;if(isT&&!t.own){t.own=true;t.tick=now();showToast("🍻 You own a Guild Tavern!","success")}eg();try{saveGameToLocal(false)}catch(e){}rr()};
+window.gtHire=function(i,k){eg();const g=T().guilds[i],cnt=T().guilds.reduce((s,x)=>s+x.m[k],0),cost=Math.ceil(CL[k][3]*Math.pow(1.22,cnt));if(g.m.reduce((a,b)=>a+b,0)>=cap()){showToast("Guild is full: upgrade the Guild Hall!","error");return}if(GX().gold<cost){showToast(`Need ${fmt(cost)} 🪙!`,"error");return}window.addGold(-cost);g.m[k]++;rr()};
+window.gtSend=function(i,id){eg();const g=T().guilds[i];if(!g||g.q)return;if(pw(g)<=0){showToast("Hire members first!","error");return}g.q=id;g.st=now();rr()};
+window.gtAuto=i=>{T().guilds[i].auto^=1;rr()};window.gtRecall=i=>{const g=T().guilds[i];g.q="";g.st=0;rr()};
+window.gtSlot=function(i){const s=T().slots,ok=earnedTr().filter(x=>!Object.entries(s).some(([k,v])=>v===x&&+k!==i)),cur=ok.indexOf(s[i]);s[i]=cur+1<ok.length?ok[cur+1]:null;if(s[i]===undefined)s[i]=null;rr()};
+window.gtTab=function(t){if(t==="guild"&&!(P().totalRetirements>0||T().own)){showToast("Retire once to unlock your Guild Tavern!","info");return}UX().pt=t;renderPrestigeModal()};
+
+/* ---------- Prestige window: tab bar + Guild Tavern panel ---------- */
+function guildHtml(){eg();const t=T(),gold=GX().gold||0,c=calc(),tl=L("tavern"),um=gv("guildUpkeepMult",1);
+ const btn=(fn,txt,cost)=>`<button class="gt-b" data-gc="${Math.ceil(cost)}" onclick="${fn}" ${gold<cost?"disabled":""}>${txt} · ${fmt(cost)} 🪙</button>`;
+ const cur=c.rows.reduce((s,r)=>s+r.inc*(fd[r.el]??1),0);
+ let h=`<div class="gt-top"><span>🪙 <b id="gt-gold">${fmt(gold)}</b></span><span>+<b id="gt-inc">${fmt(cur)}</b>/s</span><span>Legend ×${legend().toFixed(2)} <small>(+12%/retirement)</small></span><span>Offline: ${Math.round(effOff()*100)}% for ${maxH()}h</span><span>Strongroom keeps ${Math.round(keep()*100)}% on Retire</span><span>Buy: <button class="gt-b" onclick="setBuyMultiplier(state.buyMultiplier===1?10:state.buyMultiplier===10?25:state.buyMultiplier===25?'max':1);rr2()">x${state.buyMultiplier==="max"?"Max":state.buyMultiplier}</button></span></div>`;
+ if(!t.own)return h+`<div class="gt-card" style="margin-top:10px"><b class="text-amber-300">🍻 Buy a Guild Tavern</b><p class="text-xs text-zinc-400">Your own tavern keeps earning 🪙 every second across retirements, even while the game is closed. Hire barmaids and cardsharps to fleece patrons, run guild quests, display trophies and own the shops. Operations run on elemental mana upkeep; buy Mana Gear with Gold to cover it.</p>${btn("gtBuy('tavern')","Buy the Tavern",TV.base)}</div>`;
+ h+=`<div class="gt-card" style="margin-top:10px"><b class="text-amber-300">🍻 Tavern Lv ${tl}/${TV.max}</b><p class="text-xs text-zinc-400">Unlocks ventures & wings, +4% offline efficiency, +2h offline cap and +5% Retire gold keep per level.</p>${tl>=TV.max?"<small>MAX</small>":btn("gtBuy('tavern')","Expand Tavern",Math.ceil(TV.base*Math.pow(TV.sc,tl)))}</div>`;
+ const dem=EL.filter(e=>c.dem[e]>0);h+=`<div class="gt-card" style="margin-top:10px"><b>⚖️ Mana Upkeep</b>${dem.length?dem.map(e=>`<div class="text-xs">${EM()[e].emoji} -${c.dem[e].toFixed(2)}/s · you have ${fmt(state.mana[e]||0)} · ${(fd[e]??1)<.999?'<span class="text-orange-400">⚠️ short: those ventures run at reduced output</span>':'<span class="text-emerald-400">✓ funded</span>'}</div>`).join(""):'<div class="text-xs text-zinc-400">Nothing running yet.</div>'}<small class="text-zinc-400">Short pools cut output to ~30%. Buy 🪙 Mana Gear in 🍻 Tavern → Gear to cover it. Set "guildUpkeepMult" in Dev DB to tune (0 = free).</small></div>`;
+ h+=`<h4 class="font-bold text-fuchsia-300 mt-3">💸 Ventures</h4><div class="gt-grid">`+V.map(b=>{const l=L(b.id),lock=tl<b.req;if(lock)return`<div class="gt-card lock"><b>${b.i} ${b.n}</b><small>🔒 Requires Tavern Lv ${b.req}</small></div>`;const p=plan(b,l,gold);
+  return`<div class="gt-card"><b>${b.i} ${b.n} <small>Lv ${l}</small></b><p class="text-xs text-zinc-400">${b.d}</p><small>+${fmt(b.inc*ms(l))} 🪙/s each · ×${ms(l)} milestone (Lv 10/25/50/100 double) · total ${fmt(b.inc*l*ms(l)*legend())}/s · upkeep ${EM()[b.el].emoji} ${(b.up*l*um).toFixed(2)}/s</small>${btn(`gtBuy('${b.id}')`,"Hire x"+p.n,p.tot)}</div>`}).join("")+`</div>`;
+ h+=`<h4 class="font-bold text-fuchsia-300 mt-3">🏗️ Wings</h4><div class="gt-grid">`+WG.map(b=>{const l=L(b.id),lock=tl<b.req;if(lock)return`<div class="gt-card lock"><b>${b.i} ${b.n}</b><small>🔒 Requires Tavern Lv ${b.req}</small></div>`;const mx=l>=b.max,cost=Math.ceil(b.base*Math.pow(b.sc,l));
+  const fx=b.id==="smith"?`Gear costs -${Math.round((1-window.gtPawn("g"))*100)}%`:b.id==="pawn"?`Pawn prices -${Math.round((1-window.gtPawn("p"))*100)}% · sells +${4*l}% · refresh ${fmt(refCost())} 💧 or ${fmt(goldRef())} 🪙`:"";
+  return`<div class="gt-card"><b>${b.i} ${b.n} <small>Lv ${l}/${b.max}</small></b><p class="text-xs text-zinc-400">${b.d}</p>${fx?`<small class="text-emerald-300">${fx}</small>`:""}${b.inc&&l?`<small>+${fmt(b.inc*l*ms(l)*legend())} 🪙/s · upkeep ${EM()[b.el].emoji} ${(b.up*l*um).toFixed(2)}/s</small>`:""}${mx?"<small>MAX</small>":btn(`gtBuy('${b.id}')`,l?"Upgrade":"Build",cost)}</div>`}).join("")+`</div>`;
+ if(L("hall")){h+=`<h4 class="font-bold text-fuchsia-300 mt-3">🏰 Guild Hall <small class="text-zinc-400">(quests run on real time, even while closed; each party out costs ⛰️ upkeep)</small></h4><div class="gt-grid">`+t.guilds.map((g,i)=>{const p=pw(g),tot=g.m.reduce((a,b)=>a+b,0),cnt=k=>t.guilds.reduce((s,x)=>s+x.m[k],0);
+  const hire=CL.map((c,k)=>btn(`gtHire(${i},${k})`,c[1]+" "+g.m[k],Math.ceil(c[3]*Math.pow(1.22,cnt(k))))).join(" ");let body;
+  if(g.q){const q=Q.find(x=>x.id===g.q),d=qDur(g,q)*1000;body=`<small>On quest: <b>${q.n}</b> <span data-qt="${i}"></span></small><div class="gt-bar"><i data-qp="${i}" data-s="${g.st}" data-d="${d}" style="width:0"></i></div><div class="flex gap-2">${L("hall")>=3?`<button class="gt-b" onclick="gtAuto(${i})">🔁 Auto: ${g.auto?"ON":"OFF"}</button>`:"<small>Auto-repeat at Hall Lv 3</small>"}<button class="gt-b" onclick="gtRecall(${i})">Recall</button></div>`}
+  else body=`<small>Send on a quest:</small><div class="flex flex-wrap gap-1">`+Q.map((q,qi)=>qi<L("hall")?`<button class="gt-b" ${p<=0?"disabled":""} onclick="gtSend(${i},'${q.id}')" title="Needs power ${q.pw}">${q.n} (${q.d>=3600?q.d/3600+"h":q.d/60+"m"}) ${Math.round(Math.pow(Math.max(.1,Math.min(1,p/q.pw)),2)*100)}%</button>`:"").join("")+`</div>`+(L("hall")>=3?`<button class="gt-b" onclick="gtAuto(${i})">🔁 Auto: ${g.auto?"ON":"OFF"}</button>`:"");
+  return`<div class="gt-card"><b>Guild ${i+1} <small>${tot}/${cap()} members · Power ${Math.round(p)}</small></b><div class="flex flex-wrap gap-1">${hire}</div><small class="text-zinc-400">⚔️ Fighter +power · 🗡️ Rogue +8% gold · ✨ Cleric -3% quest time · 🔮 Mage +10% mana</small>${body}</div>`}).join("")+`</div>`}
+ if(L("house")){const n=2+2*L("house"),er=earnedTr(),s=t.slots;h+=`<h4 class="font-bold text-fuchsia-300 mt-3">🏆 Guild House <small class="text-zinc-400">(${er.length}/${TR.length} trophies earned · ${placed()} displayed = +${placed()*4}% gold · click a slot to cycle)</small></h4><div class="gt-grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">`+Array.from({length:n},(_,i)=>`<button class="gt-slot" onclick="gtSlot(${i})">${s[i]!=null?`<span style="font-size:1.6rem">${TR[s[i]][1]}</span><small>${TR[s[i]][0]}</small>`:"<small>＋ empty</small>"}</button>`).join("")+`</div><div class="text-[11px] text-zinc-400 mt-1">${TR.map((x,i)=>er.includes(i)?`${x[1]} ${x[0]}`:`🔒 ${x[2]}`).join(" · ")}</div>`}
+ return h}
+window.rr2=()=>{try{renderPrestigeModal()}catch(e){}};
+const _rpm=renderPrestigeModal;renderPrestigeModal=function(){_rpm();const b=$("prestige-modal-body");if(!b)return;const ok=P().totalRetirements>0||T().own,on=UX().pt==="guild"&&ok;
+ const tabs=`<div class="flex gap-2 mb-3 flex-wrap"><button class="gt-tab ${on?"":"on"}" onclick="gtTab('main')">🏕️ Retire &amp; Skill Tree</button><button class="gt-tab ${on?"on":""}" onclick="gtTab('guild')">${ok?"🍻 Guild Tavern":"🔒 Guild Tavern (retire once to unlock)"}</button></div>`;
+ if(on)b.innerHTML=tabs+guildHtml();else b.insertAdjacentHTML("afterbegin",tabs)};
+setInterval(()=>{const m=$("prestige-modal");if(!m||m.classList.contains("hidden")||UX().pt!=="guild"||typeof state==="undefined")return;if(dirty){dirty=0;rr();return}
+ const gold=GX().gold||0,set=(i,v)=>{const e=$(i);if(e)e.textContent=v};set("gt-gold",fmt(gold));set("gt-inc",fmt(calc().rows.reduce((s,r)=>s+r.inc*(fd[r.el]??1),0)));
+ m.querySelectorAll("[data-gc]").forEach(b=>{b.disabled=gold<+b.dataset.gc});
+ m.querySelectorAll("[data-qp]").forEach(e=>{const p=Math.min(100,(now()-e.dataset.s)/e.dataset.d*100),l=Math.max(0,Math.ceil((e.dataset.d-(now()-e.dataset.s))/1000));e.style.width=p+"%";const x=m.querySelector(`[data-qt="${e.dataset.qp}"]`);if(x)x.textContent=l>=3600?`${Math.floor(l/3600)}h ${Math.floor(l%3600/60)}m left`:l>=60?`${Math.floor(l/60)}m ${l%60}s left`:`${l}s left`})},1000);
+
+/* ---------- UI: stats panel + styles ---------- */
+function init(){const st=document.querySelector(".stat-strip");if(!st||$("gt-stats"))return;
+ st.insertAdjacentHTML("afterend",`<div id="gt-stats"><span></span><em>Session</em><em>Lifetime</em><span>🖱️ Clicks</span><div id="gs-c"></div><span>👺 Tyrants slain</span><div id="gs-k"></div><span>💀 Bosses slain</span><div id="gs-b"></div></div>`);
+ const css=document.createElement("style");css.textContent=`#gt-stats{display:grid;grid-template-columns:auto 1fr 1fr;gap:2px 14px;font-size:.72rem;color:#a1a1aa;margin-top:8px;max-width:420px;width:100%}#gt-stats em{font-style:normal;color:#71717a;text-align:right}#gt-stats div{text-align:right}#gt-stats b{color:#fbbf24;font-family:'JetBrains Mono',monospace;margin-left:4px}#gs-c,#gs-k,#gs-b{display:contents}#gs-c b:nth-child(1),#gs-k b:nth-child(1),#gs-b b:nth-child(1){grid-column:2;text-align:right}#gs-c b:nth-child(2),#gs-k b:nth-child(2),#gs-b b:nth-child(2){grid-column:3;text-align:right}
+body:not(.u-stats) #gt-stats,body:not(.u-log) .log-panel,body:not(.u-strip) .stat-strip,body:not(.u-dm) #dm-table,body:not(.u-tavern) button[onclick="openTavernModal()"],body:not(.u-sheet) #col-sheet,body:not(.u-aug) .sheet-aug,body:not(.u-inv) .sheet-inv,body:not(.u-earth) #wallet-earth-pill,body:not(.u-water) #wallet-water-pill,body:not(.u-wind) #wallet-wind-pill,body:not(.u-heart) #wallet-heart-pill,body:not(.u-gold) #wallet-gold-pill,body:not(.u-dev) button[onclick="openDevModal()"],body:not(.u-ret) .btn-prestige,body:not(.u-tup) #tab-btn-upgrades,body:not(.u-tgear) #tab-btn-gear,body:not(.u-tshop) #tavern-tab-shop,body:not(.u-tslots) #tavern-tab-slots,body:not(.u-tbj) #tavern-tab-bj,body:not(.u-tdice) #tavern-tab-dice,body:not(.u-tmkt) #tavern-tab-market,body:not(.u-tcheat) #tavern-tab-cheats{display:none!important}
+@media(min-width:1024px){body:not(.u-sheet) #game-container{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.gt-tab{padding:6px 14px;border-radius:10px;font-weight:700;font-size:.8rem;background:#27272a;color:#d4d4d8;cursor:pointer;border:1px solid #3f3f46}.gt-tab.on{background:#c026d3;color:#fff;border-color:#e879f9}
+.gt-card{border:1px solid #52525b;background:#09090b;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:.8rem;color:#e4e4e7}.gt-card.lock{opacity:.45}
+.gt-b{padding:5px 10px;border-radius:8px;background:#b45309;color:#fff;font-weight:700;font-size:.72rem;cursor:pointer;border:0}.gt-b:disabled{opacity:.4;cursor:not-allowed}
+.gt-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.gt-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:8px 12px;border:1px solid #f59e0b66;border-radius:12px;background:#1c1917;color:#fde68a;font-size:.8rem}
+.gt-bar{height:6px;border-radius:99px;background:#27272a;overflow:hidden}.gt-bar i{display:block;height:100%;background:#f59e0b}.gt-slot{height:78px;border-radius:12px;border:2px dashed #52525b;background:#18181b;color:#a1a1aa;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}.gt-slot:hover{border-color:#fbbf24}`;
+ document.head.appendChild(css)}
+init();setInterval(init,1500);
+})();
+
 </script>
 </body>
 </html>
