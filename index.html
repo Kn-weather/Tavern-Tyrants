@@ -3633,6 +3633,22 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
           </div>
         </div>
 
+        <!-- Visual Effects options (presentation only) -->
+        <div class="inset inset-stack pl-opts">
+          <div class="inset-title"><span class="ico" aria-hidden="true">✨</span><span style="color: var(--gold-300)">Visual Effects</span></div>
+          <p class="inset-desc">Damage numbers, coin and mana orbs, slot and card animations. Turn on Reduce effects for phones or older machines. Stored on this device only.</p>
+          <div class="inset-actions">
+            <button id="fx-opt-reduce" type="button" class="btn btn-slate btn-sm pl-sw" aria-pressed="false">Reduce effects · OFF</button>
+          </div>
+          <div class="vol-row">
+            <div class="vol-slider">
+              <span class="mini-label">✨ Particles</span>
+              <input type="range" id="fx-density" min="0" max="150" step="5" value="100" />
+              <span id="fx-density-val" class="vol-val num">100%</span>
+            </div>
+          </div>
+        </div>
+
         <!-- PWA Install Card -->
         <div id="pwa-install-card" class="inset inset-sky hidden">
           <div class="inset-title"><span class="ico" aria-hidden="true">📱</span><span style="color: #7dd3fc">Download as App</span></div>
@@ -3747,6 +3763,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
             <div class="g-tile g-wind"><div class="g-tile-name text-teal-300">🌪️ Wind Mana</div><p>Earned from rapid click combo streaks and agile party members. Boosts speed &amp; crits.</p></div>
             <div class="g-tile g-heart"><div class="g-tile-name text-pink-400">💖 Heart Mana</div><p>Earned from Dungeon Master encounters. Spend 10 💖 to roll <strong>Advantage (2d20)</strong> or buy Augments.</p></div>
           </div>
+          <p class="g-note">Hover any element in the floating <strong>Mana Wallet</strong> to see its full breakdown: current amount, how it is generated, and the net <strong>(+/-X/s)</strong> after party upkeep. Elemental hirelings drain their element each second; if it hits 0 they fall to 30% DPS (⚠️ Low badge) until it regenerates. The 🪙 pill shows your Gold Coins.</p>
         </section>
 
         <div class="g-grid-2">
@@ -3793,7 +3810,9 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
           <h3><span>🏕️ 7. Prestige — Retire to the Tavern</span></h3>
           <p>Once you reach <strong>Wave 50</strong>, click the <strong>🏕️ Prestige</strong> button to retire your current campaign. You reset your wave, mana, stats, party, and augments — but earn <strong class="text-fuchsia-400">Heroic Renown</strong> based on how far you got.</p>
           <ul class="g-list list-disc list-inside">
-            <li><strong class="text-fuchsia-300">Skill Tree:</strong> Spend Renown on 10 permanent perks like <em>Battle Hardened</em> (+15% dmg), <em>Action Surge</em> (frenzy every 100 clicks), <em>Loaded Dice</em> (min DM roll 5), and <em>Critical Ascendant</em> (+1x crit mult).</li>
+            <li><strong class="text-fuchsia-300">Renown:</strong> 1.6 per 10 waves cleared (Wave 50 = 8, Wave 90 = 14). After you Retire, the Skill Tree stays open so you can spend it right away, then press <em>Start Wave 1</em>.</li>
+            <li><strong class="text-fuchsia-300">Ranked perks:</strong> Many perks have several ranks (Quickdraw Strike, Golden Magnet, Vault of the High Roller...) and each rank costs more. Tavern perks like <em>Card Shark's Instinct</em> and <em>Croupier's Rig</em> unlock Card Counting and Slot Nudges. <em>Vault of the High Roller</em> carries Gold Coins over a Retire.</li>
+            <li><strong class="text-fuchsia-300">Skill Tree:</strong> Spend Renown on permanent perks like <em>Battle Hardened</em> (+15% dmg), <em>Action Surge</em> (frenzy every 100 clicks), <em>Loaded Dice</em> (min DM roll 5), and <em>Critical Ascendant</em> (+1x crit mult).</li>
             <li>Perks persist across <strong>all future retirements</strong> — they are the only thing that carries over.</li>
             <li><em>Renown Mastery</em> perk boosts future Renown gains by +50%, creating a snowball loop.</li>
           </ul>
@@ -3808,7 +3827,10 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
             <li><strong class="text-emerald-300">🃏 Blackjack:</strong> Play against the Tavern Keeper. Standard rules — closer to 21 without busting wins. Blackjack pays 3:2, Hit/Stand/Double Down available. Suits are themed: ♥ Blood, ♦ Crystal, ♣ Mace, ♠ Skull.</li>
             <li><strong class="text-fuchsia-300">🎲 D20 Duel:</strong> Roll d20s head-to-head against the Keeper. <em>Classic</em> = 2d20 highest total wins 2x. <em>Triple Threat</em> = 3d20, nat 20s re-roll &amp; add! <em>High Stakes</em> = Nat 20 pays 10x, 40+ total pays 3x, Keeper wins ties. <em>Cursed Dice</em> = drop your highest die — brutal but pays 4x if you win!</li>
             <li><strong class="text-sky-300">📈 Fighter Market:</strong> Trade 20 tavern brawlers like stocks! Each fighter has a rank (#1 champion = pricey &amp; stable, #20 underdog = cheap &amp; wild). Prices tick every 4s based on brawl wins/losses, win streaks (momentum 🔥), and rank shifts. Buy low, sell high — track your portfolio P&amp;L live.</li>
-            <li>Gambling payouts are <strong>flat</strong> (no prestige multipliers). Your lifetime wagered/won/biggest win are tracked in the tavern header.</li>
+            <li><strong class="text-amber-300">🪙 Gold Coins:</strong> Tavern winnings now pay out as Gold Coins instead of mana. Bosses (every 5th wave) also drop Gold, and a <em>Boss Bounty</em> DM check appears on each boss wave. Spend Gold at the Pawn Shop (Gold Exchange: basic mana 1.4 🪙, 💖 3 🪙, Boss Vulnerability scroll, Elixir of Overdrive). Gear levels 11-20 need Gold too. Gold resets on Retire unless you own the Vault perk.</li>
+            <li><strong class="text-amber-300">🔥 Win Buffs:</strong> Slots win = Frenzy +50% dmg, Blackjack win = +2 crit range, D20 Duel win = +35% party speed and a Tavern Barrage, all for 3 minutes. Holding Fighter Market shares gives a Sponsor damage aura. Stuck on a wave? The Tavern button pulses and offers a 1-Click Quick Bet.</li>
+            <li><strong class="text-fuchsia-300">🕶️ Subterfuge tab:</strong> Spend elemental mana on per-run cheats (Scry the Shoe, Weighted Fate, Bane of the Keeper, Glamour the Bust, Purify the Curse, Fix the Brawl...). They reset on Retire.</li>
+            <li>Your lifetime wagered/won/biggest win are tracked in the tavern header.</li>
           </ul>
         </section>
 
@@ -4654,7 +4676,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
       prestigePerks: [
         { id: "perk_quickdraw", name: "Quickdraw Strike", renownCost: 2, costMult: 1.5, maxRank: 3, effectType: "PARTY_HASTE_PERK", effectValue: 0.25, desc: "+25% Party attack speed per rank. Waves 1-15 fly by." },
         { id: "perk_overflow", name: "Elemental Overflow", renownCost: 2, costMult: 1.5, maxRank: 3, effectType: "BOSS_MANA_BURST", effectValue: 25, desc: "Every boss slain bursts +25 random Mana per rank." },
-        { id: "perk_golden_magnet", name: "Golden Magnet", renownCost: 3, costMult: 2, maxRank: 2, effectType: "GOLDEN_D20_SPEED", effectValue: 0.25, desc: "Golden d20s spawn 25% faster per rank." },
+        { id: "perk_golden_magnet", name: "Golden Magnet", renownCost: 3, costMult: 2, maxRank: 2, effectType: "GOLDEN_D20_SPEED", effectValue: 0.25, desc: "Golden d20s spawn 25% faster per rank. Rank 2 also auto-collects them before they vanish." },
         { id: "perk_overclock", name: "Overclocked d20", renownCost: 6, costMult: 1, maxRank: 1, effectType: "CRIT_THRESHOLD_PERK", effectValue: 1, desc: "+1 Crit Range (19-20 at Wave 1) and every 10th click is a guaranteed Crit." },
         { id: "perk_chrono_haste", name: "Chronomancer's Haste", renownCost: 9, costMult: 1, maxRank: 1, effectType: "TIMER_SPEEDUP", effectValue: 0.35, desc: "DM Encounters and Pawn Shop restocks happen 35% faster." },
         { id: "perk_tavern_owner", name: "Tavern Owner", renownCost: 3, effectType: "START_BONUS", effectValue: 1, desc: "Start every new campaign with +30 of every element and a free Squire." },
@@ -6685,6 +6707,12 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
         spawnGoldenD20();
       }
 
+      // Golden Magnet rank 2: auto-collect just before it would vanish
+      if (gd.active && getPerkRank("perk_golden_magnet") >= 2 && now >= gd.expiresAt - 1500) {
+        clickGoldenD20(null);
+        return;
+      }
+
       if (gd.active && now >= gd.expiresAt) {
         despawnGoldenD20(false);
       }
@@ -7198,6 +7226,11 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
           if (!isHealer) tooltipLines.push(`Effective DPS/unit: ${totalDpsPerUnit.toFixed(1)}`);
           if (isHealer) tooltipLines.push(`Heart gen/unit: +${Number(unit.heartGenPerSec) || 0}/s`);
           tooltipLines.push(`Mana gen: +${manaGenRate} ${elMeta.emoji}/s`);
+          const upkeepPer = window.gxUpkeepOf ? window.gxUpkeepOf(unit) : 0;
+          if (upkeepPer > 0) {
+            tooltipLines.push(`Upkeep: -${upkeepPer.toFixed(2)} ${elMeta.emoji}/s per unit (-${(upkeepPer * owned).toFixed(1)}/s total)`);
+            tooltipLines.push(`If ${elMeta.emoji} runs dry: only 30% DPS until it regenerates`);
+          } else if (!isHealer) tooltipLines.push(`Upkeep: none (free physical unit)`);
           if (owned > 0) {
             if (!isHealer) tooltipLines.push(`Total DPS: ${totalDps.toFixed(1)}`);
             if (isHealer) tooltipLines.push(`Total Heart: +${heartGen.toFixed(1)}/s`);
@@ -7214,6 +7247,7 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
               <div class="gear-side">
                 <span class="gear-stat ${elMeta.color}">${isHealer ? "❌ No DPS" : baseDps + " DPS"}</span>
                 ${owned > 0 ? `<span class="gear-sub">${isHealer ? "+" + heartGen.toFixed(1) + " 💖/s" : totalDps.toFixed(0) + " tot DPS"}</span>` : ""}
+                ${owned > 0 && window.gxUpkeepOf && window.gxUpkeepOf(unit) > 0 ? `<span class="gear-sub ${window.gxIsLowMana && window.gxIsLowMana(unit.id) ? "text-orange-400 font-bold" : "text-zinc-400"}">${window.gxIsLowMana && window.gxIsLowMana(unit.id) ? "⚠️ Low " + elMeta.emoji : "upkeep -" + (window.gxUpkeepOf(unit) * owned).toFixed(1) + " " + elMeta.emoji + "/s"}</span>` : ""}
               </div>
               <div class="gear-costs">${formatCostChips(costs)}</div>
               <button class="btn btn-gold gear-buy" onclick="buyUnit('${unit.id}')" ${!affordable ? "disabled" : ""}>Hire${state.buyMultiplier !== 1 ? " x" + (state.buyMultiplier === "max" ? "Max" : state.buyMultiplier) : ""}</button>
@@ -7394,9 +7428,16 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
             if (!el) continue;
             if (tick < stopAt) {
               el.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)].emoji;
+              el.classList.add("fx-spin");
+              el.style.setProperty("--fxb", (0.5 + 2.5 * (stopAt - tick) / stopAt).toFixed(1) + "px");   // blur eases off as the reel slows
             } else {
               el.textContent = finalGrid[reel][row].emoji;
               s.grid[reel][row] = finalGrid[reel][row].emoji;
+              if (el.classList.contains("fx-spin")) {
+                el.classList.remove("fx-spin");
+                el.classList.add("fx-land");
+                if (row === 2 && window.fxSound) window.fxSound("reel");
+              }
             }
           }
         }
@@ -8465,9 +8506,9 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
           <div class="bg-zinc-950 border border-emerald-500/30 rounded-xl p-4">
             <div class="flex items-center justify-between mb-2">
               <h3 class="font-display text-sm font-bold text-emerald-300">🛒 Pawn Shop Stock</h3>
-              <span class="text-[10px] font-mono-code text-zinc-400">Refreshes in ${Math.floor(refreshIn/60)}m ${refreshIn%60}s</span>
+              <span class="text-[10px] font-mono-code text-zinc-400">Refreshes in ${refreshIn >= 3600 ? Math.floor(refreshIn/3600) + 'h ' : ''}${Math.floor((refreshIn%3600)/60)}m ${refreshIn%60}s</span>
             </div>
-            <p class="text-[10px] text-zinc-500 mb-2">Rotating stock of quest items. Prices are ~1.5x sell value. Buy to keep their passive buffs!</p>
+            <p class="text-[10px] text-zinc-500 mb-2">Rotating stock of quest items. Prices are steep (about 4-5x sell value) and stock rotates every 8 hours. Buy to keep their passive buffs!</p>
             <div class="space-y-2">${shopHtml || '<div class="text-xs text-zinc-500 italic text-center py-2">No stock right now. Check back soon!</div>'}</div>
             <button onclick="forceRefreshShopStock()" class="mt-3 w-full text-[10px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 py-1.5 rounded cursor-pointer">🔄 Force Refresh (20,000 💧)</button>
           </div>
@@ -9184,6 +9225,7 @@ function upkeepTick(dt){
     if(isOverdrive()){drainRate[u.element]+=0; continue;}
     if((state.mana[u.element]||0)>=d*dt){ state.mana[u.element]-=d*dt; drainRate[u.element]+=d; } else lowMana[u.id]=true; }
 }
+window.gxUpkeepOf=drainOf; window.gxIsLowMana=id=>!!lowMana[id];
 function exhaustFactor(){ let tot=0,ex=0; for(const u of GAME_DB.units){const c=state.ownedUnits[u.id]||0,v=c*(Number(u.baseDps)||0); tot+=v; if(lowMana[u.id]) ex+=v*(1-gv("hirelingExhaustMult",.3));} return tot>0?1-ex/tot:1; }
 
 /* ---------- Wrap core functions ---------- */
@@ -9247,7 +9289,7 @@ const _um=updateManaWallet; updateManaWallet=function(){ _um(); initWallet(); up
 const BADGES=[["frenzy","🎰 Frenzy +50% DMG","#fbbf24"],["wildCrit","🎲 Wild Crit +150%","#e879f9"],["precision","🃏 21's Precision +2 Crit","#34d399"],["momentum","⚔️ Momentum +35% Spd","#38bdf8"],["overdrive","🧪 Overdrive 0 Upkeep","#c084fc"]];
 function renderBuffs(){
   const box=document.getElementById("gx-buffs"); if(!box) return; const b=G().buffs, t=now(); let h="";
-  for(const [k,l,c] of BADGES) if((b[k]||0)>t) h+=`<span class="gx-b" style="color:${c};border-color:${c}">${l} (${Math.ceil((b[k]-t)/1000)}s)</span>`;
+  for(const [k,l,c] of BADGES) if((b[k]||0)>t){ const left=b[k]-t, pct=Math.min(100,left/1800); h+=`<span class="gx-b ${left<10000?"gx-b-low":""}" style="color:${c};border-color:${c}">${l} (${Math.ceil(left/1000)}s)<i class="gx-bar" style="width:${pct.toFixed(1)}%"></i></span>`; }
   const sp=sponsorBonus(); if(sp>0) h+=`<span class="gx-b" style="color:#fb7185;border-color:#fb7185">📈 Sponsor +${Math.round(sp*100)}% DMG</span>`;
   for(const u of GAME_DB.units) if(lowMana[u.id]) h+=`<span class="gx-b" style="color:#fb923c;border-color:#fb923c">⚠️ Low ${EM()[u.element].emoji} ${u.name} (30% DPS)</span>`;
   const stalled=(t-waveStartedAt)/1000>=15&&!act("frenzy");
@@ -9406,6 +9448,356 @@ NEW_PERKS.push({id:"perk_sleight",name:"Sleight of Hand",renownCost:4,costMult:1
 ensurePerks(); initWallet(); updateWalletX();
 })();
 
+</script>
+<style id="fx-css">
+/* ═══ V26.12.16 FX LAYER ═══ presentation only */
+#fxl-layer{position:fixed;inset:0;pointer-events:none;z-index:99990;overflow:hidden}
+.fx-p{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity;line-height:1;white-space:nowrap}
+.fx-num{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.6)}
+.fx-d20{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font:800 13px ui-monospace,monospace;color:#fff;
+  background:linear-gradient(135deg,#475569,#1e293b);clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%);}
+.fx-d20.crit{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fffbeb}
+.fx-d20.nat1{background:linear-gradient(135deg,#ef4444,#7f1d1d)}
+#fx-flash{position:fixed;inset:0;pointer-events:none;z-index:99989;opacity:0}
+#fx-vignette{position:fixed;inset:0;pointer-events:none;z-index:99988;opacity:0;transition:opacity .6s;
+  box-shadow:inset 0 0 140px 30px rgba(153,27,27,.55)}
+#fx-vignette.on{opacity:1;animation:fxVig 2.4s ease-in-out infinite}
+@keyframes fxVig{0%,100%{box-shadow:inset 0 0 120px 20px rgba(153,27,27,.4)}50%{box-shadow:inset 0 0 170px 45px rgba(185,28,28,.7)}}
+#monster-arena.fx-boss #monster-hp-bar{animation:fxBossHp 1.6s ease-in-out infinite;box-shadow:0 0 12px rgba(239,68,68,.7)}
+@keyframes fxBossHp{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.35) saturate(1.5)}}
+#fx-ring{position:absolute;pointer-events:none;z-index:3;width:250px;height:250px;transform:translate(-50%,-50%)}
+#fx-ring circle{fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .18s}
+#fx-ring .trk{stroke:rgba(255,255,255,.07);stroke-width:3}
+#fx-ring .oc{stroke:#fbbf24;stroke-width:4;filter:drop-shadow(0 0 4px #f59e0b)}
+#fx-ring .as{stroke:#e879f9;stroke-width:3;filter:drop-shadow(0 0 4px #c026d3)}
+#fx-ring.hot .oc{animation:fxHot .35s ease-in-out infinite alternate}
+@keyframes fxHot{to{stroke:#fff7ed;filter:drop-shadow(0 0 10px #fbbf24)}}
+#fx-aura{position:absolute;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);z-index:0;filter:blur(18px);opacity:0;transition:opacity .8s}
+#fx-aura.on{opacity:.75;animation:fxAura 3s ease-in-out infinite}
+@keyframes fxAura{0%,100%{transform:translate(-50%,-50%) scale(.95)}50%{transform:translate(-50%,-50%) scale(1.1)}}
+#fx-wave{position:fixed;left:50%;top:20%;transform:translateX(-50%);z-index:99991;pointer-events:none;font:900 1.5rem/1 var(--font-display,Georgia,serif);
+  letter-spacing:.2em;color:#fde68a;text-shadow:0 0 14px rgba(245,158,11,.8),0 2px 4px #000;opacity:0}
+/* wallet */
+.wallet-pill.fx-pos{animation:fxPos 2.6s ease-in-out infinite}
+.wallet-pill.fx-neg{animation:fxNeg 1.1s steps(2,end) infinite}
+@keyframes fxPos{0%,100%{box-shadow:0 0 0 rgba(74,222,128,0)}50%{box-shadow:0 0 9px rgba(74,222,128,.45)}}
+@keyframes fxNeg{0%{box-shadow:0 0 9px rgba(251,146,60,.6)}100%{box-shadow:0 0 2px rgba(251,146,60,.15)}}
+.wallet-pill.fx-pop{animation:fxPop .35s ease-out}
+@keyframes fxPop{0%{transform:scale(1)}40%{transform:scale(1.18);box-shadow:0 0 14px rgba(251,191,36,.9)}100%{transform:scale(1)}}
+.gear-card.fx-tired{filter:grayscale(.55) brightness(.85);position:relative}
+.gear-card.fx-tired::after{content:"💤 exhausted";position:absolute;top:4px;right:8px;font-size:10px;color:#fdba74;font-weight:700}
+.fx-gauge{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:10px;grid-column:1/-1}
+.fx-gauge i{display:block;height:4px;border-radius:2px;background:#4ade80;transition:width .4s,background .4s;min-width:2px}
+.fx-gauge b{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;display:block}
+/* tooltip */
+#fx-tip{position:fixed;z-index:100000;display:none;min-width:200px;max-width:280px;padding:10px 12px;border-radius:12px;pointer-events:none;
+  background:rgba(12,13,20,.96);border:1px solid rgba(251,191,36,.45);box-shadow:0 10px 30px rgba(0,0,0,.7);font:12px/1.45 ui-sans-serif,system-ui,sans-serif;color:#e4e4e7}
+#fx-tip .t{font-weight:800;font-size:13px;margin-bottom:4px;color:#fde68a}
+#fx-tip .s{margin:7px 0 2px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#a1a1aa;border-top:1px solid rgba(255,255,255,.08);padding-top:5px}
+#fx-tip .r{display:flex;justify-content:space-between;gap:12px}
+#fx-tip .r span:first-child{color:#a1a1aa}#fx-tip .r span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+#fx-tip .pos{color:#4ade80}#fx-tip .neg{color:#fb923c}#fx-tip .n{color:#cbd5e1;margin-top:3px;font-size:11px}
+/* tavern */
+html:not(.fx-reduce) .fx-spin{filter:blur(var(--fxb,2px));animation:fxJit .07s linear infinite}
+@keyframes fxJit{0%{transform:translateY(-3px)}50%{transform:translateY(3px)}100%{transform:translateY(-3px)}}
+html:not(.fx-reduce) .fx-land{animation:fxLand .38s cubic-bezier(.2,1.6,.4,1)}
+@keyframes fxLand{0%{transform:translateY(-14px) scale(1.1)}60%{transform:translateY(4px) scale(.96)}100%{transform:none}}
+html:not(.fx-reduce) .fx-wildflash{animation:fxWild .5s ease-in-out 4}
+@keyframes fxWild{50%{background:#fde68a;box-shadow:0 0 24px 6px #f59e0b}}
+#fx-payline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#fx-payline path{fill:none;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 6px currentColor);stroke-dasharray:var(--len,400);stroke-dashoffset:var(--len,400);animation:fxDraw .7s ease-out forwards}
+#fx-payline.still path{animation:none;stroke-dashoffset:0}
+@keyframes fxDraw{to{stroke-dashoffset:0}}
+.fx-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(15,23,42,.55);border-radius:inherit;z-index:2;animation:fxLockIn .25s ease-out}
+@keyframes fxLockIn{from{opacity:0;transform:scale(1.6)}}
+.fx-count{margin-top:4px;height:8px;border-radius:4px;background:linear-gradient(90deg,#38bdf8,#4ade80 50%,#f87171);position:relative}
+.fx-count i{position:absolute;top:-3px;width:4px;height:14px;border-radius:2px;background:#fff;box-shadow:0 0 6px #fff;transition:left .4s}
+.fx-flashup{animation:fxUp .8s ease-out}.fx-flashdn{animation:fxDn .8s ease-out}
+@keyframes fxUp{0%{background:rgba(74,222,128,.7);color:#052e16}100%{background:transparent}}
+@keyframes fxDn{0%{background:rgba(248,113,113,.7);color:#450a0a}100%{background:transparent}}
+.gx-b{position:relative;overflow:hidden}
+.gx-bar{position:absolute;left:0;bottom:0;height:2px;background:currentColor;opacity:.85;transition:width .5s linear}
+.gx-b-low{animation:fxLow 1s ease-in-out infinite}
+@keyframes fxLow{50%{box-shadow:0 0 8px currentColor;opacity:.7}}
+/* prestige */
+#fx-fire{position:fixed;inset:0;z-index:100001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:radial-gradient(ellipse at 50% 70%,#7c2d12 0%,#1c0a05 55%,#050302 100%);opacity:0;color:#fde68a;text-align:center;pointer-events:auto}
+#fx-fire .fire{font-size:84px;animation:fxFlick .18s steps(2,end) infinite alternate;filter:drop-shadow(0 0 30px #f97316)}
+@keyframes fxFlick{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.07) rotate(2deg)}}
+#fx-fire h2{font:800 1.4rem var(--font-display,Georgia,serif);letter-spacing:.08em}
+.fx-tier{grid-column:1/-1;font:800 11px ui-sans-serif,system-ui;letter-spacing:.18em;text-transform:uppercase;color:#d8b4fe;text-align:center;padding:4px 0;position:relative;z-index:2}
+.fx-pips{display:flex;gap:3px;margin:2px 0 3px}.fx-pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid #a21caf;background:transparent}
+.fx-pips i.on{background:#e879f9;box-shadow:0 0 6px #e879f9}
+#fx-tree{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+#fx-tree path{fill:none;stroke:#3f3f46;stroke-width:2;stroke-dasharray:5 5}
+#fx-tree path.on{stroke:#e879f9;stroke-dasharray:none;filter:drop-shadow(0 0 4px #c026d3)}
+#fx-away{position:fixed;inset:0;z-index:100002;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7)}
+#fx-away .box{max-width:340px;width:calc(100% - 32px);padding:18px;border-radius:16px;background:#14141c;border:2px solid #f59e0b;color:#e4e4e7;text-align:center;animation:fxPopIn .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes fxPopIn{from{transform:scale(.8);opacity:0}}
+#fx-away button{margin-top:12px;padding:8px 22px;border-radius:10px;background:#b45309;color:#fff;font-weight:800;cursor:pointer;border:0}
+html.fx-reduce #fxl-layer,html.fx-reduce #fx-vignette,html.fx-reduce #fx-aura,html.fx-reduce #fx-ring,html.fx-reduce #fx-flash{display:none!important}
+html.fx-reduce .gx-b-low,html.fx-reduce .wallet-pill.fx-pos,html.fx-reduce .wallet-pill.fx-neg,html.fx-reduce #monster-arena.fx-boss #monster-hp-bar{animation:none}
+</style>
+
+<script>
+/* ═══ V26.12.16 FX LAYER: damage numbers · orbs · coins · tavern animation · prestige scenes · tooltip · offline summary ═══ */
+(function(){
+"use strict";
+const doc=document, EL=["fire","water","earth","wind","heart"], root=doc.documentElement;
+const $=id=>doc.getElementById(id), fmt=n=>Math.floor(n).toLocaleString();
+const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- options ---------- */
+const FXK="critical_elements_fx_v1", P={reduce:false,dens:100};
+try{ P.reduce=matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem(FXK)||"null"); if(s){ if("reduce" in s) P.reduce=!!s.reduce; if(isFinite(s.dens)) P.dens=Math.max(0,Math.min(150,+s.dens)); } }catch(e){}
+const saveP=()=>{ try{ localStorage.setItem(FXK,JSON.stringify(P)); }catch(e){} root.classList.toggle("fx-reduce",P.reduce); };
+root.classList.toggle("fx-reduce",P.reduce);
+const on=()=>!P.reduce&&!doc.hidden;
+const cnt=n=>P.dens<=0?0:Math.max(1,Math.round(n*P.dens/100));
+
+/* ---------- layer + helpers ---------- */
+const layer=doc.createElement("div"); layer.id="fxl-layer"; doc.body.appendChild(layer);
+const flash=doc.createElement("div"); flash.id="fx-flash"; doc.body.appendChild(flash);
+const vig=doc.createElement("div"); vig.id="fx-vignette"; doc.body.appendChild(vig);
+let live=0; const MAXLIVE=140;
+function mk(html,style,cls){ if(live>=MAXLIVE) return null; const e=doc.createElement("div"); e.className="fx-p "+(cls||""); if(style) e.style.cssText=style; e.innerHTML=html; layer.appendChild(e); live++; return e; }
+function done(e,anim){ const end=()=>{ if(e.parentNode){ e.remove(); live--; } }; anim.onfinish=end; anim.oncancel=end; }
+function face(){ const w=$("monster-sprite-wrap")||$("monster-arena"); if(!w) return {x:innerWidth/2,y:innerHeight/3}; const r=w.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}; }
+function center(el){ const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; }
+function floatText(text,x,y,color,size,dur,rise){ if(!on()) return; const e=mk(text,`font-size:${size||14}px;color:${color||"#e4e4e7"}`,"fx-num"); if(!e) return;
+  done(e,e.animate([{transform:`translate(${x}px,${y}px) translate(-50%,-50%) scale(.7)`,opacity:0},{transform:`translate(${x}px,${y-(rise||18)*.4}px) translate(-50%,-50%) scale(1.1)`,opacity:1,offset:.2},{transform:`translate(${x}px,${y-(rise||40)}px) translate(-50%,-50%) scale(1)`,opacity:0}],{duration:dur||900,easing:"ease-out"})); }
+function burst(x,y,colors,n,dist,size){ if(!on()) return; n=cnt(n); for(let i=0;i<n;i++){ const a=rnd(0,6.283),d=rnd(.4,1)*dist,sz=size||rnd(3,6);
+  const e=mk("",`width:${sz}px;height:${sz}px;border-radius:50%;background:${pick(colors)};box-shadow:0 0 6px ${pick(colors)}`); if(!e) return;
+  done(e,e.animate([{transform:`translate(${x}px,${y}px)`,opacity:1},{transform:`translate(${x+Math.cos(a)*d}px,${y+Math.sin(a)*d+12}px) scale(.3)`,opacity:0}],{duration:rnd(450,800),easing:"cubic-bezier(.1,.7,.3,1)"})); } }
+function ringAt(x,y,color,size,dur){ if(!on()) return; const e=mk("",`width:${size}px;height:${size}px;border-radius:50%;border:3px solid ${color};margin:${-size/2}px 0 0 ${-size/2}px`); if(!e) return;
+  done(e,e.animate([{transform:`translate(${x}px,${y}px) scale(.2)`,opacity:.9},{transform:`translate(${x}px,${y}px) scale(1)`,opacity:0}],{duration:dur||500,easing:"ease-out"})); }
+function emojiFly(emoji,from,to,dur,arc,cb){ if(!on()){ if(cb) cb(); return; } const e=mk(emoji,"font-size:16px"); if(!e){ if(cb) cb(); return; }
+  const mx=(from.x+to.x)/2+rnd(-60,60), my=Math.min(from.y,to.y)-arc;
+  const a=e.animate([{transform:`translate(${from.x}px,${from.y}px) translate(-50%,-50%) scale(.6)`,opacity:0},{transform:`translate(${mx}px,${my}px) translate(-50%,-50%) scale(1.1)`,opacity:1,offset:.45},{transform:`translate(${to.x}px,${to.y}px) translate(-50%,-50%) scale(.7)`,opacity:.9}],{duration:dur,easing:"ease-in-out"});
+  a.onfinish=()=>{ e.remove(); live--; if(cb) cb(); }; a.oncancel=()=>{ if(e.parentNode){e.remove();live--;} }; }
+function screenFlash(color,peak,ms){ if(!on()) return; flash.style.background=color; flash.animate([{opacity:peak},{opacity:0}],{duration:ms||180,easing:"ease-out"}); }
+function shakeBody(px,ms){ if(!on()) return; doc.body.animate([{transform:"translate(0,0)"},{transform:`translate(${-px}px,${px/2}px)`},{transform:`translate(${px}px,${-px/2}px)`},{transform:`translate(${-px/2}px,0)`},{transform:"translate(0,0)"}],{duration:ms||260}); }
+
+/* ---------- sound (own synth, follows the existing SFX switch + volume) ---------- */
+let AC=null, mg=null, sp={t:0,sfx:1,vol:60}, lastS={};
+function sprefs(){ const t=Date.now(); if(t-sp.t<1500) return; sp.t=t; try{ const s=JSON.parse(localStorage.getItem("critical_elements_polish_v1")||"null"); if(s){ sp.sfx=s.sfx===0||s.sfx===false?0:1; if(isFinite(s.vol)) sp.vol=+s.vol; } }catch(e){} }
+function ensureAC(){ if(AC) return; try{ const C=window.AudioContext||window.webkitAudioContext; if(!C) return; AC=new C(); mg=AC.createGain(); mg.connect(AC.destination);}catch(e){AC=null;} }
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{ ensureAC(); if(AC&&AC.state==="suspended") AC.resume(); },{passive:true}));
+function tone(f,t0,dur,type,vol,f2){ const o=AC.createOscillator(),g=AC.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f,t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+  g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(vol,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+dur); o.connect(g); g.connect(mg); o.start(t0); o.stop(t0+dur+.02); }
+function noise(t0,dur,vol,freq){ const n=Math.floor(AC.sampleRate*dur), b=AC.createBuffer(1,n,AC.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
+  const s=AC.createBufferSource(); s.buffer=b; const f=AC.createBiquadFilter(); f.type="bandpass"; f.frequency.value=freq||1800; const g=AC.createGain(); g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(.0001,t0+dur); s.connect(f); f.connect(g); g.connect(mg); s.start(t0); }
+window.fxSound=function(name){
+  try{ if(P.reduce&&false) return; sprefs(); if(!sp.sfx||sp.vol<=0||!AC||AC.state!=="running") return;
+    const t=AC.currentTime, now=Date.now(); if(now-(lastS[name]||0)<70) return; lastS[name]=now; mg.gain.value=sp.vol/100*.35;
+    if(name==="coin"){ tone(1318,t,.09,"square",.12); tone(1760,t+.07,.16,"square",.12); }
+    else if(name==="reel"){ tone(170,t,.12,"triangle",.5,60); noise(t,.04,.25,900); }
+    else if(name==="deal"){ noise(t,.06,.5,2600); }
+    else if(name==="flip"){ noise(t,.05,.35,3400); tone(520,t+.03,.06,"triangle",.15); }
+    else if(name==="perk"){ [523,659,784,1047].forEach((f,i)=>tone(f,t+i*.07,.2,"triangle",.2)); }
+    else if(name==="boom"){ tone(90,t,.5,"sawtooth",.4,35); noise(t,.3,.3,300); }
+    else if(name==="crackle"){ for(let i=0;i<6;i++) noise(t+i*rnd(.05,.2),.03,.3,rnd(1500,4000)); }
+    else if(name==="slide"){ noise(t,.08,.25,1200); }
+  }catch(e){} };
+
+/* ---------- wrap helpers ---------- */
+const hasPk=id=>{ try{return hasPerk(id);}catch(e){return false;} };
+
+/* ---------- combat: damage numbers, crit/fumble, d20 tumble ---------- */
+let partyAcc=0, partyT=0, lastTumble=0, hitstopT=0;
+const _dmg=damageMonster; damageMonster=function(a,c,s){
+  const w=state.wave; _dmg(a,c,s);
+  try{ if(!on()) return;
+    if(s==="party"||s==="tavern"){ partyAcc+=a; const t=performance.now(); if(t-partyT>650&&partyAcc>=1){ const f=face(); floatText("-"+fmt(partyAcc),f.x+rnd(-f.w/3,f.w/3),f.y-f.h/4,"#a1a1aa",11,800,26); partyAcc=0; partyT=t; } }
+    if(s==="click"&&c){ screenFlash("radial-gradient(circle at 50% 40%,rgba(251,191,36,.55),transparent 65%)",.9,200); const wrap=$("monster-sprite-wrap");
+      if(wrap&&!hitstopT){ wrap.style.transition="none"; wrap.style.transform="scale(1.08)"; hitstopT=setTimeout(()=>{ wrap.style.transform=""; wrap.style.transition=""; hitstopT=0; },70); } }
+  }catch(e){} };
+const _fum=setFumbleStun; setFumbleStun=function(ms){ _fum(ms); try{ screenFlash("rgba(220,38,38,.55)",.8,320); shakeBody(7,320); }catch(e){} };
+const _hmc=handleManualClick; handleManualClick=function(ev){
+  const cx=ev&&ev.clientX, cy=ev&&ev.clientY; _hmc(ev);
+  try{ if(!on()||typeof cx!=="number") return; const t=performance.now(); if(t-lastTumble<110) return; lastTumble=t;
+    const roll=parseInt(($("ui-last-attack-roll")||{}).textContent,10); if(!isFinite(roll)) return;
+    const crit=roll>=getCritThreshold(), nat1=roll===1; const e=mk(`<div class="fx-d20 ${crit?"crit":""} ${nat1?"nat1":""}"><span>?</span></div>`,"",""); if(!e) return;
+    const sp2=e.firstChild.firstChild, x=cx+rnd(-40,40), y=cy-50; let n=0; const iv=setInterval(()=>{ sp2.textContent=1+Math.floor(Math.random()*20); if(++n>=4){ clearInterval(iv); sp2.textContent=roll; } },45);
+    done(e,e.animate([{transform:`translate(${x}px,${y}px) translate(-50%,-50%) rotate(0deg) scale(.5)`,opacity:0},{transform:`translate(${x}px,${y-18}px) translate(-50%,-50%) rotate(300deg) scale(1.1)`,opacity:1,offset:.35},{transform:`translate(${x}px,${y-26}px) translate(-50%,-50%) rotate(360deg) scale(1)`,opacity:1,offset:.75},{transform:`translate(${x}px,${y-44}px) translate(-50%,-50%) rotate(360deg) scale(.9)`,opacity:0}],{duration:850,easing:"ease-out"}));
+  }catch(e){} };
+
+/* ---------- wallet: orbs, pulses, gold pop ---------- */
+const lastOrb={}, ELC={fire:"#f87171",water:"#38bdf8",earth:"#34d399",wind:"#5eead4",heart:"#f472b6"};
+const _am=addMana; addMana=function(el,a){ _am(el,a);
+  try{ if(!on()||!(a>=1)) return; const t=performance.now(); if(t-(lastOrb[el]||0)<160) return; lastOrb[el]=t;
+    const pill=$(`wallet-${el}-pill`); if(!pill) return; const from=doc.getElementById("tavern-modal")&&!doc.getElementById("tavern-modal").classList.contains("hidden")?{x:innerWidth/2,y:innerHeight/2}:face();
+    const to=center(pill), em=(typeof ELEMENT_META!=="undefined"&&ELEMENT_META[el])?ELEMENT_META[el].emoji:"✨";
+    for(let i=0;i<Math.min(cnt(a>=20?3:1),3);i++) setTimeout(()=>emojiFly(em,from,to,rnd(550,800),70,()=>{ pill.classList.remove("fx-pop"); void pill.offsetWidth; pill.classList.add("fx-pop"); }),i*70);
+  }catch(e){} };
+const _ag=window.addGold; window.addGold=function(n){ _ag(n);
+  try{ if(!(n>0)||!on()) return; const pill=$("wallet-gold-pill"); if(!pill) return; const to=center(pill);
+    const tv=$("tavern-modal"), open=tv&&!tv.classList.contains("hidden"), from=open?{x:innerWidth/2,y:innerHeight*.45}:face();
+    floatText("+"+fmt(n)+" 🪙",to.x-70,to.y,"#fbbf24",13,1100,34);
+    for(let i=0;i<Math.min(cnt(n>=100?5:2),6);i++) setTimeout(()=>emojiFly("🪙",from,to,rnd(600,900),90,()=>{ pill.classList.remove("fx-pop"); void pill.offsetWidth; pill.classList.add("fx-pop"); window.fxSound("coin"); }),i*80);
+    if(n>=500) coinShower(Math.min(40,10+Math.floor(n/100)));
+  }catch(e){} };
+function coinShower(n){ if(!on()) return; n=cnt(n); for(let i=0;i<n;i++){ const x=rnd(0,innerWidth), e=mk(pick(["🪙","🪙","✨"]),`font-size:${rnd(16,28)}px`); if(!e) return;
+  const d=rnd(1100,2000); done(e,e.animate([{transform:`translate(${x}px,-30px) rotate(0deg)`,opacity:1},{transform:`translate(${x+rnd(-60,60)}px,${innerHeight+30}px) rotate(${rnd(-540,540)}deg)`,opacity:.9}],{duration:d,delay:rnd(0,500),easing:"cubic-bezier(.4,0,.9,.6)",fill:"backwards"})); } }
+const _gtb=window.grantTavernWinBuff; if(_gtb) window.grantTavernWinBuff=function(t,j){ _gtb(t,j); try{ if(j) coinShower(50); else if(t==="slots") coinShower(12); }catch(e){} };
+
+setInterval(()=>{ // net rate pulses, tired hirelings
+  try{ for(const el of EL){ const p=$(`wallet-${el}-pill`), n=$(`wnet-${el}`); if(!p||!n) continue; const neg=n.classList.contains("neg"), pos=n.classList.contains("pos")&&!/\(\+0\.0/.test(n.textContent);
+      p.classList.toggle("fx-neg",neg&&on()); p.classList.toggle("fx-pos",pos&&on()); }
+    const cards=doc.querySelectorAll(".gear-card[data-unit]"); if(!cards.length||!window.gxUpkeepOf) return;
+    for(const c of cards){ const u=GAME_DB.units.find(x=>x.id===c.dataset.unit); if(!u) continue; const owned=state.ownedUnits[u.id]||0, up=window.gxUpkeepOf(u)*owned; if(up<=0||owned<=0){ c.classList.remove("fx-tired"); continue; }
+      const low=window.gxIsLowMana(u.id); c.classList.toggle("fx-tired",low&&on());
+      let g=c.querySelector(".fx-gauge"); if(!g){ g=doc.createElement("div"); g.className="fx-gauge"; g.title="Seconds of mana left for this unit's upkeep"; g.innerHTML=`<span>${ELEMENT_META[u.element].emoji}</span><b><i></i></b>`; const info=c.querySelector(".gear-info"); (info||c).appendChild(g); }
+      const secs=(state.mana[u.element]||0)/up, bar=g.querySelector("i"); bar.style.width=Math.max(2,Math.min(100,secs/60*100))+"%"; bar.style.background=secs<10?"#f87171":secs<30?"#fbbf24":"#4ade80"; }
+  }catch(e){} },500);
+
+/* ---------- styled wallet tooltip ---------- */
+const tip=doc.createElement("div"); tip.id="fx-tip"; doc.body.appendChild(tip); let tipFor=null, tipRaf=0;
+function tipHtml(p){ let text=""; if(p.id==="wallet-gold-pill"){ text=p.dataset.fxTitle||p.getAttribute("title")||"Gold Coins"; return `<div class="t">🪙 Gold Coins</div><div class="n">${text}</div>`; }
+  const el=p.id.replace("wallet-","").replace("-pill",""); try{ text=getManaBreakdown(el); }catch(e){ return ""; }
+  let h=""; for(const raw of text.split("\n")){ const l=raw.trim(); if(!l) continue; let m;
+    if((m=l.match(/^===\s*(.*?)\s*===$/))) h+=`<div class="t">${m[1]}</div>`;
+    else if((m=l.match(/^---\s*(.*?)\s*---$/))) h+=`<div class="s">${m[1]}</div>`;
+    else if((m=l.match(/^([^:]{1,40}):\s*(.+)$/))&&/[0-9]/.test(m[2])&&m[2].length<30){ const v=m[2], c=/^\+/.test(v)?"pos":/^-/.test(v)?"neg":""; const lab=m[1]==="Net"?"<b>Net</b>":m[1]; h+=`<div class="r"><span>${lab}</span><span class="${c}">${v}</span></div>`; }
+    else h+=`<div class="n">${l}</div>`; }
+  return h; }
+function placeTip(p){ const r=p.getBoundingClientRect(); tip.style.display="block"; const w=tip.offsetWidth,h=tip.offsetHeight; let x=r.left-w-10; if(x<8) x=r.right+10; if(x+w>innerWidth-8) x=Math.max(8,innerWidth-w-8); let y=Math.min(Math.max(8,r.top-8),innerHeight-h-8); tip.style.left=x+"px"; tip.style.top=y+"px"; }
+function tipLoop(){ if(!tipFor){ tipRaf=0; return; } if(tipFor.hasAttribute("title")){ if(tipFor.id==="wallet-gold-pill") tipFor.dataset.fxTitle=tipFor.getAttribute("title"); tipFor.removeAttribute("title"); } tip.innerHTML=tipHtml(tipFor); placeTip(tipFor); tipRaf=setTimeout(()=>requestAnimationFrame(tipLoop),200); }
+function tipShow(p){ tipFor=p; if(!tipRaf) tipLoop(); }
+function tipHide(){ tipFor=null; tip.style.display="none"; clearTimeout(tipRaf); tipRaf=0; }
+doc.addEventListener("mouseover",e=>{ const p=e.target.closest&&e.target.closest("#mana-wallet .wallet-pill"); if(p) tipShow(p); else if(tipFor&&!(e.target.closest&&e.target.closest("#mana-wallet"))) tipHide(); });
+doc.addEventListener("mouseout",e=>{ if(tipFor&&e.target.closest&&e.target.closest("#mana-wallet")&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest("#mana-wallet .wallet-pill"))) tipHide(); });
+doc.addEventListener("touchstart",e=>{ const p=e.target.closest&&e.target.closest("#mana-wallet .wallet-pill"); if(p){ if(tipFor===p) tipHide(); else tipShow(p); } else tipHide(); },{passive:true});
+
+/* ---------- charge rings (Overclocked d20 every 10th click, Action Surge every N clicks) ---------- */
+let ring=null;
+function ensureRing(){ const arena=$("monster-arena"); if(!arena) return null; if(ring&&ring.parentNode===arena) return ring;
+  ring=doc.createElementNS("http://www.w3.org/2000/svg","svg"); ring.id="fx-ring"; ring.setAttribute("viewBox","0 0 100 100");
+  ring.innerHTML=`<circle class="trk" cx="50" cy="50" r="46"/><circle class="oc" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="289"/><circle class="trk" cx="50" cy="50" r="41"/><circle class="as" cx="50" cy="50" r="41" stroke-dasharray="257.6" stroke-dashoffset="257.6"/>`;
+  arena.appendChild(ring); return ring; }
+function updRing(){ try{ const r=ensureRing(); if(!r) return; const ocOn=hasPk("perk_overclock"), asOn=hasPk("perk_action_surge"); r.style.display=(ocOn||asOn)&&on()?"block":"none"; if(!ocOn&&!asOn) return;
+    const arena=$("monster-arena"), f=face(), ar=arena.getBoundingClientRect(); r.style.left=(f.x-ar.left)+"px"; r.style.top=(f.y-ar.top)+"px"; const sz=Math.max(170,Math.min(250,Math.min(f.w||200,f.h||200)*1.3)); r.style.width=r.style.height=sz+"px";
+    const oc=r.querySelector(".oc"), as=r.querySelector(".as"), c=(state.clickCount%10)/10; oc.style.display=ocOn?"":"none"; oc.setAttribute("stroke-dashoffset",(289*(1-c)).toFixed(1)); r.classList.toggle("hot",ocOn&&state.clickCount%10===9);
+    const iv=Math.max(10,getGlobal("actionSurgeClicks")||100); as.style.display=asOn?"":"none"; as.setAttribute("stroke-dashoffset",(257.6*(1-(state.actionSurgeClicksMod||0)/iv)).toFixed(1));
+  }catch(e){} }
+setInterval(updRing,150);
+
+/* ---------- waves: title card, boss vignette/phase/shatter, 10th-wave aura ---------- */
+const wavT=doc.createElement("div"); wavT.id="fx-wave"; doc.body.appendChild(wavT);
+const aura=doc.createElement("div"); aura.id="fx-aura";
+let lastWave=null, bossPhase=false, lastCard=0, wasBoss=false;
+const bossEv=()=>Math.max(1,getGlobal("wavesPerAugment")||5);
+function auraPlace(){ const arena=$("monster-arena"); if(!arena) return; if(aura.parentNode!==arena) arena.insertBefore(aura,arena.firstChild); const f=face(), ar=arena.getBoundingClientRect(); aura.style.left=(f.x-ar.left)+"px"; aura.style.top=(f.y-ar.top)+"px"; }
+setInterval(()=>{ try{ if(typeof state==="undefined") return; const w=state.wave, boss=w%bossEv()===0, arena=$("monster-arena");
+    if(lastWave===null){ lastWave=w; }
+    if(w!==lastWave){ const prevBoss=lastWave%bossEv()===0, up=w>lastWave;
+      if(up&&prevBoss&&on()){ const f=face(); burst(f.x,f.y,["#fde68a","#f59e0b","#fff"],40,160); ringAt(f.x,f.y,"#fde68a",260,700); coinShower(18); shakeBody(9,380); window.fxSound("boom"); }
+      lastWave=w; bossPhase=false;
+      if(up&&on()&&!boss){ const t=performance.now(); if(t-lastCard>900){ lastCard=t; wavT.textContent="WAVE "+w; wavT.animate([{opacity:0,transform:"translateX(-50%) scale(.8)"},{opacity:1,transform:"translateX(-50%) scale(1)",offset:.2},{opacity:1,offset:.7},{opacity:0,transform:"translateX(-50%) translateY(-10px) scale(1.05)"}],{duration:1100,easing:"ease-out"}); } }
+      if(on()&&w%10===0){ const f=face(), hue=(w/10*47)%360, col=`hsl(${hue},90%,62%)`; ringAt(f.x,f.y,col,Math.min(520,240+w),900); ringAt(f.x,f.y,col,Math.min(420,160+w/2),700); burst(f.x,f.y,[col,"#fff"],24,110); }
+    }
+    if(arena) arena.classList.toggle("fx-boss",boss&&!P.reduce); vig.classList.toggle("on",boss&&on());
+    if(boss&&state.monsterMaxHp>0&&!bossPhase&&state.monsterHp/state.monsterMaxHp<=.5&&on()){ bossPhase=true; const f=face(); screenFlash("rgba(239,68,68,.45)",.8,350); ringAt(f.x,f.y,"#f87171",300,650); floatText("PHASE 2",f.x,f.y-f.h/2,"#fca5a5",20,1100,40); shakeBody(6,300); }
+    const tier=w%10===0; aura.classList.toggle("on",tier&&on()); if(tier){ auraPlace(); const sz=220+Math.min(220,w*1.2); aura.style.width=aura.style.height=sz+"px"; const hue=(w/10*47)%360; aura.style.background=`radial-gradient(circle,hsla(${hue},95%,60%,${Math.min(.8,.35+w/300)}),transparent 70%)`; }
+  }catch(e){} },250);
+
+/* ---------- tavern: slots ---------- */
+const SLC={top:"#38bdf8",middle:"#fbbf24",bottom:"#34d399","diag-down":"#e879f9","diag-up":"#fb7185"};
+let lastPaySpin=-1;
+const _rsl=renderSlots; renderSlots=function(){ _rsl();
+  try{ if(!on()) return; const s=tavern.slots; const c00=$("reel-0-0"); if(!c00||s.spinning||!(s.winningLines&&s.winningLines.length)) return;
+    const box=c00.parentElement.parentElement; box.style.position="relative"; const old=box.querySelector("#fx-payline"); if(old) old.remove();
+    const br=box.getBoundingClientRect(), NS="http://www.w3.org/2000/svg", svg=doc.createElementNS(NS,"svg"); svg.id="fx-payline"; const still=(lastPaySpin===state.tavernStats.spins); svg.setAttribute("class",still?"still":""); lastPaySpin=state.tavernStats.spins;
+    for(const w of s.winningLines){ const pl=SLOT_PAYLINES.find(x=>x.id===w.id); if(!pl) continue; const pts=pl.rows.map((row,reel)=>{ const c=$(`reel-${reel}-${row}`).getBoundingClientRect(); return [c.left+c.width/2-br.left,c.top+c.height/2-br.top]; });
+      const path=doc.createElementNS(NS,"path"); const ext=[[pts[0][0]-18,pts[0][1]],...pts,[pts[2][0]+18,pts[2][1]]]; path.setAttribute("d","M"+ext.map(p=>p.join(",")).join(" L")); path.style.color=path.style.stroke=SLC[pl.id]||"#fbbf24"; path.style.setProperty("--len",500); svg.appendChild(path); }
+    box.appendChild(svg);
+    if(!still){ window.fxSound("coin"); for(const w of s.winningLines){ const pl=SLOT_PAYLINES.find(x=>x.id===w.id); if(!pl) continue; pl.rows.forEach((row,reel)=>{ const c=$(`reel-${reel}-${row}`); if(c&&c.textContent.trim()==="🎲"){ c.classList.add("fx-wildflash"); } }); }
+      if(s.winningLines.some(w=>w.mult>=50)){ coinShower(30); screenFlash("radial-gradient(circle,rgba(253,230,138,.6),transparent 70%)",.9,500); } }
+  }catch(e){} };
+function reelCells(r){ return [0,1,2].map(i=>$(`reel-${r}-${i}`)).filter(Boolean); }
+if(window.gxNudge){ const _n=window.gxNudge; window.gxNudge=function(r,d){ _n(r,d); try{ if(!on()) return; reelCells(r).forEach(c=>c.animate([{transform:`translateY(${d<0?"70%":"-70%"})`,opacity:.25},{transform:"none",opacity:1}],{duration:280,easing:"cubic-bezier(.2,1.5,.4,1)"})); window.fxSound("slide"); }catch(e){} }; }
+if(window.gxChrono){ const _c=window.gxChrono; window.gxChrono=function(){ _c(); try{ if(!on()) return;
+    [0,1].forEach(r=>reelCells(r).forEach(c=>{ c.style.position="relative"; const l=doc.createElement("div"); l.className="fx-lock"; l.textContent="🔒"; c.appendChild(l); setTimeout(()=>l.remove(),1400); }));
+    const cells=reelCells(2), fin=[0,1,2].map(k=>tavern.slots.grid[2][k]); let n=0; const iv=setInterval(()=>{ n++;
+      if(n<9){ cells.forEach(c=>{ c.textContent=pick(["🍻","🛡️","⚔️","💎","💀","👁️","🐉","🎲"]); c.classList.add("fx-spin"); c.style.setProperty("--fxb","2px"); }); }
+      else { clearInterval(iv); cells.forEach((c,k)=>{ c.textContent=fin[k]; c.classList.remove("fx-spin"); c.classList.add("fx-land"); }); window.fxSound("reel"); } },55);
+  }catch(e){} }; }
+
+/* ---------- tavern: blackjack ---------- */
+let bjSeen={p:0,d:0,hidden:true};
+const _rbj=renderBlackjack; renderBlackjack=function(){ _rbj();
+  try{ const bj=tavern.bj; if(!bj) return; const body=$("tavern-body"); if(!body) return; const rows=body.querySelectorAll(".flex.gap-2.min-h-\\[80px\\]");
+    if(on()&&rows.length>=2){ const dc=[...rows[0].querySelectorAll(".w-14.h-20")], pc=[...rows[1].querySelectorAll(".w-14.h-20")];
+      if(pc.length<bjSeen.p||dc.length<bjSeen.d){ bjSeen={p:0,d:0,hidden:true}; }
+      const dealIn=(cards,from,stagger)=>cards.slice(from).forEach((c,i)=>{ c.animate([{transform:"translate(140px,-90px) rotate(28deg) scale(.7)",opacity:0},{transform:"none",opacity:1}],{duration:340,delay:(stagger?i*130:i*30),easing:"cubic-bezier(.2,.9,.3,1.1)",fill:"backwards"}); setTimeout(()=>window.fxSound("deal"),(stagger?i*130:0)+40); });
+      dealIn(dc,bjSeen.d,true); dealIn(pc,bjSeen.p,true);
+      if(bjSeen.hidden&&!bj.dealerHidden&&dc.length>1){ dc[1].animate([{transform:"rotateY(90deg) scale(1.1)"},{transform:"none"}],{duration:420,easing:"ease-out"}); window.fxSound("flip"); }
+      bjSeen={p:pc.length,d:dc.length,hidden:!!bj.dealerHidden}; }
+    // card count heat bar (hooks into the Card Counting panel)
+    const panel=[...body.querySelectorAll("div")].find(d=>d.children.length<8&&/Card Counting/.test(d.textContent)&&d.textContent.length<400&&!d.querySelector("div"));
+    if(panel&&bj.deck&&bj.deck.length&&!panel.querySelector(".fx-count")){ const rem=bj.deck.length; const hi=bj.deck.reduce((a,c)=>{const r=String(c.rank); return a+(["2","3","4","5","6"].includes(r)?-1:(["10","J","Q","K","A"].includes(r)?1:0));},0);
+      const tc=Math.max(-6,Math.min(6,hi/Math.max(.5,rem/52))); const bar=doc.createElement("div"); bar.className="fx-count"; bar.title="Deck temperature: cold = low cards left, hot = tens and aces left"; bar.innerHTML=`<i style="left:calc(${((tc+6)/12*100).toFixed(1)}% - 2px)"></i>`; panel.appendChild(bar); }
+  }catch(e){} };
+
+/* ---------- tavern: fighter market price flashes ---------- */
+const lastPx={};
+const _rmk=renderMarket; renderMarket=function(){ _rmk();
+  try{ const fs=(state.market&&state.market.fighters)||[]; const body=$("tavern-body"); if(!body) return;
+    for(const f of fs){ const prev=lastPx[f.id]; lastPx[f.id]=f.price; if(prev===undefined||prev===f.price||!on()) continue;
+      const nm=[...body.querySelectorAll("span.truncate")].find(s=>s.textContent===f.name); if(!nm) continue; const card=nm.closest("div.rounded-lg"); const strong=card&&card.querySelector("strong.text-amber-300");
+      if(strong){ strong.classList.add(f.price>prev?"fx-flashup":"fx-flashdn"); } } }catch(e){} };
+
+/* ---------- prestige: fireside retire scene, perk burst, tree view ---------- */
+let lastPtr={x:innerWidth/2,y:innerHeight/2};
+addEventListener("pointerdown",e=>{ lastPtr={x:e.clientX,y:e.clientY}; },{passive:true,capture:true});
+function fireside(gained){ if(!on()) return; const o=doc.createElement("div"); o.id="fx-fire"; o.innerHTML=`<div class="fire">🔥</div><h2>🍻 You retire to the tavern…</h2><div style="opacity:.8">+${gained} Heroic Renown</div>`; doc.body.appendChild(o);
+  window.fxSound("crackle"); const iv=setInterval(()=>{ const x=rnd(innerWidth*.25,innerWidth*.75), e=doc.createElement("div"); e.textContent=pick(["·","•","✦"]); e.style.cssText=`position:absolute;left:${x}px;bottom:30%;color:${pick(["#fb923c","#fbbf24","#fde68a"])};font-size:${rnd(10,22)}px;pointer-events:none`; o.appendChild(e);
+    e.animate([{transform:"translateY(0)",opacity:1},{transform:`translate(${rnd(-60,60)}px,${-rnd(200,420)}px)`,opacity:0}],{duration:rnd(1200,2000),easing:"ease-out"}).onfinish=()=>e.remove(); },cnt(1)?Math.max(25,Math.round(2500/Math.max(1,cnt(60)))):9999);
+  const a=o.animate([{opacity:0},{opacity:1,offset:.22},{opacity:1,offset:.78},{opacity:0}],{duration:2300}); a.onfinish=()=>{ clearInterval(iv); o.remove(); }; }
+const _dp=doPrestige; doPrestige=function(){ let g=0; try{ g=calculateRenownGain(); }catch(e){} const n=state.prestige.totalRetirements; _dp(); try{ if(state.prestige.totalRetirements>n) fireside(g); }catch(e){} };
+const _bpp=buyPrestigePerk; buyPrestigePerk=function(id){ const r=getPerkRank(id); _bpp(id); try{ if(getPerkRank(id)>r&&on()){ burst(lastPtr.x,lastPtr.y,["#e879f9","#f0abfc","#fff","#fbbf24"],34,120); ringAt(lastPtr.x,lastPtr.y,"#e879f9",180,600); floatText("★ "+(GAME_DB.prestigePerks.find(p=>p.id===id)||{}).name,lastPtr.x,lastPtr.y-30,"#f0abfc",14,1300,50); window.fxSound("perk"); } }catch(e){} };
+function drawTree(){ try{ const grid=doc.querySelector("#prestige-modal-body .grid.grid-cols-1"); if(!grid||!grid.offsetWidth) return; grid.style.position="relative";
+    let svg=grid.querySelector("#fx-tree"); if(svg) svg.remove(); const NS="http://www.w3.org/2000/svg"; svg=doc.createElementNS(NS,"svg"); svg.id="fx-tree"; grid.insertBefore(svg,grid.firstChild);
+    const gr=grid.getBoundingClientRect(), cards=[...grid.children].filter(c=>c.dataset&&c.dataset.fxPerk); const rect=c=>{ const r=c.getBoundingClientRect(); return {l:r.left-gr.left,t:r.top-gr.top,w:r.width,h:r.height}; };
+    const byTier={}; cards.forEach(c=>{ (byTier[c.dataset.fxTier]=byTier[c.dataset.fxTier]||[]).push(c); });
+    const link=(ax,ay,bx,by,onFlag)=>{ const p=doc.createElementNS(NS,"path"), my=(ay+by)/2; p.setAttribute("d",`M${ax},${ay} C${ax},${my} ${bx},${my} ${bx},${by}`); if(onFlag) p.setAttribute("class","on"); svg.appendChild(p); };
+    ["1","2","3"].forEach(t=>{ (byTier[t]||[]).forEach(c=>{ const r=rect(c), own=+c.dataset.fxRank>0; let par=null,best=1e9; const prev=byTier[String(+t-1)]||[];
+        if(t==="1"){ link(gr.width/2,-2,r.l+r.w/2,r.t,own); return; }
+        prev.forEach(p=>{ const q=rect(p), d=Math.abs(q.l+q.w/2-(r.l+r.w/2))+Math.abs(q.t-r.t)*.2; if(d<best){best=d;par=q;} }); if(par) link(par.l+par.w/2,par.t+par.h,r.l+r.w/2,r.t,own); }); });
+  }catch(e){} }
+function enhanceTree(){ try{ const grid=doc.querySelector("#prestige-modal-body .grid.grid-cols-1"); if(!grid) return; if(grid.querySelector(".fx-tier")){ drawTree(); return; }
+    const sorted=(GAME_DB.prestigePerks||[]).slice().sort((x,y)=>(Number(x.renownCost)||0)-(Number(y.renownCost)||0)); const cards=[...grid.children].filter(c=>c.tagName==="DIV"&&!c.id&&!c.classList.contains("fx-tier"));
+    if(cards.length!==sorted.length) return; const labels={1:"⚡ Wave Accelerators",2:"⚔️ Build Definers",3:"👑 Capstones"}; let lastT=0;
+    cards.forEach((c,i)=>{ const perk=sorted[i], cost=Number(perk.renownCost)||0, tier=cost<=4?1:cost<=8?2:3, rank=getPerkRank(perk.id), max=Number(perk.maxRank)||1;
+      c.dataset.fxPerk=perk.id; c.dataset.fxTier=tier; c.dataset.fxRank=rank; c.style.position="relative"; c.style.zIndex=2;
+      if(tier!==lastT){ lastT=tier; const lab=doc.createElement("div"); lab.className="fx-tier"; lab.textContent=labels[tier]; grid.insertBefore(lab,c); }
+      if(max>1){ const h=c.querySelector("h4"); if(h){ const pips=doc.createElement("div"); pips.className="fx-pips"; pips.innerHTML=Array.from({length:max},(_,k)=>`<i class="${k<rank?"on":""}"></i>`).join(""); h.parentElement.parentElement.insertBefore(pips,h.parentElement.nextSibling); } } });
+    grid.dataset.fxDone=String(grid.children.length); drawTree(); if("ResizeObserver" in window&&!grid._fxro){ grid._fxro=new ResizeObserver(()=>drawTree()); grid._fxro.observe(grid); }
+  }catch(e){ console.warn("tree",e); } }
+const _rpm=renderPrestigeModal; renderPrestigeModal=function(){ _rpm(); setTimeout(enhanceTree,0); };
+const _opm=openPrestigeModal; openPrestigeModal=function(){ _opm(); setTimeout(enhanceTree,30); setTimeout(drawTree,250); };
+
+/* ---------- Settings: reduce effects + density ---------- */
+function bindOpts(){ const b=$("fx-opt-reduce"), r=$("fx-density"), v=$("fx-density-val"); if(!b||b._fx) return; b._fx=1;
+  const sync=()=>{ b.textContent="Reduce effects · "+(P.reduce?"ON":"OFF"); b.setAttribute("aria-pressed",String(P.reduce)); if(r) r.value=P.dens; if(v) v.textContent=P.dens+"%"; };
+  b.addEventListener("click",()=>{ P.reduce=!P.reduce; saveP(); sync(); }); if(r) r.addEventListener("input",()=>{ P.dens=+r.value; saveP(); sync(); }); sync(); }
+bindOpts(); setInterval(bindOpts,2000);
+
+/* ---------- Offline "while you were away" ---------- */
+function offline(){ try{ if(!GAME_DB.globals.find(g=>g.key==="offlineEfficiency")) GAME_DB.globals.push({key:"offlineEfficiency",label:"💤 Offline Efficiency",value:.5,desc:"Share of passive mana earned while the game is closed (0 = off)"},{key:"offlineMaxHours",label:"💤 Offline Max Hours",value:8,desc:"Longest absence that counts"});
+    const eff=getGlobal("offlineEfficiency"), maxH=getGlobal("offlineMaxHours")||8; const raw=localStorage.getItem(SAVE_KEY); if(!raw) return; const saved=JSON.parse(raw).savedAt||0;
+    const seen=+localStorage.getItem("critical_elements_lastaway")||0, ref=Math.max(saved,seen), away=Date.now()-ref; try{ localStorage.setItem("critical_elements_lastaway",String(Date.now())); }catch(e){}
+    if(!saved||away<120000) return; const secs=Math.min(away/1000,maxH*3600); const gains={}; let tot=0; const aff=1+getPerkValue("ELEM_GEN_MULT");
+    if(eff>0) for(const el of EL){ const g=Math.floor((state.rates[el]||0)*aff*secs*eff); if(g>0){ gains[el]=g; tot+=g; _am(el,g); } }
+    const h=Math.floor(away/3600000), m=Math.floor(away%3600000/60000), t=h?`${h}h ${m}m`:`${m}m`;
+    const o=doc.createElement("div"); o.id="fx-away"; o.innerHTML=`<div class="box"><div style="font-size:34px">🌙</div><h3 style="font:800 1.1rem Georgia,serif;color:#fde68a;margin:4px 0">While you were away</h3><div style="color:#a1a1aa;font-size:12px">${t} at the tavern${away/1000>maxH*3600?` (capped at ${maxH}h)`:""}${eff>0?` · ${Math.round(eff*100)}% efficiency`:""}</div>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${tot>0?Object.keys(gains).map(el=>`<span style="padding:3px 10px;border-radius:999px;border:1px solid ${ELC[el]};color:${ELC[el]};font-weight:800">${ELEMENT_META[el].emoji} +${fmt(gains[el])}</span>`).join(""):'<span style="color:#a1a1aa;font-size:12px">Nothing was brewing. Passive mana sources will earn while you are away.</span>'}</div>
+      <button id="fx-away-ok">Back to the fight</button></div>`; doc.body.appendChild(o); $("fx-away-ok").onclick=()=>o.remove(); o.addEventListener("click",e=>{ if(e.target===o) o.remove(); });
+    try{ updateAllUI(); }catch(e){} }catch(e){ console.warn("offline",e); } }
+setTimeout(offline,900);
+window.addEventListener("pagehide",()=>{ try{ localStorage.setItem("critical_elements_lastaway",String(Date.now())); }catch(e){} });
+})();
 </script>
 </body>
 </html>
