@@ -12,6 +12,7 @@ Files in this folder, to upload next to index.html:
                         server. Without it the app installs and runs, but needs internet.
 
   apple-touch-icon.png  home-screen icon for iPhone and iPad ("Add to Home Screen" in Safari).
+  cover.png             game cover art and website social-sharing thumbnail.
 
   icons/                the four app icons as files (192 px, 512 px, maskable 512 px and
                         monochrome 512 px). The page carries its own copies; these are spares for
