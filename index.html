@@ -10514,6 +10514,137 @@ const RA=()=>{const p=P();if(!p.raids)p.raids={completed:{},claimed:{}};return p
 const raidAvail=n=>{const r=RA();if(r.completed[n.id])return false;const bw=P().bestWave||1;if(bw<n.wave)return false;if(n.branchFrom&&r.completed[n.branchFrom]===undefined)return false;return true};
 const raidLocked=n=>{const r=RA();if(r.completed[n.id])return false;const bw=P().bestWave||1;if(bw<n.wave)return true;if(n.branchFrom&&!r.completed[n.branchFrom])return true;return false};
 const raidDone=n=>{const r=RA();return!!r.completed[n.id]};
+/* ═══════ V26.12.20: WAVE MAP — every wave is a node on a winding parchment trail (Adventure Map tab) ═══════ */
+const WM_PER=25,WM_COLS=5,WM_W=820,WM_H=640;
+const WM_REGIONS=[
+ {n:"Goblin Hills",a:"#7a9a44",b:"#3f5a24",d:["🌲","⛺","🪨","🌾"]},
+ {n:"Whispering Woods",a:"#4a8a5e",b:"#1f4a30",d:["🌲","🍄","🦉","🌳"]},
+ {n:"Sunken Caverns",a:"#5a7b9a",b:"#22364d",d:["💎","🦇","🪨","🕳️"]},
+ {n:"Ashen Highlands",a:"#9a6a44",b:"#4a2a18",d:["🌋","🪨","🔥","⛰️"]},
+ {n:"Frostfang Reaches",a:"#8ab6d2",b:"#33566e",d:["❄️","🏔️","🌨️","🐺"]},
+ {n:"Feywild Verge",a:"#a97bc5",b:"#53306e",d:["🦋","🌸","🍄","✨"]},
+ {n:"Shadowfell Marches",a:"#6b6880",b:"#25222f",d:["💀","🌑","🦇","⚰️"]},
+ {n:"Abyssal Expanse",a:"#c0493f",b:"#4a0f0f",d:["🌋","👁️","🔥","💀"]}
+];
+const WM_ROMAN=["","II","III","IV","V","VI","VII","VIII","IX","X"];
+let _wmSel=null,_wmKey=null;
+const wmEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const wmMon=w=>{const L=(GAME_DB.monsters&&GAME_DB.monsters.length)?GAME_DB.monsters:[];return L.length?L[((w-1)%L.length+L.length)%L.length]:null};
+const wmEm=m=>!m?"👾":(m.emoji&&m.emoji!=="IMP")?m.emoji:(m.id==="m_imp"?"😈":"👾");
+const wmRegionOf=w=>Math.floor((Math.max(1,w)-1)/WM_PER);
+const wmReg=()=>{const u=UX();const mx=wmRegionOf((P().bestWave||1)+1);const r=Number.isFinite(u.wmRegion)?u.wmRegion:wmRegionOf(state.wave||1);return Math.max(0,Math.min(mx,r))};
+// serpentine layout: 5 columns x 5 rows, rows alternate direction, light vertical wobble so the trail feels hand-drawn
+const wmPos=i=>{const row=Math.floor(i/WM_COLS),k=i%WM_COLS,col=row%2===0?k:WM_COLS-1-k;return{x:11+col*(78/(WM_COLS-1)),y:11+row*(78/4)+Math.sin((i+1)*2.1)*2.4}};
+const wmCurve=pts=>{if(pts.length<2)return"";const f=p=>(p.x*WM_W/100).toFixed(1)+","+(p.y*WM_H/100).toFixed(1);let d="M"+f(pts[0]);for(let i=1;i<pts.length-1;i++){const m={x:(pts[i].x+pts[i+1].x)/2,y:(pts[i].y+pts[i+1].y)/2};d+=" Q"+f(pts[i])+" "+f(m)}return d+" L"+f(pts[pts.length-1])};
+
+function wmDetailHtml(w){
+ const bw=P().bestWave||1,cur=state.wave||1,boss=isBossWave(w),m=wmMon(w);
+ const bTag=boss?' <span class="rm-boss">BOSS WAVE</span>':'';
+ if(w>bw+1)return'<div class="wm-card fog"><h4>❓ Wave '+w+' — Unexplored'+bTag+'</h4><p class="text-xs text-zinc-400">Fog of war. Reach <b>Wave '+(w-1)+'</b> to reveal what lurks here.</p></div>';
+ const st=w===cur?'📍 You are here':w<cur?'✓ Cleared this run':w<=bw?'🏁 Reached on a previous run':'⚔️ Next frontier';
+ const em=m?((EM()[m.element]||{}).emoji||""):"",de=m?((EM()[m.dropElement]||{}).emoji||""):"";
+ const raids=RAID_NODES.filter(n=>n.wave===w);
+ const chips=raids.map(n=>{const s=raidDone(n)?'done':raidLocked(n)?'locked':'avail';return'<button class="wm-chip '+s+'" onclick="wmRaid(\''+n.id+'\')">'+n.icon+' '+wmEsc(n.name)+' '+(s==='done'?'✓':s==='locked'?'🔒':'⚔️')+'</button>'}).join("");
+ return'<div class="wm-card'+(boss?' boss':'')+'"><div class="rm-card-hd"><h4>'+wmEm(m)+' Wave '+w+' — '+wmEsc(m?m.name:"Unknown foe")+'</h4>'+bTag+'</div>'+
+  '<div class="rm-rews"><span class="rm-req">'+st+'</span>'+(m?'<span class="rm-rew">'+em+' '+wmEsc(m.element)+'</span><span class="rm-rew">Drops +'+fmt(m.dropAmount||0)+' '+de+'</span>':'')+
+  (boss?'<span class="rm-rew gold">🪙 Gold drop</span><span class="rm-rew ren">✨ Eldritch Boon draft</span>':'')+'</div>'+
+  (raids.length?'<div class="wm-raids"><span class="text-xs text-zinc-400">🚩 Raid sites unlocked at this wave:</span>'+chips+'</div>':'')+'</div>'}
+
+function wmHtml(){
+ const bw=P().bestWave||1,cur=state.wave||1;
+ const rg=wmReg(),start=rg*WM_PER+1,end=start+WM_PER-1,mx=wmRegionOf(bw+1);
+ const T=WM_REGIONS[rg%WM_REGIONS.length],tier=Math.floor(rg/WM_REGIONS.length);
+ const title=T.n+(tier?" "+WM_ROMAN[Math.min(tier,9)]:"");
+ const pts=[];for(let i=0;i<WM_PER;i++)pts.push(wmPos(i));
+ const part=last=>last<1?"":wmCurve(pts.slice(0,Math.min(WM_PER,last+1)));
+ const raidsAt={};RAID_NODES.forEach(n=>{(raidsAt[n.wave]=raidsAt[n.wave]||[]).push(n)});
+ let sel=_wmSel;if(!(sel>=start&&sel<=end))sel=(cur>=start&&cur<=end)?cur:(cur>end?end:start);
+ _wmSel=sel;_wmKey=cur+"|"+bw;
+ const explored=Math.max(0,Math.min(WM_PER,bw-start+1));
+ let nodes="",deco="",hero="";
+ for(let k=0;k<16;k++){const r1=Math.sin((rg+1)*97+k*13.37),r2=Math.cos((rg+1)*57+k*7.91);
+  deco+='<span class="wm-deco" style="left:'+(4+(r1*.5+.5)*92).toFixed(1)+'%;top:'+(4+(r2*.5+.5)*92).toFixed(1)+'%;font-size:'+(18+((k*7)%5)*5)+'px">'+T.d[k%T.d.length]+'</span>'}
+ for(let i=0;i<WM_PER;i++){
+  const w=start+i,p=pts[i],boss=isBossWave(w),m=wmMon(w);
+  const s=w===cur?'cur':w<cur?'done':w<=bw?'seen':w===bw+1?'front':'fog';
+  const ic=s==='fog'?(boss?'💀':'?'):wmEm(m);
+  const rs=raidsAt[w],flag=rs?'<i class="wm-flag'+(rs.every(raidDone)?' ok':'')+'">🚩'+(rs.length>1?'<sub>'+rs.length+'</sub>':'')+'</i>':'';
+  nodes+='<button type="button" class="wm-n '+s+(boss?' boss':'')+(w===sel?' sel':'')+'" data-w="'+w+'" style="left:'+p.x.toFixed(2)+'%;top:'+p.y.toFixed(2)+'%" onclick="wmClick('+w+')" aria-label="Wave '+w+(boss?' boss':'')+'">'+ic+flag+'<span class="wm-lb">'+w+'</span></button>';
+  if(w===cur)hero='<div class="wm-hero" style="left:'+p.x.toFixed(2)+'%;top:'+p.y.toFixed(2)+'%"><span>⚔️</span><em>YOU</em></div>'}
+ const full=wmCurve(pts),ex=part(bw-start),ru=part(cur-start);
+ const compass='<svg class="wm-compass" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#d4a537" stroke-width="1.5"/><path d="M32 3 38 32 32 61 26 32Z" fill="#d4a537"/><path d="M3 32 32 26 61 32 32 38Z" fill="#7c5a1a"/><text x="32" y="15" text-anchor="middle" font-size="9" font-weight="700" fill="#1c1507" font-family="serif">N</text></svg>';
+ return'<div id="wm-wrap"><div class="wm-bar"><button class="wm-btn"'+(rg<=0?' disabled':'')+' onclick="wmRegion(-1)" aria-label="Previous region">◀</button>'+
+  '<div class="wm-title"><b>'+wmEsc(title)+'</b><small>Region '+(rg+1)+' · Waves '+start+'–'+end+' · '+explored+'/'+WM_PER+' explored</small></div>'+
+  (hero?'':'<button class="wm-btn" onclick="wmJump()">📍 Current wave</button>')+
+  '<button class="wm-btn"'+(rg>=mx?' disabled':'')+' onclick="wmRegion(1)" aria-label="Next region">▶</button></div>'+
+  '<div class="wm-map" style="--wa:'+T.a+';--wb:'+T.b+'">'+deco+
+  '<svg class="wm-svg" viewBox="0 0 '+WM_W+' '+WM_H+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="wm-road" d="'+full+'"/><path class="wm-road-in" d="'+full+'"/>'+(ex?'<path class="wm-p-ex" d="'+ex+'"/>':'')+(ru?'<path class="wm-p-run" d="'+ru+'"/>':'')+'</svg>'+
+  nodes+hero+compass+'</div>'+
+  '<div class="wm-legend"><span><i class="wm-dot cur"></i>You are here</span><span><i class="wm-dot done"></i>Cleared this run</span><span><i class="wm-dot seen"></i>Reached before</span><span><i class="wm-dot fog"></i>Unexplored</span><span>♛ Boss wave</span><span>🚩 Raid site</span></div>'+
+  '<div id="wm-detail">'+wmDetailHtml(sel)+'</div></div>'}
+window.wmHtml=wmHtml;
+window.wmClick=function(w){_wmSel=w;const d=$("wm-detail");if(d)d.innerHTML=wmDetailHtml(w);document.querySelectorAll(".wm-n.sel").forEach(e=>e.classList.remove("sel"));const b=document.querySelector('.wm-n[data-w="'+w+'"]');if(b)b.classList.add("sel")};
+window.wmRegion=function(dir){const u=UX();u.wmRegion=Math.max(0,Math.min(wmRegionOf((P().bestWave||1)+1),wmReg()+dir));_wmSel=null;renderPrestigeModal()};
+window.wmJump=function(){delete UX().wmRegion;_wmSel=state.wave;renderPrestigeModal()};
+window.wmRaid=function(id){raidClick(id);const e=$("raid-detail");if(e&&e.scrollIntoView)e.scrollIntoView({block:"nearest",behavior:"smooth"})};
+// keep the YOU marker honest while the modal stays open (only re-renders when wave / best wave changed)
+setInterval(()=>{const m=$("prestige-modal");if(!m||m.classList.contains("hidden")||typeof state==="undefined"||UX().pt!=="raid")return;
+ const w=$("wm-wrap");if(!w||_wmKey===state.wave+"|"+(P().bestWave||1))return;w.outerHTML=wmHtml()},1500);
+(function(){if(document.getElementById("wm-css"))return;const s=document.createElement("style");s.id="wm-css";s.textContent=`
+#wm-wrap{display:flex;flex-direction:column;gap:8px}
+.wm-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.wm-title{font-family:'Cinzel',serif;text-align:center;flex:1;min-width:170px}
+.wm-title b{display:block;font-size:1.05rem;color:#fcd34d;letter-spacing:.06em;text-shadow:0 1px 0 #000,0 0 14px rgba(245,158,11,.35)}
+.wm-title small{font-family:'Inter',sans-serif;color:#a1a1aa;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase}
+.wm-btn{padding:6px 12px;border-radius:10px;background:#27272a;color:#fde68a;border:1px solid #92702a;font-weight:700;font-size:.78rem;cursor:pointer}
+.wm-btn:hover:not(:disabled){background:#3f3f46;border-color:#fbbf24}.wm-btn:disabled{opacity:.35;cursor:not-allowed}
+.wm-map{position:relative;width:100%;aspect-ratio:820/640;border-radius:16px;overflow:hidden;border:2px solid #92702a;isolation:isolate;
+ background:radial-gradient(ellipse at 28% 18%,rgba(255,236,190,.22),transparent 55%),radial-gradient(ellipse at 82% 88%,rgba(0,0,0,.5),transparent 62%),linear-gradient(135deg,var(--wa),var(--wb));
+ box-shadow:inset 0 0 0 3px #1c1507,inset 0 0 70px rgba(0,0,0,.7),0 10px 34px rgba(0,0,0,.55)}
+.wm-map::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.9;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .22 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wm-deco{position:absolute;transform:translate(-50%,-50%);opacity:.2;pointer-events:none;z-index:1;filter:saturate(.6)}
+.wm-svg{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.wm-road{fill:none;stroke:#2b1d0c;stroke-opacity:.55;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.wm-road-in{fill:none;stroke:#e9d6a4;stroke-opacity:.45;stroke-width:2;stroke-dasharray:2 9;stroke-linecap:round}
+.wm-p-ex{fill:none;stroke:#f59e0b;stroke-width:3.5;stroke-linecap:round;stroke-opacity:.85}
+.wm-p-run{fill:none;stroke:#34d399;stroke-width:3.5;stroke-linecap:round}
+.wm-n{position:absolute;transform:translate(-50%,-50%);width:clamp(30px,6.4vw,50px);aspect-ratio:1;border-radius:50%;border:2px solid #b8923a;padding:0;z-index:3;cursor:pointer;color:#fff;
+ background:radial-gradient(circle at 35% 30%,#3a2f1a,#14100a 72%);display:flex;align-items:center;justify-content:center;font-size:clamp(14px,3vw,24px);line-height:1;
+ box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 0 8px rgba(0,0,0,.7);transition:transform .15s,box-shadow .15s,border-color .15s}
+.wm-n:hover{transform:translate(-50%,-50%) scale(1.14);z-index:6}
+.wm-n:focus-visible{outline:2px solid #fde68a;outline-offset:3px}
+.wm-n.sel{outline:2px solid #fff;outline-offset:3px;z-index:5}
+.wm-lb{position:absolute;top:100%;margin-top:2px;font:700 .58rem 'JetBrains Mono',monospace;color:#fef3c7;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+.wm-n.done{border-color:#34d399;background:radial-gradient(circle at 35% 30%,#14532d,#052e16 75%)}
+.wm-n.done::after{content:"✓";position:absolute;right:-5px;top:-5px;width:16px;height:16px;border-radius:50%;background:#10b981;color:#052e16;font:900 .62rem sans-serif;display:flex;align-items:center;justify-content:center;border:1px solid #022c22}
+.wm-n.seen{border-color:#f59e0b}
+.wm-n.cur{border-color:#fde047;animation:wmPulse 1.8s ease-in-out infinite}
+.wm-n.front{border-style:dashed;border-color:#fbbf24;opacity:.92}
+.wm-n.fog{border-color:#52525b;background:radial-gradient(circle at 35% 30%,#2a2a2e,#0b0b0d 75%);color:#8a8a93;opacity:.62;filter:grayscale(.6)}
+.wm-n.boss{width:clamp(38px,8vw,64px);border-color:#ef4444;background:radial-gradient(circle at 35% 30%,#5c1a1a,#1a0707 75%);box-shadow:0 0 14px rgba(239,68,68,.55),0 3px 8px rgba(0,0,0,.6),inset 0 0 8px rgba(0,0,0,.7)}
+.wm-n.boss.fog{border-color:#7f1d1d;box-shadow:none}
+.wm-n.boss::before{content:"♛";position:absolute;top:-13px;left:50%;transform:translateX(-50%);color:#fbbf24;font-size:.85rem;text-shadow:0 1px 2px #000;pointer-events:none}
+.wm-flag{position:absolute;left:-8px;top:-8px;font-size:.8rem;font-style:normal;filter:drop-shadow(0 1px 1px #000)}
+.wm-flag sub{font-size:.55rem;font-weight:700;color:#fde68a}.wm-flag.ok{opacity:.55;filter:grayscale(1) drop-shadow(0 1px 1px #000)}
+.wm-hero{position:absolute;transform:translate(-50%,-140%);z-index:7;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:wmBob 1.6s ease-in-out infinite}
+.wm-hero span{font-size:clamp(18px,3.6vw,28px);filter:drop-shadow(0 2px 3px #000)}
+.wm-hero em{font:900 .5rem 'Cinzel',serif;font-style:normal;padding:1px 6px;border-radius:99px;background:#fde047;color:#422006;letter-spacing:.1em;margin-top:-2px}
+.wm-compass{position:absolute;right:10px;bottom:10px;width:clamp(38px,7vw,58px);opacity:.55;z-index:2;pointer-events:none}
+@keyframes wmPulse{0%,100%{box-shadow:0 0 0 0 rgba(253,224,71,.65),0 3px 8px rgba(0,0,0,.6)}50%{box-shadow:0 0 0 10px rgba(253,224,71,0),0 3px 8px rgba(0,0,0,.6)}}
+@keyframes wmBob{0%,100%{margin-top:0}50%{margin-top:-5px}}
+@media (prefers-reduced-motion:reduce){.wm-n.cur,.wm-hero{animation:none}}
+.wm-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.66rem;color:#a1a1aa;align-items:center}
+.wm-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid}
+.wm-dot.cur{border-color:#fde047;background:#422006}.wm-dot.done{border-color:#34d399;background:#052e16}.wm-dot.seen{border-color:#f59e0b;background:#14100a}.wm-dot.fog{border-color:#52525b;background:#0b0b0d}
+.wm-card{border:1px solid #92702a88;border-radius:12px;padding:12px;background:linear-gradient(180deg,#1c1507,#0d0b08);display:flex;flex-direction:column;gap:8px}
+.wm-card.boss{border-color:#b91c1c88}.wm-card.fog{opacity:.75}
+.wm-card h4{font-family:'Cinzel',serif;font-size:.9rem;font-weight:700;color:#fbbf24}
+.wm-raids{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wm-chip{padding:4px 10px;border-radius:8px;border:1px solid #3f3f46;background:#18181b;color:#e4e4e7;font-size:.72rem;font-weight:600;cursor:pointer}
+.wm-chip.avail{border-color:#f59e0b88;color:#fde68a}.wm-chip.done{border-color:#34d39966;color:#6ee7b7}.wm-chip.locked{opacity:.55}.wm-chip:hover{border-color:#fbbf24}
+.rm-sub{font-family:'Cinzel',serif;font-size:.8rem;font-weight:700;color:#d4a537;letter-spacing:.06em;margin-top:6px}
+`;document.head.appendChild(s)})();
+
 function raidMapHtml(){
  const r=RA(),bw=P().bestWave||1;
  const nodeById=id=>RAID_NODES.find(n=>n.id===id);
@@ -10533,7 +10664,7 @@ function raidMapHtml(){
  return '<div id="raid-map-wrap">'+
   '<div class="rm-header"><div><b class="text-amber-300">🗺️ Adventure Map</b> — choose your next raid. Completed nodes stay cleared across retirements.</div>'+
   '<div class="rm-stats"><span>Best Wave: <b class="text-emerald-400">'+bw+'</b></span><span>Raids Cleared: <b class="text-amber-400">'+Object.keys(r.completed).length+'/'+RAID_NODES.length+'</b></span></div></div>'+
-  '<div class="rm-nodes">'+nodeHtml+'</div>'+
+  wmHtml()+'<div class="rm-sub">🏴 Raid Sites</div><div class="rm-nodes">'+nodeHtml+'</div>'+
   '<div id="raid-detail" class="rm-detail"></div></div>';
 }
 window.raidMapHtml=raidMapHtml;
@@ -10563,7 +10694,7 @@ window.raidEmbark=function(id){const n=RAID_NODES.find(x=>x.id===id);if(!n||!rai
  logCombat(`🗺️ Raid Complete: ${n.name}! +${fmt(n.mana)} ${EM()[el].emoji}${n.gold?", +"+fmt(n.gold)+" 🪙":""}${n.renown?", +"+n.renown+" Renown":""}${n.item?", "+(GAME_DB.questItems.find(q=>q.id===n.item)||{}).name:""}`,"text-amber-300 font-bold");
  showToast(`⚔️ Raid Complete: ${n.name}!`,"success");
  try{saveGameToLocal(false)}catch(e){}
- rr();raidClick(id)};
+ rr();try{renderPrestigeModal()}catch(e){}raidClick(id)};
 const _gt=window.gtTab;window.gtTab=function(t){if(t==="raid"){UX().pt="raid";renderPrestigeModal();return}_gt(t)};
 const _rpm=renderPrestigeModal;renderPrestigeModal=function(){
  var _pt=UX().pt,_b=$("prestige-modal-body");
