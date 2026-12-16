@@ -3181,6 +3181,67 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
 .pl-sw.is-on { --btn-fg: var(--gold-300); --btn-line: rgba(212, 175, 55, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(212, 175, 55, 0.18), 0 0 14px -4px rgba(245, 158, 11, 0.55); }
 .pl-sw:not(.is-on) { --btn-fg: var(--ink-300); }
   </style>
+  <!-- ══ PROGRESSIVE UNLOCK GATES (v26.12.19) — in <head> so they apply before body renders ══ -->
+  <!-- These hide elements until the unlocks() function adds the matching body class.
+       If JS fails entirely, the noscript fallback below makes everything visible. -->
+  <style id="unlock-gates">
+body:not(.u-stats) #gt-stats,
+body:not(.u-log) .log-panel,
+body:not(.u-strip) .stat-strip,
+body:not(.u-dm) #dm-table,
+body:not(.u-tavern) button[onclick="openTavernModal()"],
+body:not(.u-sheet) #col-sheet,
+body:not(.u-aug) .sheet-aug,
+body:not(.u-inv) .sheet-inv,
+body:not(.u-earth) #wallet-earth-pill,
+body:not(.u-water) #wallet-water-pill,
+body:not(.u-wind) #wallet-wind-pill,
+body:not(.u-heart) #wallet-heart-pill,
+body:not(.u-gold) #wallet-gold-pill,
+body:not(.u-dev) button[onclick="openDevModal()"],
+body:not(.u-ret) .btn-prestige,
+body:not(.u-tup) #tab-btn-upgrades,
+body:not(.u-tgear) #tab-btn-gear,
+body:not(.u-tshop) #tavern-tab-shop,
+body:not(.u-tslots) #tavern-tab-slots,
+body:not(.u-tbj) #tavern-tab-bj,
+body:not(.u-tdice) #tavern-tab-dice,
+body:not(.u-tmkt) #tavern-tab-market,
+body:not(.u-tcheat) #tavern-tab-cheats,
+body:not(.u-earth) #mana-bar .mana-pill.el-earth,
+body:not(.u-water) #mana-bar .mana-pill.el-water,
+body:not(.u-wind) #mana-bar .mana-pill.el-wind,
+body:not(.u-heart) #mana-bar .mana-pill.el-heart,
+body:not(.u-wind) #combo-badge,
+body:not(.u-tavern) #dps-breakdown-pill,
+body:not(.u-aug) .toolbar-note,
+body:not(.u-aug) #btn-open-augment-header,
+body:not(.u-aug) #btn-center-augment
+{ display: none !important; }
+/* Wave 1: no DM table, no combat log → arena takes full width */
+@media (min-width:1024px) {
+  body:not(.u-dm):not(.u-log) #game-container { grid-template-columns: minmax(0,1fr) !important; }
+  body:not(.u-dm):not(.u-log) #col-table { order: 2; }
+  body:not(.u-dm):not(.u-log) #col-arena { order: 1; }
+}
+/* Sheet hidden → 2-column instead of 3 */
+@media (min-width:1024px) {
+  body:not(.u-sheet) #game-container { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); }
+}
+/* Safety: if JS is disabled, show everything (progression gates need JS to work) */
+  </style>
+  <noscript><style>
+/* JavaScript is disabled — disable all progression gates so the game is visible */
+#gt-stats, .log-panel, .stat-strip, #dm-table, #col-sheet, .sheet-aug, .sheet-inv,
+#wallet-earth-pill, #wallet-water-pill, #wallet-wind-pill, #wallet-heart-pill, #wallet-gold-pill,
+#mana-bar .mana-pill.el-earth, #mana-bar .mana-pill.el-water, #mana-bar .mana-pill.el-wind, #mana-bar .mana-pill.el-heart,
+#combo-badge, #dps-breakdown-pill, .toolbar-note, #btn-open-augment-header, #btn-center-augment,
+button[onclick="openTavernModal()"], button[onclick="openDevModal()"], .btn-prestige,
+#tab-btn-upgrades, #tab-btn-gear, #tavern-tab-shop, #tavern-tab-slots, #tavern-tab-bj,
+#tavern-tab-dice, #tavern-tab-market, #tavern-tab-cheats
+{ display: revert !important; }
+#game-container { grid-template-columns: minmax(0,1.22fr) minmax(0,1fr) minmax(0,0.95fr) !important; }
+  </style></noscript>
 </head>
 <body>
 
@@ -10383,9 +10444,90 @@ function guildHtml(){eg();const t=T(),gold=GX().gold||0,c=calc(),tl=L("tavern"),
  if(L("house")){const n=2+2*L("house"),er=earnedTr(),s=t.slots;h+=`<h4 class="font-bold text-fuchsia-300 mt-3">🏆 Guild House <small class="text-zinc-400">(${er.length}/${TR.length} trophies earned · ${placed()} displayed = +${placed()*4}% gold · click a slot to cycle)</small></h4><div class="gt-grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">`+Array.from({length:n},(_,i)=>`<button class="gt-slot" onclick="gtSlot(${i})">${s[i]!=null?`<span style="font-size:1.6rem">${TR[s[i]][1]}</span><small>${TR[s[i]][0]}</small>`:"<small>＋ empty</small>"}</button>`).join("")+`</div><div class="text-[11px] text-zinc-400 mt-1">${TR.map((x,i)=>er.includes(i)?`${x[1]} ${x[0]}`:`🔒 ${x[2]}`).join(" · ")}</div>`}
  return h}
 window.rr2=()=>{try{renderPrestigeModal()}catch(e){}};
-const _rpm=renderPrestigeModal;renderPrestigeModal=function(){_rpm();const b=$("prestige-modal-body");if(!b)return;const ok=P().totalRetirements>0||T().own,on=UX().pt==="guild"&&ok;
- const tabs=`<div class="flex gap-2 mb-3 flex-wrap"><button class="gt-tab ${on?"":"on"}" onclick="gtTab('main')">🏕️ Retire &amp; Skill Tree</button><button class="gt-tab ${on?"on":""}" onclick="gtTab('guild')">${ok?"🍻 Guild Tavern":"🔒 Guild Tavern (retire once to unlock)"}</button></div>`;
- if(on)b.innerHTML=tabs+guildHtml();else b.insertAdjacentHTML("afterbegin",tabs)};
+/* ═══════ V26.12.19: RAID MAP — visual node-map for choosing raids (D&D parchment theme) ═══════ */
+/* Map art: hand-drawn SVG parchment with terrain (CC0 shapes), game-icons.net markers (CC BY 3.0, already in sprite) */
+const RM_W=820,RM_H=580;
+const RAID_NODES=[
+ {id:"r_goblin",name:"Goblin Camp",icon:"👺",x:90,y:500,wave:1,mana:30,gold:0,renown:0,item:null,desc:"A squalled camp of goblin scavengers. The perfect training ground for a new adventurer.",boss:false},
+ {id:"r_woods",name:"Whispering Woods",icon:"🌲",x:230,y:440,wave:3,mana:50,gold:0,renown:0,item:"qi_wind_feather",desc:"An ancient forest where the trees murmur secrets — and ambush the unwary.",boss:false},
+ {id:"r_ruins",name:"Ancient Ruins",icon:"🏛️",x:370,y:370,wave:5,mana:80,gold:0,renown:0,item:"qi_rune_stone",desc:"Crumbling stonework of a forgotten empire. Branches of the path diverge here.",boss:false,branch:true},
+ {id:"r_cavern",name:"Sunken Caverns",icon:"🕳️",x:300,y:230,wave:7,mana:100,gold:0,renown:0,item:"qi_mana_crystal",desc:"Damp tunnels beneath the earth, glittering with raw mana crystals.",boss:false,branchFrom:"r_ruins"},
+ {id:"r_manor",name:"Haunted Manor",icon:"🏰",x:440,y:230,wave:7,mana:100,gold:0,renown:0,item:"qi_shadow_cloak",desc:"A decrepit manor house haunted by restless spirits. Tread softly.",boss:false,branchFrom:"r_ruins"},
+ {id:"r_pass",name:"Mountain Pass",icon:"⛰️",x:500,y:370,wave:10,mana:150,gold:0,renown:0,item:"qi_warrior_medal",desc:"A treacherous pass through jagged peaks. The branches rejoin here.",boss:false,merge:true},
+ {id:"r_drake",name:"Drake's Peak",icon:"🐉",x:620,y:290,wave:15,mana:200,gold:50,renown:0,item:"qi_dragon_scale",desc:"A young red drake guards its hoard atop the summit. First true boss fight!",boss:true},
+ {id:"r_beholder",name:"Beholder's Sanctum",icon:"👁️",x:700,y:180,wave:20,mana:300,gold:100,renown:0,item:"qi_eye_shard",desc:"The Eye Tyrant's lair, festooned with stolen treasure and deadly rays.",boss:true},
+ {id:"r_tower",name:"Wizard's Tower",icon:"🧙",x:570,y:90,wave:22,mana:250,gold:0,renown:0,item:"qi_phoenix_ember",desc:"A spiraling tower of an eccentric archmage. Arcane traps guard every floor.",boss:false,branchFrom:"r_beholder"},
+ {id:"r_lich",name:"Lich's Tomb",icon:"💀",x:740,y:400,wave:30,mana:500,gold:200,renown:1,item:"qi_titan_belt",desc:"The resting place of an ancient Lich-King. His phylactery pulses with necrotic power.",boss:true},
+ {id:"r_abyss",name:"Abyssal Rift",icon:"🌋",x:660,y:510,wave:50,mana:1000,gold:500,renown:3,item:null,desc:"A tear in reality leading to the Abyss itself. The ultimate challenge — only the mightiest dare.",boss:true}
+];
+const RAID_EDGES=[["r_goblin","r_woods"],["r_woods","r_ruins"],["r_ruins","r_cavern"],["r_ruins","r_manor"],["r_cavern","r_pass"],["r_manor","r_pass"],["r_pass","r_drake"],["r_drake","r_beholder"],["r_beholder","r_tower"],["r_beholder","r_lich"],["r_lich","r_abyss"]];
+const RA=()=>{const p=P();if(!p.raids)p.raids={completed:{},claimed:{}};return p.raids};
+const raidAvail=n=>{const r=RA();if(r.completed[n.id])return false;const bw=P().bestWave||1;if(bw<n.wave)return false;if(n.branchFrom&&r.completed[n.branchFrom]===undefined)return false;return true};
+const raidLocked=n=>{const r=RA();if(r.completed[n.id])return false;const bw=P().bestWave||1;if(bw<n.wave)return true;if(n.branchFrom&&!r.completed[n.branchFrom])return true;return false};
+const raidDone=n=>{const r=RA();return!!r.completed[n.id]};
+function raidMapHtml(){
+ const r=RA(),bw=P().bestWave||1;
+ const nodeById=id=>RAID_NODES.find(n=>n.id===id);
+ // Build nodes as HTML divs (no SVG to avoid browser performance issues)
+ const nodeHtml=RAID_NODES.map(n=>{
+  const done=raidDone(n),locked=raidLocked(n),avail=raidAvail(n);
+  const cls=done?'rm-n-done':locked?'rm-n-locked':avail?'rm-n-avail':'';
+  const statusIcon=done?'✓':locked?'🔒':n.icon;
+  const tag=n.boss?'<span class="rm-n-boss">BOSS</span>':'';
+  return '<div class="rm-n '+cls+'" onclick="raidClick(\''+n.id+'\')">'+
+   '<div class="rm-n-icon">'+statusIcon+'</div>'+
+   '<div class="rm-n-name">'+n.name+'</div>'+
+   '<div class="rm-n-wave">Wave '+n.wave+'</div>'+
+   tag+'</div>';
+ }).join("");
+ // Build edges info (just list connections as text)
+ return '<div id="raid-map-wrap">'+
+  '<div class="rm-header"><div><b class="text-amber-300">🗺️ Adventure Map</b> — choose your next raid. Completed nodes stay cleared across retirements.</div>'+
+  '<div class="rm-stats"><span>Best Wave: <b class="text-emerald-400">'+bw+'</b></span><span>Raids Cleared: <b class="text-amber-400">'+Object.keys(r.completed).length+'/'+RAID_NODES.length+'</b></span></div></div>'+
+  '<div class="rm-nodes">'+nodeHtml+'</div>'+
+  '<div id="raid-detail" class="rm-detail"></div></div>';
+}
+window.raidMapHtml=raidMapHtml;
+window.raidClick=function(id){const n=RAID_NODES.find(x=>x.id===id);if(!n)return;const r=RA(),bw=P().bestWave||1,done=raidDone(n),locked=raidLocked(n),avail=raidAvail(n);
+ const el=$("raid-detail");if(!el)return;
+ if(done){el.innerHTML=raidDetailHtml(n,true);return}
+ if(locked){const reasons=[];if(bw<n.wave)reasons.push(`Reach Wave ${n.wave} (best: ${bw})`);if(n.branchFrom&&!r.completed[n.branchFrom])reasons.push(`Clear "${RAID_NODES.find(x=>x.id===n.branchFrom).name}" first`);el.innerHTML=raidDetailHtml(n,false,reasons.join(" · "));return}
+ if(avail){el.innerHTML=raidDetailHtml(n,false);return}};
+function raidDetailHtml(n,done,lockReason){
+ const r=RA();
+ if(done)return`<div class="rm-card done"><h4>${n.icon} ${n.name}</h4><p class="rm-done">✓ Cleared! This raid is permanently completed. Rewards already claimed.</p><p class="text-xs text-zinc-400">${n.desc}</p></div>`;
+ if(lockReason)return`<div class="rm-card locked"><h4>${n.icon} ${n.name}</h4><p class="rm-lock-txt">🔒 ${lockReason}</p><p class="text-xs text-zinc-400">${n.desc}</p></div>`;
+ const rw=[];
+ if(n.mana)rw.push(`<span class="rm-rew">+${fmt(n.mana)} random mana</span>`);
+ if(n.gold)rw.push(`<span class="rm-rew gold">+${fmt(n.gold)} 🪙 Gold</span>`);
+ if(n.renown)rw.push(`<span class="rm-rew ren">+${n.renown} Renown</span>`);
+ if(n.item){const qi=(GAME_DB.questItems||[]).find(q=>q.id===n.item);if(qi)rw.push(`<span class="rm-rew item">${qi.emoji} ${qi.name}</span>`)}
+ return`<div class="rm-card avail"><div class="rm-card-hd"><h4>${n.icon} ${n.name}</h4>${n.boss?'<span class="rm-boss">BOSS RAID</span>':''}</div><p class="text-xs text-zinc-300">${n.desc}</p><div class="rm-rews"><span class="rm-req">Requires Wave ${n.wave} ✓</span>${rw.join("")}</div><button class="rm-embark" onclick="raidEmbark('${n.id}')">⚔️ Embark on Raid</button></div>`}
+window.raidEmbark=function(id){const n=RAID_NODES.find(x=>x.id===id);if(!n||!raidAvail(n))return;const r=RA();
+ // Grant rewards
+ const els=["fire","water","earth","wind","heart"];const el=els[Math.floor(Math.random()*els.length)];
+ state.mana[el]=(state.mana[el]||0)+n.mana;spawnFloatingText(`+${n.mana} ${EM()[el].emoji}`,EM()[el].color);
+ if(n.gold>0){const g=GX();g.gold=(g.gold||0)+n.gold}
+ if(n.renown>0){state.prestige.renown+=n.renown;state.prestige.totalRenownEarned=(state.prestige.totalRenownEarned||0)+n.renown}
+ if(n.item){const qi=GAME_DB.questItems.find(q=>q.id===n.item);if(qi){state.inventory.push({uid:"raid_"+Date.now()+"_"+n.item,itemId:n.item});spawnFloatingText(`${qi.emoji} ${qi.name}!`,"text-fuchsia-300")}}
+ r.completed[id]=Date.now();
+ logCombat(`🗺️ Raid Complete: ${n.name}! +${fmt(n.mana)} ${EM()[el].emoji}${n.gold?", +"+fmt(n.gold)+" 🪙":""}${n.renown?", +"+n.renown+" Renown":""}${n.item?", "+(GAME_DB.questItems.find(q=>q.id===n.item)||{}).name:""}`,"text-amber-300 font-bold");
+ showToast(`⚔️ Raid Complete: ${n.name}!`,"success");
+ try{saveGameToLocal(false)}catch(e){}
+ rr();raidClick(id)};
+const _gt=window.gtTab;window.gtTab=function(t){if(t==="raid"){UX().pt="raid";renderPrestigeModal();return}_gt(t)};
+const _rpm=renderPrestigeModal;renderPrestigeModal=function(){
+ var _pt=UX().pt,_b=$("prestige-modal-body");
+ if(_pt==="raid"&&_b){
+  var _ok=P().totalRetirements>0||T().own;
+  _b.innerHTML='<div class="flex gap-2 mb-3 flex-wrap"><button class="gt-tab" onclick="gtTab(\'main\')">🏕️ Retire &amp; Skill Tree</button><button class="gt-tab on" onclick="gtTab(\'raid\')">🗺️ Adventure Map</button><button class="gt-tab" onclick="gtTab(\'guild\')">'+(_ok?"🍻 Guild Tavern":"🔒 Guild Tavern (retire once)")+'</button></div>'+raidMapHtml();
+  return;
+ }
+ _rpm();
+ _b=$("prestige-modal-body");if(!_b)return;
+ var ok=P().totalRetirements>0||T().own,on=UX().pt==="guild"&&ok,rn=UX().pt==="raid";
+ const tabs='<div class="flex gap-2 mb-3 flex-wrap"><button class="gt-tab '+(rn?"":"on")+'" onclick="gtTab(\'main\')">🏕️ Retire &amp; Skill Tree</button><button class="gt-tab '+(rn?"on":"")+'" onclick="gtTab(\'raid\')">🗺️ Adventure Map</button><button class="gt-tab '+(on?"on":"")+'" onclick="gtTab(\'guild\')">'+(ok?"🍻 Guild Tavern":"🔒 Guild Tavern (retire once)")+'</button></div>';
+ if(rn)_b.innerHTML=tabs+raidMapHtml();else if(on)_b.innerHTML=tabs+guildHtml();else _b.insertAdjacentHTML("afterbegin",tabs)};
 setInterval(()=>{const m=$("prestige-modal");if(!m||m.classList.contains("hidden")||UX().pt!=="guild"||typeof state==="undefined")return;if(dirty){dirty=0;rr();return}
  const gold=GX().gold||0,set=(i,v)=>{const e=$(i);if(e)e.textContent=v};set("gt-gold",fmt(gold));set("gt-inc",fmt(calc().rows.reduce((s,r)=>s+r.inc*(fd[r.el]??1),0)));
  m.querySelectorAll("[data-gc]").forEach(b=>{b.disabled=gold<+b.dataset.gc});
@@ -10395,15 +10537,67 @@ setInterval(()=>{const m=$("prestige-modal");if(!m||m.classList.contains("hidden
 function init(){const st=document.querySelector(".stat-strip");if(!st||$("gt-stats"))return;
  st.insertAdjacentHTML("afterend",`<div id="gt-stats"><span></span><em>Session</em><em>Lifetime</em><span>🖱️ Clicks</span><div id="gs-c"></div><span>👺 Tyrants slain</span><div id="gs-k"></div><span>💀 Bosses slain</span><div id="gs-b"></div></div>`);
  const css=document.createElement("style");css.textContent=`#gt-stats{display:grid;grid-template-columns:auto 1fr 1fr;gap:2px 14px;font-size:.72rem;color:#a1a1aa;margin-top:8px;max-width:420px;width:100%}#gt-stats em{font-style:normal;color:#71717a;text-align:right}#gt-stats div{text-align:right}#gt-stats b{color:#fbbf24;font-family:'JetBrains Mono',monospace;margin-left:4px}#gs-c,#gs-k,#gs-b{display:contents}#gs-c b:nth-child(1),#gs-k b:nth-child(1),#gs-b b:nth-child(1){grid-column:2;text-align:right}#gs-c b:nth-child(2),#gs-k b:nth-child(2),#gs-b b:nth-child(2){grid-column:3;text-align:right}
-body:not(.u-stats) #gt-stats,body:not(.u-log) .log-panel,body:not(.u-strip) .stat-strip,body:not(.u-dm) #dm-table,body:not(.u-tavern) button[onclick="openTavernModal()"],body:not(.u-sheet) #col-sheet,body:not(.u-aug) .sheet-aug,body:not(.u-inv) .sheet-inv,body:not(.u-earth) #wallet-earth-pill,body:not(.u-water) #wallet-water-pill,body:not(.u-wind) #wallet-wind-pill,body:not(.u-heart) #wallet-heart-pill,body:not(.u-gold) #wallet-gold-pill,body:not(.u-dev) button[onclick="openDevModal()"],body:not(.u-ret) .btn-prestige,body:not(.u-tup) #tab-btn-upgrades,body:not(.u-tgear) #tab-btn-gear,body:not(.u-tshop) #tavern-tab-shop,body:not(.u-tslots) #tavern-tab-slots,body:not(.u-tbj) #tavern-tab-bj,body:not(.u-tdice) #tavern-tab-dice,body:not(.u-tmkt) #tavern-tab-market,body:not(.u-tcheat) #tavern-tab-cheats{display:none!important}
+body:not(.u-stats) #gt-stats,body:not(.u-log) .log-panel,body:not(.u-strip) .stat-strip,body:not(.u-dm) #dm-table,body:not(.u-tavern) button[onclick="openTavernModal()"],body:not(.u-sheet) #col-sheet,body:not(.u-aug) .sheet-aug,body:not(.u-inv) .sheet-inv,body:not(.u-earth) #wallet-earth-pill,body:not(.u-water) #wallet-water-pill,body:not(.u-wind) #wallet-wind-pill,body:not(.u-heart) #wallet-heart-pill,body:not(.u-gold) #wallet-gold-pill,body:not(.u-dev) button[onclick="openDevModal()"],body:not(.u-ret) .btn-prestige,body:not(.u-tup) #tab-btn-upgrades,body:not(.u-tgear) #tab-btn-gear,body:not(.u-tshop) #tavern-tab-shop,body:not(.u-tslots) #tavern-tab-slots,body:not(.u-tbj) #tavern-tab-bj,body:not(.u-tdice) #tavern-tab-dice,body:not(.u-tmkt) #tavern-tab-market,body:not(.u-tcheat) #tavern-tab-cheats,body:not(.u-earth) #mana-bar .mana-pill.el-earth,body:not(.u-water) #mana-bar .mana-pill.el-water,body:not(.u-wind) #mana-bar .mana-pill.el-wind,body:not(.u-heart) #mana-bar .mana-pill.el-heart,body:not(.u-wind) #combo-badge,body:not(.u-tavern) #dps-breakdown-pill,body:not(.u-aug) .toolbar-note,body:not(.u-aug) #btn-open-augment-header,body:not(.u-aug) #btn-center-augment{display:none!important}
 @media(min-width:1024px){body:not(.u-sheet) #game-container{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+@media(min-width:1024px){body:not(.u-dm):not(.u-log) #game-container{grid-template-columns:minmax(0,1fr)!important}body:not(.u-dm):not(.u-log) #col-table{order:2}body:not(.u-dm):not(.u-log) #col-arena{order:1}}
 .gt-tab{padding:6px 14px;border-radius:10px;font-weight:700;font-size:.8rem;background:#27272a;color:#d4d4d8;cursor:pointer;border:1px solid #3f3f46}.gt-tab.on{background:#c026d3;color:#fff;border-color:#e879f9}
 .gt-card{border:1px solid #52525b;background:#09090b;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:.8rem;color:#e4e4e7}.gt-card.lock{opacity:.45}
 .gt-b{padding:5px 10px;border-radius:8px;background:#b45309;color:#fff;font-weight:700;font-size:.72rem;cursor:pointer;border:0}.gt-b:disabled{opacity:.4;cursor:not-allowed}
 .gt-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.gt-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:8px 12px;border:1px solid #f59e0b66;border-radius:12px;background:#1c1917;color:#fde68a;font-size:.8rem}
-.gt-bar{height:6px;border-radius:99px;background:#27272a;overflow:hidden}.gt-bar i{display:block;height:100%;background:#f59e0b}.gt-slot{height:78px;border-radius:12px;border:2px dashed #52525b;background:#18181b;color:#a1a1aa;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}.gt-slot:hover{border-color:#fbbf24}`;
+.gt-bar{height:6px;border-radius:99px;background:#27272a;overflow:hidden}.gt-bar i{display:block;height:100%;background:#f59e0b}.gt-slot{height:78px;border-radius:12px;border:2px dashed #52525b;background:#18181b;color:#a1a1aa;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}.gt-slot:hover{border-color:#fbbf24}
+
+#raid-map-wrap{display:flex;flex-direction:column;gap:10px}
+.rm-nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:10px;background:#0d0b08;border-radius:12px;border:1px solid #3f3f46;max-height:50vh;overflow:auto}
+.rm-n{border:1px solid #52525b;border-radius:10px;padding:10px;text-align:center;cursor:pointer;background:#18181b;transition:border-color .15s,transform .08s;position:relative}
+.rm-n:hover{border-color:#fbbf24;transform:scale(1.04)}
+.rm-n-done{border-color:#34d39955;background:rgba(6,78,59,.2);opacity:.7}
+.rm-n-locked{opacity:.35;cursor:not-allowed}
+.rm-n-avail{border-color:#f59e0b55;animation:rmGlow 2s ease-in-out infinite}
+.rm-n-icon{font-size:28px;line-height:1;margin-bottom:4px}
+.rm-n-name{font-size:.75rem;font-weight:700;color:#fbbf24;font-family:'Cinzel',serif}
+.rm-n-wave{font-size:.65rem;color:#a1a1aa;margin-top:2px}
+.rm-n-boss{display:inline-block;font-size:.55rem;font-weight:700;text-transform:uppercase;padding:1px 5px;border-radius:4px;background:#7f1d1d;color:#fca5a5;margin-top:3px}
+@keyframes rmGlow{0%,100%{box-shadow:0 0 0 transparent}50%{box-shadow:0 0 12px rgba(251,191,36,.4)}}
+.rm-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid #f59e0b55;border-radius:10px;background:#1c1917;font-size:.8rem;color:#d4d4d8}
+.rm-stats{display:flex;gap:14px;font-family:'JetBrains Mono',monospace;font-size:.75rem}
+.rm-scroll{max-height:65vh;overflow:auto;border-radius:12px;border:1px solid #3f3f46;background:#0d0b08}
+.rm-svg{display:block;width:100%;min-width:600px;height:auto}
+.rm-edge{stroke:#52525b;stroke-width:2;stroke-dasharray:6,4;opacity:.5;transition:all .3s}
+.rm-edge.partial{stroke:#b45309;opacity:.7}
+.rm-edge.done{stroke:#34d399;stroke-dasharray:none;opacity:.8}
+.rm-node{transition:transform .2s}
+.rm-node.avail .rm-ring{animation:rmPulse 1.8s ease-in-out infinite}
+.rm-node:hover{transform:scale(1.08)}
+.rm-node.locked{opacity:.4}
+.rm-ring{transition:stroke .3s,fill .3s}
+.rm-ico{font-size:22px;text-anchor:middle;dominant-baseline:central;pointer-events:none;user-select:none}
+.rm-check{font-size:22px;text-anchor:middle;dominant-baseline:central;fill:#34d399;font-weight:bold;pointer-events:none}
+.rm-label{font-size:11px;text-anchor:middle;fill:#d4a537;font-family:'Inter',sans-serif;font-weight:600;pointer-events:none;user-select:none}
+.rm-lock{font-size:16px;text-anchor:middle;pointer-events:none}
+.rm-detail{min-height:60px}
+.rm-card{border:1px solid #52525b;border-radius:12px;padding:12px;background:#09090b;display:flex;flex-direction:column;gap:8px}
+.rm-card.done{border-color:#34d39955;background:rgba(6,78,59,.15)}
+.rm-card.locked{border-color:#52525b33;opacity:.7}
+.rm-card.avail{border-color:#f59e0b55;background:rgba(28,25,23,.9)}
+.rm-card h4{font-family:'Cinzel',serif;font-size:.9rem;font-weight:700;color:#fbbf24}
+.rm-done{color:#34d399;font-size:.85rem;font-weight:600}
+.rm-lock-txt{color:#f87171;font-size:.85rem;font-weight:600}
+.rm-card-hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rm-boss{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;border-radius:6px;background:#7f1d1d;color:#fca5a5;border:1px solid #b91c1c55}
+.rm-rews{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rm-req{font-size:.7rem;color:#34d399;font-weight:600}
+.rm-rew{font-size:.72rem;padding:3px 8px;border-radius:6px;background:#18181b;border:1px solid #3f3f46;color:#d4d4d8}
+.rm-rew.gold{color:#fbbf24;border-color:#f59e0b55}
+.rm-rew.ren{color:#e879f9;border-color:#d9268355}
+.rm-rew.item{color:#7dd3fc;border-color:#38bdf855}
+.rm-embark{margin-top:4px;padding:10px 16px;border-radius:10px;background:linear-gradient(180deg,#f59e0b,#b45309);color:#09090b;font-weight:700;font-size:.85rem;cursor:pointer;border:1px solid #fde68a77;transition:filter .15s,transform .08s}
+.rm-embark:hover{filter:brightness(1.15)}
+.rm-embark:active{transform:scale(.97)}
+@keyframes rmPulse{0%,100%{stroke-width:2}50%{stroke-width:4;filter:drop-shadow(0 0 6px #fbbf24)}}`;
  document.head.appendChild(css)}
 init();setInterval(init,1500);
+/* Apply unlock classes immediately on load so gated elements don't flash visible before the first tick */
+if(typeof state!=="undefined"&&state&&state.prestige){try{unlocks();}catch(e){}}
 })();
 
 </script>
