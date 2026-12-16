@@ -1,3 +1,4 @@
+<img width="1254" height="1254" alt="Critical Elements_ Tavern   Tyrants Cover" src="https://github.com/user-attachments/assets/2f99539a-0d01-486e-8c55-f44e67ee68a9" />
 # Critical Elements: Tavern & Tyrants — Complete Game Bible
 
 *A D&D-themed idle clicker roguelite. Roll the d20, slay monsters, brew elemental mana, survive the Dungeon Master's encounters, gamble at the tavern, and retire to build a guild empire.*
