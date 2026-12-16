@@ -3645,7 +3645,33 @@ button[onclick="openTavernModal()"], button[onclick="openDevModal()"], .btn-pres
   <!-- quick-bet dice overlay -->
   <div id="qb-overlay" aria-live="polite"><div class="qb-card">
     <div class="qb-title">🎲 Quick Bet</div><div class="qb-sub">d20 against the house. Highest roll wins.</div>
-    <div class="qb-row"><div class="qb-side"><div class="qb-die you" id="qb-you">?</div><span>You</span></div><div class="qb-vs">VS</div><div class="qb-side"><div class="qb-die house" id="qb-house">?</div><span>House</span></div></div>
+    <div class="qb-row"><div class="qb-side"><div class="qb-die you" id="qb-you"><div class="qb-shadow"></div><div class="qb-spin"><svg class="qb-svg" viewBox="-10 -10 120 120" aria-hidden="true"><defs>
+<radialGradient id="qby-halo"><stop offset="0" stop-color="#d4d4d8" stop-opacity=".5"/><stop offset="1" stop-color="#d4d4d8" stop-opacity="0"/></radialGradient>
+<radialGradient id="qby-front" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#fafafa"/><stop offset=".5" stop-color="#a1a1aa"/><stop offset="1" stop-color="#52525b"/></radialGradient>
+<linearGradient id="qby-left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4d4d8"/><stop offset="1" stop-color="#52525b"/></linearGradient><linearGradient id="qby-right" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4e4e7"/><stop offset="1" stop-color="#71717a"/></linearGradient><linearGradient id="qby-low" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#71717a"/><stop offset="1" stop-color="#27272a"/></linearGradient><linearGradient id="qby-bot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#52525b"/><stop offset="1" stop-color="#18181b"/></linearGradient>
+</defs>
+<circle class="qb-halo" cx="50" cy="50" r="59" fill="url(#qby-halo)"/>
+<polygon points="50,0 6.7,25 6.7,75" fill="url(#qby-left)"/><polygon points="50,0 93.3,25 93.3,75" fill="url(#qby-right)"/>
+<polygon points="6.7,25 6.7,75 50,100" fill="url(#qby-low)"/><polygon points="93.3,25 93.3,75 50,100" fill="url(#qby-low)"/>
+<polygon points="6.7,75 93.3,75 50,100" fill="url(#qby-bot)"/><polygon points="50,0 93.3,75 6.7,75" fill="url(#qby-front)"/>
+<path d="M50 0 L6.7 75 M50 0 L93.3 75 M6.7 75 H93.3 M50 100 L6.7 25 M50 100 L93.3 25" fill="none" stroke="#18181b" stroke-opacity=".7" stroke-width="1"/>
+<polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" fill="none" stroke="#3f3f46" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M50 0 L93.3 25 L93.3 75" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width=".8" stroke-linecap="round"/>
+<polygon points="50,10 83,68 17,68" fill="rgba(20,20,25,.30)"/>
+<text class="qb-num" x="50" y="61" text-anchor="middle" fill="#fff">?</text></svg></div></div><span>You</span></div><div class="qb-vs">VS</div><div class="qb-side"><div class="qb-die house" id="qb-house"><div class="qb-shadow"></div><div class="qb-spin"><svg class="qb-svg" viewBox="-10 -10 120 120" aria-hidden="true"><defs>
+<radialGradient id="qbh-halo"><stop offset="0" stop-color="#ef4444" stop-opacity=".5"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></radialGradient>
+<radialGradient id="qbh-front" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#52525b"/><stop offset=".5" stop-color="#27272a"/><stop offset="1" stop-color="#0a0a0a"/></radialGradient>
+<linearGradient id="qbh-left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f3f46"/><stop offset="1" stop-color="#09090b"/></linearGradient><linearGradient id="qbh-right" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#52525b"/><stop offset="1" stop-color="#111114"/></linearGradient><linearGradient id="qbh-low" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27272a"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="qbh-bot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18181b"/><stop offset="1" stop-color="#000"/></linearGradient>
+</defs>
+<circle class="qb-halo" cx="50" cy="50" r="59" fill="url(#qbh-halo)"/>
+<polygon points="50,0 6.7,25 6.7,75" fill="url(#qbh-left)"/><polygon points="50,0 93.3,25 93.3,75" fill="url(#qbh-right)"/>
+<polygon points="6.7,25 6.7,75 50,100" fill="url(#qbh-low)"/><polygon points="93.3,25 93.3,75 50,100" fill="url(#qbh-low)"/>
+<polygon points="6.7,75 93.3,75 50,100" fill="url(#qbh-bot)"/><polygon points="50,0 93.3,75 6.7,75" fill="url(#qbh-front)"/>
+<path d="M50 0 L6.7 75 M50 0 L93.3 75 M6.7 75 H93.3 M50 100 L6.7 25 M50 100 L93.3 25" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="1"/>
+<polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M50 0 L93.3 25 L93.3 75" fill="none" stroke="#a1a1aa" stroke-opacity=".6" stroke-width=".8" stroke-linecap="round"/>
+<polygon points="50,10 83,68 17,68" fill="rgba(0,0,0,.45)"/>
+<text class="qb-num" x="50" y="61" text-anchor="middle" fill="#f4f4f5">?</text></svg></div></div><span>House</span></div></div>
     <div class="qb-result" id="qb-result">&nbsp;</div><div class="qb-wager" id="qb-wager"></div>
   </div></div>
 
@@ -10702,19 +10728,29 @@ body:not(.u-dm) #stab-dm{display:none}
 .qb-side{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:112px}
 .qb-side span{font:800 11px var(--font-display,serif);letter-spacing:.14em;text-transform:uppercase;color:#d4d4d8}
 .qb-vs{font:800 16px var(--font-display,serif);color:#71717a}
-.qb-die{position:relative;width:96px;height:104px;display:flex;align-items:center;justify-content:center;font:800 34px var(--font-mono,monospace);color:#fff;
-  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(145deg,#52525b,#18181b);transition:filter .3s}
-.qb-die.you{background:linear-gradient(145deg,#d97706,#78350f)}.qb-die.house{background:linear-gradient(145deg,#7f1d1d,#1c0a0a)}
-.qb-die.rolling{animation:qbTumble .42s linear infinite}
-.qb-die.win{filter:drop-shadow(0 0 14px #34d399) brightness(1.25)}.qb-die.lose{filter:grayscale(.7) brightness(.7)}
-.qb-die.nat{color:#fde68a;text-shadow:0 0 12px #f59e0b}
-@keyframes qbTumble{0%{transform:rotate(0) scale(1)}25%{transform:rotate(90deg) scale(1.12)}50%{transform:rotate(180deg) scale(.94)}75%{transform:rotate(270deg) scale(1.12)}100%{transform:rotate(360deg) scale(1)}}
-.qb-die.land{animation:qbLand .35s ease-out}
-@keyframes qbLand{0%{transform:scale(1.4)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+.qb-die{position:relative;width:104px;height:104px;perspective:380px}
+.qb-spin{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+.qb-svg{width:100%;height:100%;overflow:visible;display:block}
+.qb-halo{opacity:0;transition:opacity .35s}
+.qb-num{font:800 31px var(--font-mono,monospace);stroke:rgba(0,0,0,.55);stroke-width:.8px;paint-order:stroke;dominant-baseline:auto}
+.qb-shadow{position:absolute;left:14%;right:14%;bottom:-10px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);opacity:.25;transition:opacity .3s}
+.qb-die.rolling .qb-spin{animation:qbToss .62s cubic-bezier(.45,.05,.55,.95) infinite}
+.qb-die.rolling .qb-shadow{animation:qbShadow .62s ease-in-out infinite}
+@keyframes qbToss{0%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-26px) rotate(110deg) scale(1.1,.94)}50%{transform:translateY(0) rotate(200deg) scale(.95,1.05)}75%{transform:translateY(-10px) rotate(290deg) scale(1.06,.96)}100%{transform:translateY(0) rotate(360deg) scale(1)}}
+@keyframes qbShadow{0%,60%,100%{opacity:.5;transform:scaleX(1)}30%{opacity:.15;transform:scaleX(.6)}80%{opacity:.3;transform:scaleX(.8)}}
+.qb-die.land .qb-spin{animation:qbLand .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes qbLand{0%{transform:translateY(-22px) rotateZ(-14deg) scale(1.25)}55%{transform:translateY(0) rotateZ(4deg) scale(.94)}100%{transform:none}}
+.qb-die.win .qb-spin{filter:drop-shadow(0 0 14px #34d399) drop-shadow(0 6px 8px rgba(0,0,0,.5)) brightness(1.12)}
+.qb-die.win .qb-halo{opacity:1}
+.qb-die.lose .qb-spin{filter:grayscale(.6) brightness(.62) drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.qb-die.nat .qb-num{fill:#fde68a;stroke:#78350f}
+.qb-die.nat .qb-spin{animation:qbLand .45s cubic-bezier(.2,1.4,.4,1),qbNat 1.1s ease-in-out .45s 2}
+@keyframes qbNat{50%{filter:drop-shadow(0 0 18px #fbbf24) brightness(1.3)}}
+.qb-die.nat1 .qb-num{fill:#fca5a5}
 .qb-result{height:30px;margin-top:14px;font:800 20px var(--font-display,serif);letter-spacing:.1em;opacity:0;transition:opacity .25s,transform .25s;transform:translateY(6px)}
 .qb-result.on{opacity:1;transform:none}.qb-result.w{color:#34d399}.qb-result.l{color:#f87171}
 .qb-wager{font:600 12px var(--font-mono,monospace);color:#a1a1aa;margin-top:2px;min-height:16px}
-@media (prefers-reduced-motion:reduce){.qb-die.rolling,.qb-die.land{animation:none}}
+@media (prefers-reduced-motion:reduce){.qb-die.rolling .qb-spin,.qb-die.rolling .qb-shadow,.qb-die.land .qb-spin,.qb-die.nat .qb-spin{animation:none}}
 </style>
 
 <script id="layout2-js">
@@ -10822,18 +10858,19 @@ body:not(.u-dm) #stab-dm{display:none}
     var dY = $("qb-you"), dH = $("qb-house"), res = $("qb-result");
     $("qb-wager").textContent = "Wager: " + wager + " " + emoji;
     res.className = "qb-result"; res.textContent = " ";
-    [dY, dH].forEach(function (d) { d.className = "qb-die " + (d === dY ? "you" : "house") + " rolling"; d.textContent = "?"; });
+    function num(d, v) { var t = d.querySelector(".qb-num"); if (t) t.textContent = v; }
+    [dY, dH].forEach(function (d) { d.className = "qb-die " + (d === dY ? "you" : "house") + " rolling"; num(d, "?"); });
     ov.classList.add("on");
     var quick = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var tY = quick ? 150 : 1200, tH = quick ? 300 : 1750;
     var spin = setInterval(function () {
-      if (dY.classList.contains("rolling")) dY.textContent = 1 + Math.floor(Math.random() * 20);
-      if (dH.classList.contains("rolling")) dH.textContent = 1 + Math.floor(Math.random() * 20);
+      if (dY.classList.contains("rolling")) num(dY, 1 + Math.floor(Math.random() * 20));
+      if (dH.classList.contains("rolling")) num(dH, 1 + Math.floor(Math.random() * 20));
     }, 70);
     function land(d, v, t) {
       setTimeout(function () {
-        d.classList.remove("rolling"); d.classList.add("land"); d.textContent = v;
-        if (v === 20) d.classList.add("nat");
+        d.classList.remove("rolling"); d.classList.add("land"); num(d, v);
+        if (v === 20) d.classList.add("nat"); else if (v === 1) d.classList.add("nat1");
       }, t);
     }
     land(dY, you, tY); land(dH, house, tH);
