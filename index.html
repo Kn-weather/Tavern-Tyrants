@@ -3252,7 +3252,7 @@ button[onclick="openTavernModal()"], button[onclick="openDevModal()"], .btn-pres
         <div class="brand-mark" aria-hidden="true">🐉</div>
         <div>
           <h1 class="brand-title">CRITICAL ELEMENTS</h1>
-          <p class="brand-sub">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="ver">v26.12.18</span></p>
+          <p class="brand-sub">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="ver">v26.12.15-1</span></p>
         </div>
       </div>
 
@@ -3406,64 +3406,11 @@ button[onclick="openTavernModal()"], button[onclick="openDevModal()"], .btn-pres
         <div class="stat"><span class="stat-label">Crit Range</span><span id="ui-crit-chance" class="stat-value text-red-400">20 (5%)</span></div>
         <div class="stat"><span class="stat-label">Crit Mult</span><span id="ui-crit-mult" class="stat-value text-orange-400">5.0x</span></div>
       </div>
-    </section>
-
-    <!-- CENTER · DUNGEON MASTER'S TABLE + SESSION LOG -->
-    <section id="col-table" class="col" aria-label="Dungeon Master's table">
-      <div id="dm-table" class="panel dm-table">
-        <div class="dm-head">
-          <div class="dm-head-title"><span aria-hidden="true">🎲</span><span>Dungeon Master's Table</span></div>
-          <span id="dm-timer-badge">Next Event: <span id="ui-dm-timer">35s</span></span>
-        </div>
-
-        <div class="dm-body">
-          <svg class="dm-sigil" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-            <polygon points="50,6 93,31 93,69 50,94 7,69 7,31" fill="none" stroke="currentColor" stroke-width="2"></polygon>
-            <polygon points="50,26 76,62 24,62" fill="none" stroke="currentColor" stroke-width="1.5"></polygon>
-          </svg>
-
-          <!-- State A: Waiting for Event -->
-          <div id="dm-idle-view">
-            <p>The Dungeon Master is preparing your next roleplay encounter. Complete events to earn <span class="t-pink">💖 Heart Mana</span> and powerful blessings!</p>
-            <button class="btn btn-ember" onclick="triggerRandomEncounter()">🧭 Seek Adventure Now</button>
-          </div>
-
-          <!-- State B: Active Encounter Card -->
-          <div id="dm-active-view" class="hidden">
-            <div class="dm-event">
-              <h4 id="dm-event-title">The Whispering Shrine</h4>
-              <p id="dm-event-prompt">An ancient elemental obelisk hums with unstable energy. How do you approach?</p>
-            </div>
-
-            <!-- Advantage Toggle using Heart Mana -->
-            <div class="dm-advantage">
-              <div class="dm-advantage-text"><span>💖 Heroic Advantage</span> (Roll 2d20, take highest)</div>
-              <button id="btn-toggle-advantage" onclick="toggleHeartAdvantage()">Cost: 10 💖 (OFF)</button>
-            </div>
-
-            <!-- Choice Buttons -->
-            <div id="dm-choices-container"></div>
-          </div>
-
-          <!-- State C: Rolling & Outcome Display -->
-          <div id="dm-roll-view" class="hidden">
-            <div class="dm-roll-row">
-              <div class="d20-tray"><div id="d20-visual"><span id="d20-number">20</span></div></div>
-              <div class="dm-roll-info">
-                <div id="dm-roll-breakdown">Rolling d20...</div>
-                <div id="dm-roll-result-title">Fate Decides...</div>
-              </div>
-            </div>
-            <p id="dm-roll-outcome-text"></p>
-            <button id="btn-dm-continue" class="hidden btn btn-gold" onclick="closeEncounterResult()">Continue Quest</button>
-          </div>
-        </div>
-      </div>
 
       <!-- Tabletop Session Combat Log -->
       <div class="panel log-panel">
         <div class="log-head">
-          <span class="log-title">📜 Session Combat Log</span>
+          <button class="log-toggle" id="log-toggle" onclick="toggleCombatLog()" aria-expanded="true" title="Collapse / expand the combat log"><span class="log-caret">▾</span><span>📜 Session Combat Log</span></button>
           <div class="log-filters">
             <button onclick="setLogFilter('all')" id="log-filter-all">All</button>
             <button onclick="setLogFilter('rolls')" id="log-filter-rolls">🎲 Rolls</button>
@@ -3480,62 +3427,15 @@ button[onclick="openTavernModal()"], button[onclick="openDevModal()"], .btn-pres
         </div>
       </div>
 
-      <!-- Bottom Quick Save / Prestige Info (+ music credit, in the same row) -->
-      <!-- The tutorial tip lives in this row too: wide screens dock it right above the save row
-           (inside this column, clear of the character sheet); phones keep it floating bottom-right. -->
-      <div class="foot-bar">
-        <!-- NON-INTRUSIVE STEP-BY-STEP TUTORIAL POP-UP CARD -->
-        <div id="tutorial-popup" class="hidden">
-          <!-- Top Accent & Header -->
-          <div class="tip-head">
-            <div class="tip-lead">
-              <span class="tip-ico" aria-hidden="true">💡</span>
-              <span id="tutorial-step-badge">Tutorial Tip 1 / 6</span>
-            </div>
-            <div class="tip-tools">
-              <button class="tip-off" onclick="disableTutorialFromPopup()" title="Turn off all tutorial pop-ups">Turn Off Tips</button>
-              <button class="tip-close" onclick="dismissCurrentTutorialPopup()" title="Close tip" aria-label="Close tip">✕</button>
-            </div>
-          </div>
-
-          <!-- Body -->
-          <div class="tip-body">
-            <h4 id="tutorial-popup-title">Welcome to Critical Elements!</h4>
-            <p id="tutorial-popup-body">Click the monster card on the left to roll a d20 attack! Build click combos for Wind mana and land Natural 20s for bonus Fire mana.</p>
-            <div class="tip-foot">
-              <span>Auto-closes in <strong id="tutorial-countdown-sec">10</strong>s</span>
-              <button class="tip-link" onclick="openHowToPlayModal()">Open Full Guide →</button>
-            </div>
-          </div>
-
-          <!-- 10-Second Auto-Close Progress Bar -->
-          <div class="tip-track"><div id="tutorial-progress-bar" style="width: 100%"></div></div>
-        </div>
-
-        <div class="foot-meta">
-          <span>Auto-saves every 10s</span>
-          <footer class="credit">
-            <span>🎵 Music by</span>
-            <a href="https://github.com/rtificr" target="_blank" rel="noopener noreferrer" title="Rust is love, Rust is life">spiderpig_20</a>
-          </footer>
-          <footer class="credit credit-icons">
-            <span>🎲 Icons by</span>
-            <a href="https://game-icons.net/" target="_blank" rel="noopener noreferrer" title="game-icons.net">Lorc, Delapouite, Sbed, Skoll &amp; DarkZaitzev</a>
-            <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" title="Creative Commons Attribution 3.0 Unported">CC BY 3.0</a>
-          </footer>
-        </div>
-        <div class="foot-links">
-          <button class="link" onclick="openHowToPlayModal()">How to Play</button>
-          <button class="link" onclick="saveGameToLocal(true)">Save Now</button>
-          <button class="link" onclick="openSaveModal()">Settings</button>
-          <button class="btn btn-sm btn-ghost-fuchsia-soft btn-prestige" onclick="openPrestigeModal()">🏕️ Prestige <span id="ui-renown-badge" class="renown">0</span></button>
-        </div>
-      </div>
     </section>
 
     <!-- RIGHT · CHARACTER SHEET (attributes + augments + quest items in one panel) -->
     <section id="col-sheet" class="panel col" aria-label="Character sheet">
-      <div class="sheet-head"><span class="panel-title gold-text">✦ Character Sheet ✦</span></div>
+      <div class="sheet-tabs" role="tablist">
+        <button class="sheet-tab on" id="stab-sheet" role="tab" aria-selected="true" onclick="setSheetTab('sheet')">✦ Character Sheet</button>
+        <button class="sheet-tab" id="stab-dm" role="tab" aria-selected="false" onclick="setSheetTab('dm')">🎲 DM Table<span id="stab-dm-dot" aria-hidden="true"></span></button>
+      </div>
+      <div class="sheet-pane" id="sheet-pane-sheet">
 
       <div class="sheet-sec sheet-attr">
         <div class="sheet-sec-head"><h3>🛡️ Adventurer Attributes</h3></div>
@@ -3588,32 +3488,114 @@ button[onclick="openTavernModal()"], button[onclick="openDevModal()"], .btn-pres
           <div class="socket-bar" hidden><div class="socket-thumb"></div></div>
         </div>
       </div>
+      </div>
+      <div class="sheet-pane" id="sheet-pane-dm" hidden>
+      <div id="dm-table" class="panel dm-table">
+        <div class="dm-head">
+          <div class="dm-head-title"><span aria-hidden="true">🎲</span><span>Dungeon Master's Table</span></div>
+          <span id="dm-timer-badge">Next Event: <span id="ui-dm-timer">35s</span></span>
+        </div>
+
+        <div class="dm-body">
+          <svg class="dm-sigil" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <polygon points="50,6 93,31 93,69 50,94 7,69 7,31" fill="none" stroke="currentColor" stroke-width="2"></polygon>
+            <polygon points="50,26 76,62 24,62" fill="none" stroke="currentColor" stroke-width="1.5"></polygon>
+          </svg>
+
+          <!-- State A: Waiting for Event -->
+          <div id="dm-idle-view">
+            <p>The Dungeon Master is preparing your next roleplay encounter. Complete events to earn <span class="t-pink">💖 Heart Mana</span> and powerful blessings!</p>
+            <button class="btn btn-ember" onclick="triggerRandomEncounter()">🧭 Seek Adventure Now</button>
+          </div>
+
+          <!-- State B: Active Encounter Card -->
+          <div id="dm-active-view" class="hidden">
+            <div class="dm-event">
+              <h4 id="dm-event-title">The Whispering Shrine</h4>
+              <p id="dm-event-prompt">An ancient elemental obelisk hums with unstable energy. How do you approach?</p>
+            </div>
+
+            <!-- Advantage Toggle using Heart Mana -->
+            <div class="dm-advantage">
+              <div class="dm-advantage-text"><span>💖 Heroic Advantage</span> (Roll 2d20, take highest)</div>
+              <button id="btn-toggle-advantage" onclick="toggleHeartAdvantage()">Cost: 10 💖 (OFF)</button>
+            </div>
+
+            <!-- Choice Buttons -->
+            <div id="dm-choices-container"></div>
+          </div>
+
+          <!-- State C: Rolling & Outcome Display -->
+          <div id="dm-roll-view" class="hidden">
+            <div class="dm-roll-row">
+              <div class="d20-tray"><div id="d20-visual"><span id="d20-number">20</span></div></div>
+              <div class="dm-roll-info">
+                <div id="dm-roll-breakdown">Rolling d20...</div>
+                <div id="dm-roll-result-title">Fate Decides...</div>
+              </div>
+            </div>
+            <p id="dm-roll-outcome-text"></p>
+            <button id="btn-dm-continue" class="hidden btn btn-gold" onclick="closeEncounterResult()">Continue Quest</button>
+          </div>
+        </div>
+      </div>
+
+      </div>
     </section>
+
+      <!-- Bottom Quick Save / Prestige Info (+ music credit, in the same row) -->
+      <!-- The tutorial tip lives in this row too: wide screens dock it right above the save row
+           (inside this column, clear of the character sheet); phones keep it floating bottom-right. -->
+      <div class="foot-bar">
+        <!-- NON-INTRUSIVE STEP-BY-STEP TUTORIAL POP-UP CARD -->
+        <div id="tutorial-popup" class="hidden">
+          <!-- Top Accent & Header -->
+          <div class="tip-head">
+            <div class="tip-lead">
+              <span class="tip-ico" aria-hidden="true">💡</span>
+              <span id="tutorial-step-badge">Tutorial Tip 1 / 6</span>
+            </div>
+            <div class="tip-tools">
+              <button class="tip-off" onclick="disableTutorialFromPopup()" title="Turn off all tutorial pop-ups">Turn Off Tips</button>
+              <button class="tip-close" onclick="dismissCurrentTutorialPopup()" title="Close tip" aria-label="Close tip">✕</button>
+            </div>
+          </div>
+
+          <!-- Body -->
+          <div class="tip-body">
+            <h4 id="tutorial-popup-title">Welcome to Critical Elements!</h4>
+            <p id="tutorial-popup-body">Click the monster card on the left to roll a d20 attack! Build click combos for Wind mana and land Natural 20s for bonus Fire mana.</p>
+            <div class="tip-foot">
+              <span>Auto-closes in <strong id="tutorial-countdown-sec">10</strong>s</span>
+              <button class="tip-link" onclick="openHowToPlayModal()">Open Full Guide →</button>
+            </div>
+          </div>
+
+          <!-- 10-Second Auto-Close Progress Bar -->
+          <div class="tip-track"><div id="tutorial-progress-bar" style="width: 100%"></div></div>
+        </div>
+
+        <div class="foot-meta">
+          <span>Auto-saves every 10s</span>
+          <footer class="credit">
+            <span>🎵 Music by</span>
+            <a href="https://github.com/rtificr" target="_blank" rel="noopener noreferrer" title="Rust is love, Rust is life">spiderpig_20</a>
+          </footer>
+          <footer class="credit credit-icons">
+            <span>🎲 Icons by</span>
+            <a href="https://game-icons.net/" target="_blank" rel="noopener noreferrer" title="game-icons.net">Lorc, Delapouite, Sbed, Skoll &amp; DarkZaitzev</a>
+            <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" title="Creative Commons Attribution 3.0 Unported">CC BY 3.0</a>
+          </footer>
+        </div>
+        <div class="foot-links">
+          <button class="link" onclick="openHowToPlayModal()">How to Play</button>
+          <button class="link" onclick="saveGameToLocal(true)">Save Now</button>
+          <button class="link" onclick="openSaveModal()">Settings</button>
+          <button class="btn btn-sm btn-ghost-fuchsia-soft btn-prestige" onclick="openPrestigeModal()">🏕️ Prestige <span id="ui-renown-badge" class="renown">0</span></button>
+        </div>
+      </div>
   </main>
 
-  <!-- v26.12.15-6: in the stacked (phone) layout the save / prestige row stands under the character sheet
-       instead of under the combat log; wide screens keep it in the DM's column. The row itself is moved
-       when the layout switches (not only drawn elsewhere), so the tab order stays the reading order and
-       the table column keeps its own box. The tip card is fixed to the window, so it does not depend
-       on the row's place in the page. -->
-  <script>
-    (function () {
-      var stacked = window.matchMedia("(max-width: 767px), (max-width: 1023px) and (max-height: 799px)");
-      var table = document.getElementById("col-table"), sheet = document.getElementById("col-sheet");
-      var row = table && table.querySelector(".foot-bar");
-      if (!row || !sheet) return;
-      var home = row.parentNode;
-      var place = function () {
-        if (stacked.matches) {
-          if (row.parentNode !== sheet.parentNode) sheet.parentNode.insertBefore(row, sheet.nextSibling);
-        } else if (row.parentNode !== home) {
-          home.appendChild(row);                       // back under the combat log, where the page put it
-        }
-      };
-      if (stacked.addEventListener) stacked.addEventListener("change", place); else stacked.addListener(place);
-      place();
-    })();
-  </script>
   <!-- ══ TFT-STYLE 1-OF-3 AUGMENT DRAFT MODAL ══ -->
   <div id="augment-modal" class="modal hidden">
     <div class="dialog dialog-wide">
@@ -3632,6 +3614,40 @@ button[onclick="openTavernModal()"], button[onclick="openDevModal()"], .btn-pres
       <div id="augment-cards-grid"></div>
     </div>
   </div>
+
+  <!-- ══ DM QUEST POPUP (the DM table moves in here while a quest is open) ══ -->
+  <div id="dm-modal" class="modal hidden">
+    <div class="dialog">
+      <div class="dialog-head">
+        <div class="dialog-lead">
+          <span class="dialog-emblem" aria-hidden="true">🎲</span>
+          <div>
+            <span class="eyebrow">New Quest</span>
+            <h2 class="dialog-title">The Dungeon Master Calls</h2>
+            <p class="dialog-sub">Pick an approach. Your attributes decide the roll.</p>
+          </div>
+        </div>
+        <div class="dialog-actions"><button class="btn btn-slate" onclick="dmModalLater()" title="Keep it for later in the DM Table tab">Later</button></div>
+      </div>
+      <div class="dialog-body">
+        <div class="dmx-cap">🛡️ Adventurer Attributes</div>
+        <div class="dmx-attrs">
+          <div class="dmx-attr"><small>STR</small><b id="dmx-str">10</b><i id="dmxm-str">+0</i></div>
+          <div class="dmx-attr"><small>DEX</small><b id="dmx-dex">10</b><i id="dmxm-dex">+0</i></div>
+          <div class="dmx-attr"><small>CON</small><b id="dmx-con">10</b><i id="dmxm-con">+0</i></div>
+          <div class="dmx-attr"><small>CHA</small><b id="dmx-cha">10</b><i id="dmxm-cha">+0</i></div>
+        </div>
+        <div id="dm-modal-slot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- quick-bet dice overlay -->
+  <div id="qb-overlay" aria-live="polite"><div class="qb-card">
+    <div class="qb-title">🎲 Quick Bet</div><div class="qb-sub">d20 against the house. Highest roll wins.</div>
+    <div class="qb-row"><div class="qb-side"><div class="qb-die you" id="qb-you">?</div><span>You</span></div><div class="qb-vs">VS</div><div class="qb-side"><div class="qb-die house" id="qb-house">?</div><span>House</span></div></div>
+    <div class="qb-result" id="qb-result">&nbsp;</div><div class="qb-wager" id="qb-wager"></div>
+  </div></div>
 
   <!-- ══ SAVE / LOAD & SETTINGS MODAL ══ -->
   <div id="save-modal" class="modal hidden">
@@ -9495,7 +9511,7 @@ button[onclick="openTavernModal()"], button[onclick="openDevModal()"], .btn-pres
     // ── AUTO VERSION CHECK ───────────────────────────────────────────
     // Fetches version.txt from the GitHub repo to detect new releases.
     // If a newer version is found, shows a toast prompting the player to refresh.
-    const CURRENT_VERSION = "v26.12.15-6";
+    const CURRENT_VERSION = "v26.12.15-1";
     let lastVersionCheck = 0;
 
     // v26.12.15-6: a version is read as its numbers ("v26.12.15-6" → 26, 12, 15, 6), so "newer" is a
@@ -9695,12 +9711,19 @@ function renderBuffs(){
   const tb=document.querySelector('button[onclick="openTavernModal()"]'); if(tb) tb.style.boxShadow=stalled?"0 0 12px 3px #f59e0b":"";
 }
 window.gxQuickBet=function(){
+  if(window.__qbBusy) return;
   let el="water",best=-1; for(const e of EL){const v=state.mana[e]||0; if(v>best){best=v;el=e;}}
   const bet=Math.max(10,Math.floor(best*.10)); if(best<bet){showToast("Not enough mana for a quick bet!","error");return;}
   state.mana[el]-=bet; state.tavernStats.totalWagered+=bet;
-  if(Math.random()<.5){ grantTavernWinBuff("slots",false); addGold(Math.floor(bet*1.9*gv("baseBetToGoldRatio",1)*goldMult())); showToast(`🎰 Quick Bet won! +50% DMG for 3 min`,"success"); }
-  else showToast(`Lost ${bet} ${EM()[el].emoji}. The house wins this one.`,"error");
-  waveStartedAt=now(); updateAllUI();
+  const won=Math.random()<.5, emoji=EM()[el].emoji;
+  waveStartedAt=now(); updateAllUI();                       // the "stalled" prompt goes away at once
+  window.__qbBusy=true;
+  const finish=function(){
+    if(won){ grantTavernWinBuff("slots",false); addGold(Math.floor(bet*1.9*gv("baseBetToGoldRatio",1)*goldMult())); showToast(`🎰 Quick Bet won! +50% DMG for 3 min`,"success"); }
+    else showToast(`Lost ${bet} ${emoji}. The house wins this one.`,"error");
+    updateAllUI(); setTimeout(function(){window.__qbBusy=false;},1900);
+  };
+  if(window.qbRoll) window.qbRoll(won,bet,emoji,finish); else finish();
 };
 
 /* ---------- Boss wave ---------- */
@@ -10601,5 +10624,217 @@ if(typeof state!=="undefined"&&state&&state.prestige){try{unlocks();}catch(e){}}
 })();
 
 </script>
+<style id="layout2-css">
+/* ═══ v26.12.20: two-window layout · sheet tabs · DM popup · collapsible log · quick-bet d20 ═══ */
+#game-container > .foot-bar{grid-column:1/-1;padding:0 6px}
+/* single-window state (before the sheet unlocks): keep arena first, footer last, no stretched rows */
+#game-container > .foot-bar{order:99}
+body:not(.u-sheet) #col-arena{order:0!important}
+@media (max-width:767px){body:not(.u-sheet) #game-container{grid-template-rows:auto auto!important;align-content:start}}
+/* wave 1: the monster card is pinned (waves 1-2) to the height it will have at wave 3 (measured by pinArena) */
+body:not(.u-sheet) #monster-arena{flex:0 0 auto!important;height:var(--arena-h)!important;min-height:0!important}
+/* waves 1-2: the arena keeps exactly the width/size it has once the sheet unlocks (wave 3), centred */
+@media (min-width:1024px){
+  body:not(.u-sheet) #col-arena{width:calc((100% - 14px) * 1.25 / 2.25);justify-self:center;align-self:start}
+}
+@media (min-width:768px) and (max-width:1023px) and (min-height:800px){
+  body:not(.u-sheet) #col-arena{width:calc((100% - 14px) * 1.2 / 2.2);justify-self:center}
+}
+
+@media (min-width:1024px){
+  #game-container{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto}
+}
+@media (min-width:768px) and (max-width:1023px) and (min-height:800px){
+  #game-container{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important}
+  #col-sheet{display:flex!important;grid-column:auto!important;max-height:none!important;overflow-y:auto!important}
+  .sheet-sec + .sheet-sec{border-left:0!important;border-top:1px solid var(--hair)!important}
+}
+body:not(.u-sheet) #game-container{grid-template-columns:minmax(0,1fr)!important}
+/* sheet tabs */
+.sheet-tabs{display:flex;gap:2px;padding:8px 10px 0;border-bottom:1px solid var(--hair);flex:0 0 auto}
+.sheet-tab{position:relative;flex:1 1 0;padding:9px 8px 8px;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--ink-400,#a1a1aa);font:700 11.5px var(--font-display,Georgia,serif);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.sheet-tab:hover{color:var(--gold-300,#fcd34d)}
+.sheet-tab.on{color:var(--gold-300,#fcd34d);border-bottom-color:var(--gold-300,#fcd34d)}
+body:not(.u-dm) #stab-dm{display:none}
+#stab-dm-dot{display:none;position:absolute;top:5px;right:10%;width:9px;height:9px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 0 rgba(245,158,11,.7);animation:stabPing 1.4s infinite}
+#stab-dm-dot.on{display:block}
+@keyframes stabPing{70%{box-shadow:0 0 0 9px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+.sheet-pane{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.sheet-pane[hidden]{display:none}
+#sheet-pane-dm{padding:10px}
+#sheet-pane-dm #dm-table{flex:1 1 auto}
+/* combat log under the click tracker */
+#col-arena > .log-panel{margin-top:10px;flex:1 1 auto;min-height:var(--log-min,150px)}
+.log-toggle{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;cursor:pointer;padding:0;font:700 11px var(--font-display);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-300,#d4d4d8)}
+.log-toggle:hover{color:var(--gold-300,#fcd34d)}
+.log-caret{display:inline-block;transition:transform .18s;font-size:12px}
+.log-panel.collapsed .log-caret{transform:rotate(-90deg)}
+.log-panel.collapsed{flex:0 0 auto!important;min-height:0!important}
+.log-panel.collapsed > .socket,.log-panel.collapsed .log-filters{display:none}
+.log-panel.collapsed .log-head{padding-bottom:10px}
+@media (min-width:1024px){#col-arena > .log-panel:not(.collapsed){min-height:150px}}
+/* the log now shares the arena column: compact the monster card on shorter windows so both fit */
+@media (min-width:1024px) and (max-height:960px){
+  #monster-arena{min-height:250px!important;padding-top:10px!important;padding-bottom:10px!important;gap:6px!important}
+  #monster-sprite-wrap{width:112px!important;height:108px!important}
+  #monster-emoji{font-size:66px!important}
+  #monster-sprite-wrap img,#monster-sprite-wrap svg{max-height:108px}
+  #gt-stats{margin-top:4px!important}
+}
+/* DM popup */
+#dm-modal .dialog{max-width:640px}
+#dm-modal .dialog-body{gap:12px}
+#dm-modal #dm-table{border:0;background:transparent;box-shadow:none;min-height:0}
+.dmx-attrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dmx-attr{text-align:center;padding:8px 4px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--hair,rgba(255,255,255,.12))}
+.dmx-attr small{display:block;font:700 10px var(--font-display,serif);letter-spacing:.14em;color:var(--ink-400,#a1a1aa)}
+.dmx-attr b{display:block;font:800 20px var(--font-mono,monospace);color:#f4f4f5;line-height:1.2}
+.dmx-attr i{font-style:normal;font:700 11px var(--font-mono,monospace);color:var(--gold-300,#fcd34d)}
+.dmx-cap{font:700 10.5px var(--font-display,serif);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-400,#a1a1aa);margin-bottom:-4px}
+/* quick bet */
+#qb-overlay{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}
+#qb-overlay.on{display:flex}
+.qb-card{width:min(420px,calc(100vw - 28px));padding:18px 16px 16px;border-radius:18px;text-align:center;background:linear-gradient(180deg,#1c1510,#0d0b09);border:1px solid rgba(245,158,11,.5);box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 40px rgba(245,158,11,.18)}
+.qb-title{font:800 14px var(--font-display,Georgia,serif);letter-spacing:.14em;text-transform:uppercase;color:#fcd34d}
+.qb-sub{font-size:12px;color:#a1a1aa;margin:2px 0 14px}
+.qb-row{display:flex;align-items:center;justify-content:center;gap:16px}
+.qb-side{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:112px}
+.qb-side span{font:800 11px var(--font-display,serif);letter-spacing:.14em;text-transform:uppercase;color:#d4d4d8}
+.qb-vs{font:800 16px var(--font-display,serif);color:#71717a}
+.qb-die{position:relative;width:96px;height:104px;display:flex;align-items:center;justify-content:center;font:800 34px var(--font-mono,monospace);color:#fff;
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(145deg,#52525b,#18181b);transition:filter .3s}
+.qb-die.you{background:linear-gradient(145deg,#d97706,#78350f)}.qb-die.house{background:linear-gradient(145deg,#7f1d1d,#1c0a0a)}
+.qb-die.rolling{animation:qbTumble .42s linear infinite}
+.qb-die.win{filter:drop-shadow(0 0 14px #34d399) brightness(1.25)}.qb-die.lose{filter:grayscale(.7) brightness(.7)}
+.qb-die.nat{color:#fde68a;text-shadow:0 0 12px #f59e0b}
+@keyframes qbTumble{0%{transform:rotate(0) scale(1)}25%{transform:rotate(90deg) scale(1.12)}50%{transform:rotate(180deg) scale(.94)}75%{transform:rotate(270deg) scale(1.12)}100%{transform:rotate(360deg) scale(1)}}
+.qb-die.land{animation:qbLand .35s ease-out}
+@keyframes qbLand{0%{transform:scale(1.4)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+.qb-result{height:30px;margin-top:14px;font:800 20px var(--font-display,serif);letter-spacing:.1em;opacity:0;transition:opacity .25s,transform .25s;transform:translateY(6px)}
+.qb-result.on{opacity:1;transform:none}.qb-result.w{color:#34d399}.qb-result.l{color:#f87171}
+.qb-wager{font:600 12px var(--font-mono,monospace);color:#a1a1aa;margin-top:2px;min-height:16px}
+@media (prefers-reduced-motion:reduce){.qb-die.rolling,.qb-die.land{animation:none}}
+</style>
+
+<script id="layout2-js">
+/* ═══ v26.12.20: sheet tabs · DM popup · collapsible log · quick-bet d20 ═══ */
+(function () {
+
+  /* measure the monster card as it will look at wave 3 and pin it for wave 1 */
+  function pinArena(){
+    var b=document.body, add=['u-stats','u-log','u-strip','u-sheet'].filter(function(c){return !b.classList.contains(c)});
+    if(!add.length) return;
+    var arena=document.getElementById('monster-arena'); if(!arena) return;
+    document.documentElement.style.removeProperty('--arena-h');
+    add.forEach(function(c){b.classList.add(c)});
+    var h=arena.getBoundingClientRect().height;
+    add.forEach(function(c){b.classList.remove(c)});
+    if(h>120) document.documentElement.style.setProperty('--arena-h',Math.round(h)+'px');
+  }
+  window.pinArena=pinArena;
+  var __pa; window.addEventListener('resize',function(){clearTimeout(__pa);__pa=setTimeout(pinArena,150)});
+  setTimeout(pinArena,300); setTimeout(pinArena,1500);
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+
+  /* ---- Character sheet / DM table tabs ---- */
+  var curTab = "sheet";
+  window.setSheetTab = function (t) {
+    curTab = t;
+    var s = $("sheet-pane-sheet"), d = $("sheet-pane-dm");
+    if (s) s.hidden = t !== "sheet";
+    if (d) d.hidden = t !== "dm";
+    var bs = $("stab-sheet"), bd = $("stab-dm");
+    if (bs) { bs.classList.toggle("on", t === "sheet"); bs.setAttribute("aria-selected", t === "sheet"); }
+    if (bd) { bd.classList.toggle("on", t === "dm"); bd.setAttribute("aria-selected", t === "dm"); }
+    lsSet("ce_sheet_tab", t);
+  };
+
+  /* ---- Collapsible combat log ---- */
+  window.toggleCombatLog = function (force) {
+    var p = document.querySelector(".log-panel"), b = $("log-toggle");
+    if (!p) return;
+    var c = typeof force === "boolean" ? force : !p.classList.contains("collapsed");
+    p.classList.toggle("collapsed", c);
+    if (b) b.setAttribute("aria-expanded", String(!c));
+    lsSet("ce_log_collapsed", c ? "1" : "0");
+  };
+
+  /* ---- Dungeon Master's table: lives in the sheet's DM tab, pops open as a window for a new quest ---- */
+  var modal = $("dm-modal"), slot = $("dm-modal-slot"), dm = $("dm-table"), home = $("sheet-pane-dm");
+  function syncAttrs() {
+    ["str", "dex", "con", "cha"].forEach(function (k) {
+      var a = $("stat-" + k), m = $("mod-" + k), x = $("dmx-" + k), y = $("dmxm-" + k);
+      if (a && x) x.textContent = a.textContent;
+      if (m && y) y.textContent = m.textContent;
+    });
+  }
+  function dmOpen() { if (!modal || !slot || !dm) return; slot.appendChild(dm); syncAttrs(); modal.classList.remove("hidden"); refreshDot(); }
+  function dmDock() { if (!modal || !home || !dm) return; if (dm.parentNode !== home) home.appendChild(dm); modal.classList.add("hidden"); refreshDot(); }
+  window.dmModalLater = dmDock;
+  function refreshDot() {
+    var dot = $("stab-dm-dot"); if (!dot) return;
+    dot.classList.toggle("on", !!(state.activeEncounter && modal && modal.classList.contains("hidden")));
+  }
+  var _tre = triggerRandomEncounter;
+  triggerRandomEncounter = function () {
+    var before = state.activeEncounter;
+    _tre.apply(this, arguments);
+    if (state.activeEncounter && state.activeEncounter !== before) dmOpen();
+  };
+  var _cer = closeEncounterResult;
+  closeEncounterResult = function () { _cer.apply(this, arguments); dmDock(); };
+  setInterval(function () {
+    if (!modal) return;
+    var open = !modal.classList.contains("hidden");
+    if (open && !state.activeEncounter) dmDock();     // e.g. the run was retired mid-quest
+    else if (open) syncAttrs();
+    refreshDot();
+  }, 400);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) dmDock(); });
+
+  /* ---- Quick bet: d20 against the house ---- */
+  var busy = false;
+  window.qbRoll = function (won, wager, emoji, done) {
+    var ov = $("qb-overlay"); if (!ov || busy) { done(); return; }
+    busy = true;
+    var a, b;
+    do { a = 1 + Math.floor(Math.random() * 20); b = 1 + Math.floor(Math.random() * 20); } while (a === b);
+    var you = won ? Math.max(a, b) : Math.min(a, b), house = won ? Math.min(a, b) : Math.max(a, b);   // exactly 50/50, never a tie
+    var dY = $("qb-you"), dH = $("qb-house"), res = $("qb-result");
+    $("qb-wager").textContent = "Wager: " + wager + " " + emoji;
+    res.className = "qb-result"; res.textContent = " ";
+    [dY, dH].forEach(function (d) { d.className = "qb-die " + (d === dY ? "you" : "house") + " rolling"; d.textContent = "?"; });
+    ov.classList.add("on");
+    var quick = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var tY = quick ? 150 : 1200, tH = quick ? 300 : 1750;
+    var spin = setInterval(function () {
+      if (dY.classList.contains("rolling")) dY.textContent = 1 + Math.floor(Math.random() * 20);
+      if (dH.classList.contains("rolling")) dH.textContent = 1 + Math.floor(Math.random() * 20);
+    }, 70);
+    function land(d, v, t) {
+      setTimeout(function () {
+        d.classList.remove("rolling"); d.classList.add("land"); d.textContent = v;
+        if (v === 20) d.classList.add("nat");
+      }, t);
+    }
+    land(dY, you, tY); land(dH, house, tH);
+    setTimeout(function () {
+      clearInterval(spin);
+      dY.classList.add(won ? "win" : "lose"); dH.classList.add(won ? "lose" : "win");
+      res.textContent = won ? "YOU WIN!" : "HOUSE WINS"; res.classList.add("on", won ? "w" : "l");
+      done();
+    }, tH + 350);
+    setTimeout(function () { ov.classList.remove("on"); busy = false; }, tH + (quick ? 700 : 1800));
+  };
+
+  /* ---- init ---- */
+  setSheetTab("sheet");
+  if (lsGet("ce_log_collapsed") === "1") toggleCombatLog(true);
+})();
+</script>
+
 </body>
 </html>
