@@ -3627,7 +3627,7 @@ button[onclick="openTavernModal()"], button[onclick="openDevModal()"], .btn-pres
             <p class="dialog-sub">Pick an approach. Your attributes decide the roll.</p>
           </div>
         </div>
-        <div class="dialog-actions"><button class="btn btn-slate" onclick="dmModalLater()" title="Keep it for later in the DM Table tab">Later</button></div>
+        <div class="dialog-actions"><span id="dm-timer" class="dm-timer" aria-live="off" hidden>Auto-closes in <b id="dm-timer-n">20</b>s</span><button class="btn btn-slate" onclick="dmModalLater()" title="Keep it for later in the DM Table tab">Later</button></div>
       </div>
       <div class="dialog-body">
         <div class="dmx-cap">🛡️ Adventurer Attributes</div>
@@ -10633,6 +10633,7 @@ body:not(.u-sheet) #col-arena{order:0!important}
 @media (max-width:767px){body:not(.u-sheet) #game-container{grid-template-rows:auto auto!important;align-content:start}}
 /* wave 1: the monster card is pinned (waves 1-2) to the height it will have at wave 3 (measured by pinArena) */
 body:not(.u-sheet) #monster-arena{flex:0 0 auto!important;height:var(--arena-h)!important;min-height:0!important}
+.dm-timer{margin-right:auto;font:600 12px ui-monospace,monospace;color:var(--ink-400,#9aa)}.dm-timer b{color:#ffd166}
 /* waves 1-2: the arena keeps exactly the width/size it has once the sheet unlocks (wave 3), centred */
 @media (min-width:1024px){
   body:not(.u-sheet) #col-arena{width:calc((100% - 14px) * 1.25 / 2.25);justify-self:center;align-self:start}
@@ -10771,8 +10772,23 @@ body:not(.u-dm) #stab-dm{display:none}
       if (m && y) y.textContent = m.textContent;
     });
   }
-  function dmOpen() { if (!modal || !slot || !dm) return; slot.appendChild(dm); syncAttrs(); modal.classList.remove("hidden"); refreshDot(); }
-  function dmDock() { if (!modal || !home || !dm) return; if (dm.parentNode !== home) home.appendChild(dm); modal.classList.add("hidden"); refreshDot(); }
+  /* 20s auto-close while no choice has been picked; the quest stays waiting in the DM Table tab */
+  var DM_AUTO = 20, dmLeft = 0, dmTick = null;
+  var tmEl = document.getElementById("dm-timer"), tmN = document.getElementById("dm-timer-n");
+  function dmChoiceMade() { var v = document.getElementById("dm-active-view"); return !v || v.classList.contains("hidden"); }
+  function dmTimerStop() { if (dmTick) { clearInterval(dmTick); dmTick = null; } if (tmEl) tmEl.hidden = true; }
+  function dmTimerStart() {
+    dmTimerStop(); dmLeft = DM_AUTO;
+    if (!tmEl) return;
+    tmN.textContent = dmLeft; tmEl.hidden = false;
+    dmTick = setInterval(function () {
+      if (modal.classList.contains("hidden") || dmChoiceMade()) { dmTimerStop(); return; }   // closed, or a choice was picked
+      dmLeft--; tmN.textContent = Math.max(dmLeft, 0);
+      if (dmLeft <= 0) { dmDock(); try { showToast("The Dungeon Master's quest is waiting in the DM Table tab.", "info"); } catch (e) {} }
+    }, 1000);
+  }
+  function dmOpen() { if (!modal || !slot || !dm) return; slot.appendChild(dm); syncAttrs(); modal.classList.remove("hidden"); refreshDot(); dmTimerStart(); }
+  function dmDock() { if (!modal || !home || !dm) return; if (dm.parentNode !== home) home.appendChild(dm); modal.classList.add("hidden"); dmTimerStop(); refreshDot(); }
   window.dmModalLater = dmDock;
   function refreshDot() {
     var dot = $("stab-dm-dot"); if (!dot) return;
