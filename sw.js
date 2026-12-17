@@ -7,14 +7,14 @@
  *  - the other files (style script, fonts): saved copy first
  * The player's save lives in the browser's local storage and is not touched by this file.
  */
-const VERSION = "v26.12.14.1";
+const VERSION = "v26.12.14.2";
 const PRECACHE = "ce-page-" + VERSION;
 const RUNTIME = "ce-assets-" + VERSION;
 const SCOPE = self.registration.scope;               // the folder the game is served from
 const TAILWIND = "https://cdn.tailwindcss.com/";     // the style script of the page
 const FONTS_CSS = "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap";                       // the web fonts' style sheet, as the page asks for it
 const NET_WAIT_S = 6;                               // how long the game page waits for a slow network
-const SHELL = [SCOPE, SCOPE + "index.html", TAILWIND];
+const SHELL = [SCOPE, SCOPE + "index.html", SCOPE + "Grove%20Map/grove-map.webp", TAILWIND];
 const CDN = ["https://fonts.googleapis.com/", "https://fonts.gstatic.com/", TAILWIND];
 
 // an opaque answer is a cross-origin file the browser may keep but not read: still a success
