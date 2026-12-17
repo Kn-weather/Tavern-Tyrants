@@ -3,7 +3,34 @@
 
 *A D&D-themed idle clicker roguelite. Roll the d20, slay monsters, brew elemental mana, survive the Dungeon Master's encounters, gamble at the tavern, and retire to build a guild empire.*
 
-**Version:** v26.12.18 · **Platform:** Single-file HTML (installable PWA, offline-capable)
+**Game version:** see [`version.txt`](version.txt) · **Platform:** Single-file HTML (installable PWA, offline-capable)
+
+## GAME SCREENSHOTS
+
+The interface grows as new systems unlock. This first-run view shows the combat arena, resource wallet, header, and session controls; the Grove map screenshot shows the later raid interface.
+
+![Full first-run game interface, including the combat arena, header, mana wallet, and footer controls](docs/screenshots/main-interface.png)
+
+<table>
+  <tr>
+    <th>Header and quick actions</th>
+    <th>Combat arena</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/header-controls.png" alt="Game title, guide, save, database, tutorial, and audio controls" width="100%"></td>
+    <td><img src="docs/screenshots/combat-arena.png" alt="Goblin combat arena with wave, health bar, and quick bet" width="100%"></td>
+  </tr>
+  <tr>
+    <th>Mana wallet</th>
+    <th>Session controls and credits</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/mana-wallet.png" alt="Docked mana wallet showing the starting Fire resource" width="100%"></td>
+    <td><img src="docs/screenshots/footer-controls.png" alt="Auto-save status, credits, guide, save, and settings controls" width="100%"></td>
+  </tr>
+</table>
+
+![The Grove Adventure Map with raid sites, landmarks, and map controls](docs/screenshots/raid-map.png)
 
 ---
 
@@ -26,6 +53,7 @@
 15. [Intended Progression Line](#15-intended-progression-line)
 16. [Dev DB & Save System](#16-dev-db--save-system)
 17. [PWA & Accessibility](#17-pwa--accessibility)
+18. [The Grove Adventure Map & Guild Expeditions](#18-the-grove-adventure-map-and-guild-expeditions)
 
 ---
 
@@ -421,7 +449,7 @@ The game starts with **only the basic fight** and progressively unlocks features
 | **14** | 🎲 D20 Duel |
 | **18** | 📈 Fighter Market |
 | **22** | 🕶️ Subterfuge tab |
-| **25** | 🏕️ Prestige (Retire) |
+| **25** | 🏕️ Prestige (Retire) and the 🗺️ Adventure Map |
 
 Unlock flags are **permanent** — once unlocked, they stay unlocked across retirements (tracked by `bestWave`).
 
@@ -523,4 +551,21 @@ Contains: state (mana, wave, stats, units, upgrades, augments, prestige, tavern 
 
 ---
 
-*This document covers all features as of v26.12.18. The game is a single self-contained HTML file — no build step, no dependencies beyond CDN Tailwind CSS and Google Fonts.*
+## 18. THE GROVE ADVENTURE MAP AND GUILD EXPEDITIONS
+
+The **Adventure Map** is a parchment-style map of the Grove, opened from the Prestige window. Raid sites are marked on the map and become available as your best wave reaches their requirement.
+
+### Raid Sites
+- Select a site to see its story, wave requirement, and rewards before embarking.
+- First-time clears can grant random elemental mana, Gold Coins, Renown, and quest items.
+- Raid clears and claimed rewards persist through retirements, so progress on the map is permanent.
+- The map includes zoom controls, fit-to-view, drag-to-pan, scroll/pinch zoom, and a landmark toggle. Landmarks provide location information; raid markers show availability and clear status.
+
+### Guild Expeditions
+- A cleared raid site can be replayed as a repeatable Guild Expedition.
+- Build a Guild Tavern with a Guild Hall and hire guild members, then dispatch from the raid details or the Guild Hall. Expedition time, power, and potential rewards are shown before dispatch.
+- Expeditions continue while the game is closed. Guild power determines the payout chance, and the Guild Tavern's retirement/trophy bonuses increase Gold income.
+
+---
+
+*This guide describes the current game features. The version badge is maintained in [`version.txt`](version.txt); the game is a single self-contained HTML file with no build step.*
