@@ -9412,7 +9412,9 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
       return JSON.parse(jsonStr);
     }
 
+    let hardResetInProgress = false;
     function saveGameToLocal(notify = false) {
+      if (hardResetInProgress) return; // a hard reset must not be re-saved by autosave / pagehide handlers
       try {
         const payload = buildSavePayload();
         localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
@@ -9564,7 +9566,13 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
     }
 
     function executeHardReset() {
-      localStorage.removeItem(SAVE_KEY);
+      // Block every autosave first: the pagehide handler (and autosave timers) would otherwise
+      // write the old state straight back to storage while the page reloads.
+      hardResetInProgress = true;
+      try {
+        localStorage.removeItem(SAVE_KEY);
+        localStorage.removeItem("critical_elements_lastaway"); // otherwise the fresh game gets "offline progress"
+      } catch (e) { /* storage unavailable */ }
       location.reload();
     }
 
