@@ -7,7 +7,7 @@
  *  - the other files (style script, fonts): saved copy first
  * The player's save lives in the browser's local storage and is not touched by this file.
  */
-const VERSION = "v26.12.14.3";
+const VERSION = "v26.12.14.4";
 const PRECACHE = "ce-page-" + VERSION;
 const RUNTIME = "ce-assets-" + VERSION;
 const SCOPE = self.registration.scope;               // the folder the game is served from
