@@ -3377,7 +3377,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
         <div class="brand-mark" aria-hidden="true">🐉</div>
         <div>
           <h1 class="brand-title">CRITICAL ELEMENTS</h1>
-          <p class="brand-sub">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="ver">v26.12.15-1</span></p>
+          <p class="brand-sub">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="ver">v26.12.16-1</span></p>
         </div>
       </div>
 
@@ -9413,6 +9413,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
     }
 
     let hardResetInProgress = false;
+    const DB_KEEP_KEY = "critical_elements_dev_db_keep";
     function saveGameToLocal(notify = false) {
       if (hardResetInProgress) return; // a hard reset must not be re-saved by autosave / pagehide handlers
       try {
@@ -9427,7 +9428,22 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
     function loadGameFromLocal() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return false;
+        if (!raw) {
+          // Fresh start after a hard reset: bring back the Dev DB the player had edited
+          const keep = localStorage.getItem(DB_KEEP_KEY);
+          if (keep) {
+            localStorage.removeItem(DB_KEEP_KEY);
+            const db = JSON.parse(keep);
+            if (db && db.globals && db.monsters && db.units && db.augments) {
+              const merged = cloneDB(DEFAULT_GAME_DB);
+              for (const key of Object.keys(merged)) {
+                if (Array.isArray(db[key]) && db[key].length > 0) merged[key] = db[key];
+              }
+              GAME_DB = merged;
+            }
+          }
+          return false;
+        }
         const parsed = JSON.parse(raw);
         applySavePayload(parsed);
         return true;
@@ -9570,6 +9586,9 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
       // write the old state straight back to storage while the page reloads.
       hardResetInProgress = true;
       try {
+        // The Dev DB (your edited monsters/units/items/globals) is stored inside the save, so wiping the
+        // save would revert it to defaults. Hard reset wipes PROGRESS only: stash the DB to restore on boot.
+        localStorage.setItem(DB_KEEP_KEY, JSON.stringify(GAME_DB));
         localStorage.removeItem(SAVE_KEY);
         localStorage.removeItem("critical_elements_lastaway"); // otherwise the fresh game gets "offline progress"
       } catch (e) { /* storage unavailable */ }
@@ -9797,7 +9816,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
     // ── AUTO VERSION CHECK ───────────────────────────────────────────
     // Fetches version.txt from the GitHub repo to detect new releases.
     // If a newer version is found, shows a toast prompting the player to refresh.
-    const CURRENT_VERSION = "v26.12.15-1";
+    const CURRENT_VERSION = "v26.12.16-1";
     let lastVersionCheck = 0;
 
     // v26.12.15-6: a version is read as its numbers ("v26.12.15-6" → 26, 12, 15, 6), so "newer" is a
