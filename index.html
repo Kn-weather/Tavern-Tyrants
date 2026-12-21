@@ -18,7 +18,8 @@
   <!-- v26.12.22 (profile batch): every fighter profile gains a D&D-style stat block — a class line plus six classic attributes (STR/DEX/CON/INT/WIS/CHA) with d20 modifiers, hand-set from each fighter's class and lore (hover a tile for the tale behind the number). Pure flavour — the price simulation is untouched -->
   <!-- v26.12.22 (profile batch 2): bouts now name the venue and the stakes — tier + purse struck from the share price at the bell + the bout's priced board swing. The pit also keeps a running bout schedule: after every bell both fighters are re-booked a next opponent, venue and stakes, and recordBout honours the booked card instead of rolling a random opponent — so the profile's Next Bout card (opponent, venue, stakes, h2h series) is a commitment the simulation actually keeps -->
   <!-- v26.12.22 (bout batch): bouts are settled by a real d20 stat contest — each fighter's D&D attributes, weighted by the venue and the stakes, decide the winner, and the wire narrates the winner's class and the stat gap that settled it. New: ⚔️ Tale of the Tape (two stat blocks side by side + bout odds for any pairing/venue), 📅 Scheduled board view of the booked card, venue/stakes-flavoured market event toasts for bouts that move your holdings, and a late-game Guild Tavern wing — the Fighting Pit Stable — to sign your own brawler onto the market: pick a class, train attributes with gold, collect stable revenue on every win, and schedule one-click 'dives' through the Fixed Fights crew -->
-  <!-- v26.12.22-W-1 (world expansion batch 1 — GUILDS AT WAR): the plan verified — it was NOT in the game before, so this build adds the whole thing. Guild encounters unlock progressively with raid waves; after a raid-wave phase, random guild encounters from other guilds appear on the Adventure Map (Grove), bringing d20-style decision making back to the late game. Guild reputation builds alliances or starts guild wars; enemy guild raids can steal mana, gold, trophies, items and gear — the only way to reclaim stolen loot is to raid the attacking guild back and win. Allied guilds can be paid to assist in GvG or adventure raids, but the loot is split 60/40. New Guild log filter, incoming GvG raid toasts in the boss-fight banner style, per-guild profiles and lore like the fighters in the market, guilds that individually unlock over time as raid waves progress, guild houses on the map using the towns/cities/bars already there, and the buy-a-bar plan: guilds buy inns on the map for gold income the party has to travel to collect until the auto gold delivery perk is purchased (Guild Hall lv 4). This is the lead-in to the map-control phase (alliances vs wars to take the whole Grove), before the far-side expansion where another power comes to conquer the Grove. -->
+  <!-- v26.12.22-W-1 (world expansion batch 1 — GUILDS AT WAR): the plan verified — it was NOT in the game before, so this build adds the whole thing. Guild encounters unlock progressively with raid waves; after a raid-wave phase, random guild encounters from other guilds appear on the Adventure Map (Grove), bringing d20-style decision making back to the late game. Guild reputation builds alliances or starts guild wars; enemy guild raids can steal mana, gold, trophies, items and gear — the only way to reclaim stolen loot is to raid the attacking guild back and win. Allied guilds can be paid to assist in GvG or adventure raids, but the loot is split 60/40. New Guild log filter, incoming GvG raid toasts in the boss-fight banner style, per-guild profiles and lore like the fighters in the market, guilds that individually unlock over time as raid waves progress, guild houses on the map using the towns/cities/bars already there, and the buy-a-bar plan: guilds buy inns on the map for gold income the party has to travel to collect until the auto gold delivery perk is purchased (Guild Hall lv 4). This is the lead-in to the map-control phase (alliances vs wars to take the whole Grove), before the far-side expansion where another power comes to conquer the Grove.
+     W-1 UI batch 2: (1) Settings menu rebuilt WoW-style — the tabs are now a vertical rail on the window's left edge (like the World of Warcraft options screen), part of the frame instead of a compressed strip inside it that needed a scrollbar; only the content pane scrolls; the rail collapses to a 56px icon bar on phones. (2) Quick Bet bug fix — the 1-Click Quick Bet took a forced 10-mana floor, so wave-1 saves could 'bet water they did not have'; the wager is now a true 10% of your CURRENT highest mana element (any element, not just water), a real affordability check runs first, and the button carries a live tooltip stating the exact wager, element, and odds before you click. -->
 <!-- v26.12.22 (fumble batch): the villain's evil laugh — when a fumble pile-up puts 5+ 'Fumbled!' toasts on screen at once, the uploaded evil-laugh.mp3 cackles exactly once; it only plays again after the fumble fully resets (the stun overlay hides) and a pile-up builds again, so a panic-clicker never gets a wall of laughter. New 😈 Fumble laugh switch in Settings → Table Options (device-local, like the other sound switches) -->
   <!-- v26.12.22-6 (settings batch): Settings & Save rebuilt as a modern tabbed menu (Audio / Graphics / Save & Load / Reset). Audio tab: a master volume slider, per-sound-effect volume sliders (music, coins & payouts, combat rolls, UI feedback, tavern table, villain laugh) plus master mutes for SFX and music. Graphics tab: painted monsters, icon set, visual effects, wallet & numbers. Save & Load tab: export/import, presets and tutorial tips. Reset tab: hard reset (armed-confirm). The duplicated bottom button row (How to Play / Save Now / Settings / Prestige) is gone — the Prestige button moved up into the HUD next to Tavern, carrying its renown badge; the bottom row keeps only the auto-save note and the music/icon credits -->
   <meta name="description" content="A Dungeons &amp; Dragons idle clicker: roll the d20, slay monsters, brew elemental mana and survive the Dungeon Master's encounters." />
@@ -2542,52 +2543,82 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
 .field-area { resize: vertical; min-height: 66px; line-height: 1.45; user-select: text; }
 .mini-label { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-400); }
 
-/* ── v26.12.22-6 · Settings tabs (modern game menu: Audio / Graphics / Save-Load / Reset) ── */
-.set-tabs {
+/* ── v26.12.22-W-1 · Settings menu: WoW-style vertical tab rail on the window's left edge ──
+   The tabs are part of the window frame (a left rail like the World of Warcraft options
+   menu), not a compressed strip inside it. The content pane to its right scrolls; the
+   rail never scrolls and never wraps. On phones the rail collapses to a 56px icon bar. */
+.save-modal-frame {
   display: flex;
-  gap: 6px;
-  padding: 10px 18px 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  border-bottom: 1px solid var(--hair);
+  flex-direction: row;
+  gap: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.set-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  width: 208px;
+  padding: 12px 10px;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-right: 1px solid var(--hair);
+  background:
+    linear-gradient(180deg, rgba(245, 158, 11, 0.05), rgba(0, 0, 0, 0.25)),
+    #131218;
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.5), inset 1px 0 0 rgba(255, 255, 255, 0.03);
 }
 .set-tab {
-  flex: 0 0 auto;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 14px;
-  margin-bottom: -1px;
-  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 10px 4px 4px 10px;
   border: 1px solid transparent;
-  border-bottom-color: var(--hair);
+  border-right: 0;
   background: none;
-  font: 600 12px var(--font-sans);
+  font: 600 13px var(--font-sans);
   color: var(--ink-400);
   white-space: nowrap;
+  text-align: left;
   cursor: pointer;
-  transition: color 0.12s, border-color 0.12s, background-color 0.12s;
+  transition: color 0.12s, border-color 0.12s, background-color 0.12s, box-shadow 0.12s, padding-left 0.12s;
 }
-.set-tab:hover { color: var(--ink-100); }
+.set-tab .set-tab-ico { font-size: 17px; line-height: 1; flex: 0 0 auto; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+.set-tab:hover { color: var(--ink-100); background: rgba(39, 39, 42, 0.55); padding-left: 18px; }
 .set-tab.is-on {
   color: var(--gold-300);
   border-color: var(--line-gold);
-  border-bottom-color: transparent;
-  background: rgba(39, 39, 42, 0.86);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 -2px 10px -4px rgba(245, 158, 11, 0.4);
+  border-right-color: transparent;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(39, 39, 42, 0.86) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 3px 0 0 -1px var(--gold-400), 0 -2px 10px -4px rgba(245, 158, 11, 0.4);
 }
+.set-tab.set-tab-danger { color: #fca5a5; }
+.set-tab.set-tab-danger:hover { background: rgba(69, 10, 10, 0.4); }
 .set-tab.set-tab-danger.is-on {
   color: #fca5a5;
   border-color: rgba(185, 28, 28, 0.65);
-  background: rgba(69, 10, 10, 0.4);
-  box-shadow: 0 -2px 10px -4px rgba(220, 38, 38, 0.45);
+  border-right-color: transparent;
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0.18), rgba(69, 10, 10, 0.4) 60%);
+  box-shadow: inset 3px 0 0 -1px #ef4444, 0 -2px 10px -4px rgba(220, 38, 38, 0.45);
 }
 .set-panel { display: flex; flex-direction: column; gap: 14px; }
 .set-panel.hidden { display: none; }
+/* the content pane owns the only scroll in the window */
+.save-modal-frame .dialog-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* phones: the rail becomes a fixed 56px icon rail (labels hidden) */
 @media (max-width: 640px) {
-  .set-tabs { padding: 8px 12px 0; gap: 4px; }
-  .set-tab { height: 30px; padding: 0 10px; font-size: 11px; }
+  .set-tabs { width: 56px; padding: 10px 6px; }
+  .set-tab { padding: 8px; justify-content: center; min-height: 44px; }
+  .set-tab .set-tab-lbl { display: none; }
+  .set-tab { border-radius: 10px; border-right: 0; }
+  .set-tab.is-on, .set-tab.set-tab-danger.is-on { border-right-color: transparent; }
 }
 
 /* ── v26.12.22-6 · per-sound-effect volume sliders (Audio tab) ── */
@@ -3923,7 +3954,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
     <div class="qb-result" id="qb-result">&nbsp;</div><div class="qb-wager" id="qb-wager"></div>
   </div></div>
 
-  <!-- ══ SAVE / LOAD & SETTINGS MODAL — v26.12.22-6: modern tabbed menu (Audio · Graphics · Save & Load · Reset) ══ -->
+  <!-- ══ SAVE / LOAD & SETTINGS MODAL — v26.12.22-W-1: WoW-style vertical tab rail (Audio · Graphics · Save & Load · Reset) ══ -->
   <div id="save-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="save-modal-title">
     <div class="dialog dialog-mid dialog-scroll">
       <div class="dialog-head">
@@ -3940,15 +3971,16 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
         </div>
       </div>
 
-      <!-- Tab bar -->
-      <div class="set-tabs" role="tablist" aria-label="Settings sections">
-        <button id="set-tab-audio" class="set-tab is-on" role="tab" aria-selected="true" aria-controls="set-panel-audio" onclick="switchSettingsTab('audio')">🔊 Audio</button>
-        <button id="set-tab-graphics" class="set-tab" role="tab" aria-selected="false" aria-controls="set-panel-graphics" onclick="switchSettingsTab('graphics')">✨ Graphics</button>
-        <button id="set-tab-save" class="set-tab" role="tab" aria-selected="false" aria-controls="set-panel-save" onclick="switchSettingsTab('save')">💾 Save / Load</button>
-        <button id="set-tab-reset" class="set-tab set-tab-danger" role="tab" aria-selected="false" aria-controls="set-panel-reset" onclick="switchSettingsTab('reset')">💀 Reset</button>
-      </div>
+      <!-- v26.12.22-W-1: the tab rail lives on the window's left edge; the pane scrolls to its right -->
+      <div class="save-modal-frame">
+        <div class="set-tabs" role="tablist" aria-orientation="vertical" aria-label="Settings sections">
+          <button id="set-tab-audio" class="set-tab is-on" role="tab" aria-selected="true" aria-controls="set-panel-audio" onclick="switchSettingsTab('audio')"><span class="set-tab-ico" aria-hidden="true">🔊</span><span class="set-tab-lbl">Audio</span></button>
+          <button id="set-tab-graphics" class="set-tab" role="tab" aria-selected="false" aria-controls="set-panel-graphics" onclick="switchSettingsTab('graphics')"><span class="set-tab-ico" aria-hidden="true">✨</span><span class="set-tab-lbl">Graphics</span></button>
+          <button id="set-tab-save" class="set-tab" role="tab" aria-selected="false" aria-controls="set-panel-save" onclick="switchSettingsTab('save')"><span class="set-tab-ico" aria-hidden="true">💾</span><span class="set-tab-lbl">Save / Load</span></button>
+          <button id="set-tab-reset" class="set-tab set-tab-danger" role="tab" aria-selected="false" aria-controls="set-panel-reset" onclick="switchSettingsTab('reset')"><span class="set-tab-ico" aria-hidden="true">💀</span><span class="set-tab-lbl">Reset</span></button>
+        </div>
 
-      <div class="dialog-body">
+        <div class="dialog-body">
 
         <!-- ═════════ PANEL 1 · AUDIO ═════════ -->
         <div id="set-panel-audio" class="set-panel" role="tabpanel">
@@ -4167,7 +4199,8 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
           <p class="inset-desc" style="text-align: center; opacity: 0.75">Export your save string from the <strong>Save / Load</strong> tab first — a hard reset cannot be undone.</p>
         </div>
 
-      </div>
+        </div><!-- /dialog-body -->
+      </div><!-- /save-modal-frame -->
     </div>
   </div>
 
@@ -11724,14 +11757,37 @@ function renderBuffs(){
   const sp=sponsorBonus(); if(sp>0) h+=`<span class="gx-b" style="color:#fb7185;border-color:#fb7185">📈 Sponsor +${Math.round(sp*100)}% DMG</span>`;
   for(const u of GAME_DB.units) if(lowMana[u.id]) h+=`<span class="gx-b" style="color:#fb923c;border-color:#fb923c">⚠️ Low ${EM()[u.element].emoji} ${u.name} (30% DPS)</span>`;
   const stalled=(t-waveStartedAt)/1000>=15&&!act("frenzy");
-  if(stalled) h+=`<span class="gx-b" style="color:#fde68a;border-color:#f59e0b">Stalled? Win a +50% DPS Buff! <button class="gx-btn" onclick="gxQuickBet()">1-Click Quick Bet (10%)</button></span>`;
+  /* v26.12.22-W-1: the quick-bet button shows a live tooltip with the exact wager it would take */
+  if(stalled){
+    let el="water",best=-1; for(const e of EL){const v=state.mana[e]||0; if(v>best){best=v;el=e;}}
+    const can=qbPreview().ok;
+    h+=`<span class="gx-b" style="color:#fde68a;border-color:#f59e0b">Stalled? Win a +50% DPS Buff! <button class="gx-btn" ${can?"":"disabled"} title="${qbTip()}" onclick="gxQuickBet()">1-Click Quick Bet (10%)</button></span>`;
+  }
   box.innerHTML=h;
   const tb=document.querySelector('button[onclick="openTavernModal()"]'); if(tb) tb.style.boxShadow=stalled?"0 0 12px 3px #f59e0b":"";
 }
+/* v26.12.22-W-1: quick bet bug fix — the old Math.max(10,…) floor let wave-1 saves
+   bet "10% of water" they did not have (a 10-mana floor on a tiny pool). Now the wager
+   is a true 10% of your CURRENT HIGHEST mana element (any element, not just water),
+   with a small sane minimum, a real affordability check, and a tooltip that states
+   the exact cost before you click. */
+function qbPreview(){
+  let el="water",best=0; for(const e of EL){const v=Math.floor(state.mana[e]||0); if(v>best){best=v;el=e;}}
+  const bet=Math.max(5,Math.floor(best*.10));
+  return {el,best,bet,ok:best>=bet&&bet>0&&best>=5};
+}
+function qbTip(){
+  const p=qbPreview();
+  if(!p.ok) return "Quick Bet: needs at least 5 mana in one pool.\nWager = 10% of your highest mana element.\nWin: +50% DMG for 3 min (payout in 🪙 Gold). Lose: the wager is gone.";
+  const em=EM()[p.el].emoji;
+  return `Quick Bet: wagers ${p.bet} ${em} — 10% of your highest pool (${p.best} ${em}).\nWin ~50%: +50% DMG Buff for 3 min and a 🪙 Gold payout near double the wager.\nLose: the ${p.bet} ${em} is gone.`;
+}
 window.gxQuickBet=function(){
   if(window.__qbBusy) return;
-  let el="water",best=-1; for(const e of EL){const v=state.mana[e]||0; if(v>best){best=v;el=e;}}
-  const bet=Math.max(10,Math.floor(best*.10)); if(best<bet){showToast("Not enough mana for a quick bet!","error");return;}
+  const p=qbPreview();
+  if(!p.ok){showToast(`Not enough mana for a quick bet! Needs 5+ in one pool (you would wager ${p.bet}).`,"error");return;}
+  const el=p.el,bet=p.best<p.bet?p.best:p.bet;
+  if((state.mana[el]||0)<bet){showToast("Not enough mana for a quick bet!","error");return;}
   state.mana[el]-=bet; state.tavernStats.totalWagered+=bet;
   const won=Math.random()<.5, emoji=EM()[el].emoji;
   waveStartedAt=now(); updateAllUI();                       // the "stalled" prompt goes away at once
