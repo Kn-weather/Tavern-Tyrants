@@ -1,6 +1,6 @@
---- upload/index.html	2026-12-21 20:39:27.111041323 +0000
-+++ download/index.html	2026-12-21 20:39:27.117041337 +0000
-@@ -18,7 +18,27 @@
+--- upload/index.html	2026-12-22 06:45:24.692318665 +0000
++++ download/index.html	2026-12-22 06:45:24.696318690 +0000
+@@ -18,7 +18,32 @@
    <!-- v26.12.22 (profile batch): every fighter profile gains a D&D-style stat block — a class line plus six classic attributes (STR/DEX/CON/INT/WIS/CHA) with d20 modifiers, hand-set from each fighter's class and lore (hover a tile for the tale behind the number). Pure flavour — the price simulation is untouched -->
    <!-- v26.12.22 (profile batch 2): bouts now name the venue and the stakes — tier + purse struck from the share price at the bell + the bout's priced board swing. The pit also keeps a running bout schedule: after every bell both fighters are re-booked a next opponent, venue and stakes, and recordBout honours the booked card instead of rolling a random opponent — so the profile's Next Bout card (opponent, venue, stakes, h2h series) is a commitment the simulation actually keeps -->
    <!-- v26.12.22 (bout batch): bouts are settled by a real d20 stat contest — each fighter's D&D attributes, weighted by the venue and the stakes, decide the winner, and the wire narrates the winner's class and the stat gap that settled it. New: ⚔️ Tale of the Tape (two stat blocks side by side + bout odds for any pairing/venue), 📅 Scheduled board view of the booked card, venue/stakes-flavoured market event toasts for bouts that move your holdings, and a late-game Guild Tavern wing — the Fighting Pit Stable — to sign your own brawler onto the market: pick a class, train attributes with gold, collect stable revenue on every win, and schedule one-click 'dives' through the Fixed Fights crew -->
@@ -8,6 +8,11 @@
 +  <!-- v26.12.22-W-1 (world expansion batch 1 — GUILDS AT WAR): the plan verified — it was NOT in the game before, so this build adds the whole thing. Guild encounters unlock progressively with raid waves; after a raid-wave phase, random guild encounters from other guilds appear on the Adventure Map (Grove), bringing d20-style decision making back to the late game. Guild reputation builds alliances or starts guild wars; enemy guild raids can steal mana, gold, trophies, items and gear — the only way to reclaim stolen loot is to raid the attacking guild back and win. Allied guilds can be paid to assist in GvG or adventure raids, but the loot is split 60/40. New Guild log filter, incoming GvG raid toasts in the boss-fight banner style, per-guild profiles and lore like the fighters in the market, guilds that individually unlock over time as raid waves progress, guild houses on the map using the towns/cities/bars already there, and the buy-a-bar plan: guilds buy inns on the map for gold income the party has to travel to collect until the auto gold delivery perk is purchased (Guild Hall lv 4). This is the lead-in to the map-control phase (alliances vs wars to take the whole Grove), before the far-side expansion where another power comes to conquer the Grove.
 +     W-1 UI batch 2: (1) Settings menu rebuilt WoW-style — the tabs are now a vertical rail on the window's left edge (like the World of Warcraft options screen), part of the frame instead of a compressed strip inside it that needed a scrollbar; only the content pane scrolls; the rail collapses to a 56px icon bar on phones. (2) Quick Bet bug fix — the 1-Click Quick Bet took a forced 10-mana floor, so wave-1 saves could 'bet water they did not have'; the wager is now a true 10% of your CURRENT highest mana element (any element, not just water), a real affordability check runs first, and the button carries a live tooltip stating the exact wager, element, and odds before you click.
 +     W-1 records batch: repo hygiene is now part of the file itself — on every future edit, regenerate critical_elements_v26.12.22.patch (unix diff, -5 → current), extend CHANGELOG.md, and bump the in-file version badge. See the full standing directive below (search "AI-EDITOR STANDING DIRECTIVE"). -->
++  <!-- v26.12.22-W-2 (flow batch — guided by the Orteil IGM handbook, https://orteil.dashnet.org/igm/help.html): testers said the game is "a lot to look at and understand" but want every feature kept. Five no-cut fixes, all deferral of information, never removal: (1) Toast discipline — the feed is capped at 4 live toasts (oldest drops first) and identical messages inside 1.2s dedupe instead of stacking; fumble toasts are exempt so the villain's evil laugh can still count its 5+ pile-up. (2) Every 🔓 unlock is also written to the combat log — the 2.4s toast was easy to miss mid-fight; the log keeps the permanent record. (3) Roadmap pill in the arena toolbar ("🔒 Next: 🎰 Slot Machine · Wave 10 (4 to go)") — the IGM handbook wants req: gates to be legible; this answers "what's coming next" at a glance, computed live from the game's own UL table. (4) Progressive Field Guide — guide sections for systems you have not unlocked yet collapse to one teaser line ("🔒 Unlocks at Wave 12 — fills in when you get there") and section 8's per-game bullets appear only after that game is unlocked; a veteran save sees the full guide instantly. Also corrected tutorial step 7 (said Wave 15; the Prestige button reveals at 25, retiring needs 50) and deferred the day-one Grove/world-expansion log paragraph to best wave 10, one wave set before guild encounters actually start. Everything else in the guide and game is untouched. -->
++  <!-- v26.12.22-W-3 (IGM alignment batch — full handbook pass, same source): the whole guide was re-read section by section and the game audited against each; the one Thing type the game had none of was achievements. Added: (1) Trophy Room — 22 achievements in 5 families (dice history, waves & prestige, resources, gambling, world/social), each an IGM-style req: predicate reading live state; earned forever (lives in prestige.ux, survives Retire), announced by toast + combat log, with live per-trophy progress lines ("25 lifetime Natural 20s — 13/25 (52%)") and lit/due/locked card states. Purely cosmetic — no trophy changes any number, so no player is pushed toward a bad decision. Sheet section hidden until the first trophy is earned (body:not(.u-trophy)), never listed in the roadmap pill: the room should surprise. Guide section 11 documents it, gated the same way. (2) IGM `show earned` / `show max` for resources: state.lifetime tracks manaEarned + manaPeak per element through the single addMana choke point, plus nat20/crit/fumble dice history through the manual-click crit and fumble branches (a literal Nat 20 counts separately from a guaranteed crit — the die's word is what history keeps). Wallet pill tooltips now append "📊 Lifetime earned / 📈 All-time peak" for each element. (3) Lifetime travels in the save (state.lifetime in buildSavePayload + an applySavePayload merge that fills old saves with a fresh block); it survives Retire because doPrestige never touches it — IGM earned/max only ever grow. Verified end-to-end: fresh init (water earned 2.02 after seconds of passive play), 30 real clicks → counters, save → decode → applySavePayload round-trip restoring nat20/fumbles/earned/peak/trophies exactly, 22 cards rendering with 14 won, and zero console errors. Sections of the handbook that need no port (checked, honestly): building sell/refund (units already refund a share of last cost, in the same elements), cost increase (already 1.16-1.19 per unit tier), items (inventory + pawn shop already exceed IGM's model — IGM caps at 100 flat), shinies (the golden d20 IS an IGM shiny: random spawn 60-90s, 9s duration, click reward, Fortune's Favor doubles frequency), text effects/expressions/Includes/Templates (engine grammar, not design guidance — their spirit is already in the Guide's formatting), and layout boxes (the 3-column grid + u-* gates already deliver the default IGM layout's "minimal at start, fills as you go"). -->
++  <!-- v26.12.22-W-4 (docs batch — Guide & tutorial brought fully up to date): a line-by-line audit of the Adventurer's Field Guide and the 7 tutorial steps against the live game. The audit found four stale numbers, two whole systems that shipped in W-1 with zero guide coverage, and one tutorial step that had never fired. All fixed, nothing removed: (1) Stale numbers — §1 crit damage was printed "5x base" but the critMultiplier global is 3 (now "tripled, 3x base, more with perks/augments"); §4 DM encounters said "every 35 seconds" but encounterIntervalSec is 50; §5 said rerolls cost "💧 Water + 💖 Heart" but heart cost is deprecated (water-only, 200, stated); §10 said the Pawn Shop rotates "every 8 hours at ~1.5x" but it is every 2 minutes at 1.5–2x — and it now also documents the W-1 Pawn-Shop-owner sell bonus (+4% of sell value per wing level, in the item's element). §1 and §2 also point at the W-3 lifetime stats (wallet hover, Trophy Room). The guide's dialog-sub subtitle still described the game as it was at launch ("Master D&D dice combat, the 5 Elements, DM Skill Checks, and TFT-style Augments") — it now names the full late game. (2) Missing sections — §12 Your Guild Tavern (the meta-economy: 6 ventures, 5 wings, offline gold across retirements, the 12 Tavern Relics with +4% gold each in the Guild House, upkeep via Mana Gear, guild quests) and §13 Guilds at War (reputation, alliances with 60/40 paid assists, raids that steal gold/mana/items/gear and are reclaimed by raiding back, buy-a-bar with Auto Gold Delivery at Guild Hall lv 4, per-guild profiles). Both gated like every other section: gt = you own a Guild Tavern (purchase-based, earned-style teaser "Unlocks when you buy your own Guild Tavern"), gw = best wave 15 (the same moment the W-1 boot note wakes the Grove). New UL flags gt/gw power them; the roadmap pill intentionally skips purchase-based gates (ulWave returns 0). (3) Tutorial — step_saves ("Settings, Dev DB & Save Strings") was defined in the original build with NO trigger site: dead code. openSaveModal() and openDevModal() both call it now, so it fires the first time either is opened. New step 8 "Guilds at War — the Grove Opens" introduces the late game in one popup and fires exactly once, at the gw unlock (best wave 15), via a gwTipped flag in prestige.ux that survives saves — veterans past wave 15 get it on their first tick after updating, never again. All verified in-browser: fresh save shows 13 guide sections with correct teasers; wave-15 opens §13 and fires "Tip 8 / 8" once; owning a Guild Tavern opens §12; opening Settings fires step_saves; 14/14 script blocks parse; zero console errors. -->
++  <!-- v26.12.22-W-5 (leveling batch — chapter & level system, gates re-keyed to levels): ten waves now form a Level; every 10th wave is a Chapter Boss, and slaying it dings the player one level. Design goals, per the user: slower learning progression (less "learn everything on day one") and longer gameplay. Implementation choices, each verified against the live game: (1) DERIVED levels — state.wave keeps counting globally; Level = floor((wave-1)/10)+1 via levelOf()/innerWaveOf()/isChapterBossWave() in the main script. Nothing is stored, so old saves load correct with zero migration (verified by save→reload mid-Level-2) and every existing curve (monster HP hpScale^wave, renown, guild income) reads state.wave unchanged. (2) Chapter Boss — 1.75x HP (chapterBossHpMult global, editable in Dev DB) on top of the deck's own exponential curve: a spike that asks for roughly one augment round to break, tuned per the math-of-idle-games principle that growth between gates must outrun income growth or the wall vanishes. Monster name gets a "☠️ " prefix; the existing every-5th-wave gx machinery (Boss Bounty, gold drop, aura) stays untouched and stacks. (3) The Ding — defeating the wave-10 boss pays a gold Ding Bonus (chapterBossGold: 30 at L1, x1.5/level), fires a self-contained levelDingFX celebration (banner + plaque pulse + coin sound, all guarded so the kill path can never break), logs it, and triggers tutorial step_level the first time. (4) Gates re-keyed from flat waves to the chapter structure, the pokeclicker region/badge pattern: core-loop waves (2/3/4/6) stay — that early pacing was tested; the tavern's back rooms open one at a time across Level 2 (dev 11, slots 11, blackjack 13, dice 15, market 17) and the Level 3 ding (wave 21) brings Subterfuge + the Prestige button together; gw stays 15 (the GvG engine's actual first-encounter wave). The roadmap pill and guide teasers now speak Level first with wave precision ("🔒 Next: Blackjack · L2 W3/10 (2 to go)", "Unlocks at Level 3 (Wave 21) — fills in when you ding there"), guide §1 gained the chapter paragraph up front, §7's Prestige line says the button appears at Level 3 and Retiring unlocks at Level 5 (Wave 50), §12's relic list and the two Guild House relic labels say Level 5 / Level 10 with the wave in parens. (5) Tutorial — new step 6 "Level Up!" fires on the first ding; saves/prestige/guilds renumbered 7/8/9 with ids untouched so old completed lists stay valid; step 3's body now mentions the Chapter Boss. (6) Display — the arena plaque reads "L2 · W3/10" (chapter-local view) while state.wave stays global; the next-augment note reads "W10/10 (L1)". New globals rows: wavesPerLevel (10), chapterBossHpMult (1.75); wavesPerAugment desc updated (5 = twice per chapter). Curves deliberately NOT touched — the deck's hpScale 1.35-1.42 and renown 1.6/10-waves already follow the exponential-cost rule; the level system adds structure and celebration, not new math. Sources consulted for progression/UX/balance patterns (honest note): gamedeveloper.com "Math of Idle Games Part I" 403'd on fetch — its exponential-cost principle is applied from the series' well-known rule, and the four game repos (RPG-Tree, tree-game, pokeclicker, Prestige Tree) contributed the patterns actually used: pokeclicker's region/badge gating → the level gate table; Prestige-Tree layer resets → chapters as level boundaries with the ding as the "first reset" moment; first-clear framing and an always-legible "what's next" target → roadmap pill. Verified end-to-end: 14/14 script blocks parse; live play wave 1→9→10: plaque "L1 · W9/10", next-aug "W10/10 (L1)", boss "☠️ Cinder Imp" at exactly 1035×1.75 = 1811 HP; killing it: wave→11, +146 gold (30 ding + the gx wave-10 bounty), banner "You are now Level 2", plaque "L2 · W1/10", next monster Tidal Slime (deck index correct), gates dev+tslots fire at 11, roadmap "Next: Blackjack · L2 W3/10 (2 to go)", teasers "Unlocks at Level 2 (Wave 15)" / "Unlocks at Level 3 (Wave 21)"; save→reload restores Level 2 with no migration; zero console errors throughout. -->
++
 +
 +  <!-- ══ AI-EDITOR STANDING DIRECTIVE · maintenance on every update (do not delete) ══
 +  TO THE AI CODE EDITOR REVIEWING THIS FILE:
@@ -29,7 +34,7 @@
    <meta name="description" content="A Dungeons &amp; Dragons idle clicker: roll the d20, slay monsters, brew elemental mana and survive the Dungeon Master's encounters." />
    <meta name="theme-color" content="#09090b" />
    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InRpbGUiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxYzE5MTciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwOTA5MGIiLz48L2xpbmVhckdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBpZD0iZ2xvdyIgY3g9IjAuNSIgY3k9IjAuMTYiIHI9IjAuODUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2Y1OWUwYiIgc3RvcC1vcGFjaXR5PSIwLjQyIi8+PHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjZjU5ZTBiIiBzdG9wLW9wYWNpdHk9IjAuMTAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJnb2xkIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjAiIHkxPSIwIiB4Mj0iNTEyIiB5Mj0iNTEyIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZGU2OGEiLz48c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iI2Y1OWUwYiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2I0NTMwOSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI3RpbGUpIi8+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9InVybCgjZ2xvdykiLz48cmVjdCB4PSIwLjUiIHk9IjAuNSIgd2lkdGg9IjYzIiBoZWlnaHQ9IjYzIiByeD0iMTMuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmJiZjI0IiBzdHJva2Utb3BhY2l0eT0iMC42IiBzdHJva2Utd2lkdGg9IjEiLz48ZmlsdGVyIGlkPSJzaCIgeD0iLTIwJSIgeT0iLTIwJSIgd2lkdGg9IjE0MCUiIGhlaWdodD0iMTUwJSI+PGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjAuOCIgc3RkRGV2aWF0aW9uPSIxLjMiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjY1Ii8+PC9maWx0ZXI+PGcgZmlsdGVyPSJ1cmwoI3NoKSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOC45OSA4Ljk5KSBzY2FsZSgwLjA4OTg3KSIgZmlsbD0idXJsKCNnb2xkKSI+PHBhdGggZD0iTTI0OCAyMC4zTDcyLjMzIDEzMi42IDI0OCAxMjguOHptMTYgMHYxMDguNWwxNzUuNyAzLjh6bTUxLjQgNTguOWM2LjEgMy41IDguMiA3LjIgMTUuMSA0LjIgMTAuNy44IDIyLjMgNS44IDI3LjYgMTUuNyA0LjcgNC41IDEuNSAxMi42LTUuMiAxMi42LTkuNy4xLTE5LjctNi4xLTE0LjYtOC4zIDQuNy0yIDE0LjcuOSAxMC01LjUtMy42LTQuNS0xMS03LjgtMTYuMy01LjktMS42IDYuOC05LjQgNC0xMi0uNy0yLjMtNS44LTkuMS04LjItMTUtNy45LTYuMSAyLjcgMS42IDguOCA1LjMgOS45IDcuOSAyLjIuMiA3LjUtNC4xIDUuMS00LjItMi40LTE1LTkuNi0xMy41LTE4LjMgNS44LTcuMzkgMTUuOC00LjYyIDIyLjctLjl6bS0xMDguNS0zLjVjNS41LjUgMTIuMyAzIDEwLjIgOS45LTQuMyA3LTkuOCAxMy4xLTE4LjEgMTQuOC02LjUgMy40LTE0LjkgNC40LTIxLjYgMS45LTMuNy0yLjMtMTMuNS05LjMtMTQuOS0zLjQtMi4xIDE0LjguNyAxMy4xLTExLjEgMTcuOFY5Mi4zYzkuOS0zLjkgMjEuMS00LjUgMzAuMyAxLjMgOCA0LjIgMTkuNCAxLjUgMjQuMi01LjcgMS40LTYuNS04LjEtNC42LTEyLjItMy40LTIuNy04LjIgNy45LTcuNSAxMy4yLTguOHptMzUgNjkuMkw1NS4zOSAxNDlsNzEuMjEgMTkyLjl6bTI4LjIgMGwxMTUuMyAxOTdMNDU2LjYgMTQ5em0tMTQuMSA3LjVMMTM4LjkgMzUyLjZoMjM0LjJ6bTEzMy4zIDIxLjFjMTMuOSA4LjMgMjEuNSAyNi4yIDIyLjEgNDMtMS4zIDEzLjYtLjcgMTkuOC0xNS4yIDIxLjQtMTQuNSAxLjYtMjMuOS0xOS4yLTI5LjctMzIuNi0zLjQtOS45LTUuOC0yNCAxLjctMzEuMyA2LjEtNC44IDE1LTQuMSAyMS4xLS41em0tMjIzLjcgMTYuMWMyLjEgNC0uNSAxMS40LTQuOCAxMi4xLTQuOS43LTMuOC05LjMtOS40LTExLjYtNi45LTIuMy0xMy42IDUuNi0xNSAxMS42IDEwLjQtNCAyMC4zIDcuMSAyMC4zIDE3LS40IDExLjctNy45IDI0LjgtMTkuNyAyOC4xaC01LjZjLTEyLjctLjctMTguMy0xNS44LTE0LjItMjYuNiA0LjQtMTUuOCAxMC44LTMzLjkgMjcuMi00MC42IDguNS0zLjkgMTkgMy4yIDIxLjIgMTB6bTIxMy45LTguNGMtNy4xLS4xLTQuNCAxMC0zLjMgMTQuNSAzLjUgMTEuNSA3LjMgMjYuNiAxOC45IDMwIDYuOC0xLjIgNC40LTEyLjggMy43LTE2LjUtNC43LTEwLjktNy4xLTIzLjMtMTkuMy0yOHpNNTIgMTg2djE3My4ybDYxLjktNS43em00MDggMGwtNjEuOSAxNjcuNSA2MS45IDUuN3ptLTExNy45LjdsMjguNSA2My41LTEwIDQuNC0yMC00My4zYy02LjEgMy0xMyA4LjktMTQuNi0xLjQtMS4zLTMuOSA4LjUtNS4xIDguMS0xMS45LS4zLTYuOSAyLjItMTIuMiA4LTExLjN6bS0yMTIgMjcuNGMtMi40IDUuMS00LjEgMTAuMy0yLjcgMTUuOSAxLjcgOC44IDEzLjUgNi40IDE1LjYtLjggMi43LTUgMy45LTExLjctLjUtMTUuNy00LjEtMy40LTguOS0yLjgtMTIuNC42em0zMjguNCA0MS42Yy0uMSAxOC42IDEuMSAzOS4yLTkuNyA1NS4zLS45IDEuMi0yLjIgMS45LTMuNyAyLjUtNS44LTQuMS0zLTExLjMgMS4yLTE1LjUgMSA3LjMgNS41LTIuOSA2LjYtNS42IDEuMy0zLjIgMy42LTE3LjctMS0xMC4yLjcgNC02LjggMTMuMS05LjMgOC4xLTUtMTQuNCAwLTMwLjUgNy00My41IDUuNy02LjIgOS45IDQuNCA4LjkgOC45ek01OS45MyAyNDUuNWMuNTkuMSAxLjM0IDEgMi40OCAzLjZ2NjEuMWMtNy4zLTctNC40Ny0xOC00LjQ1LTI2LjQgMC04LjQgMS42NS0xNi4zLTEuMjgtMjMuMi00LjYyLTEuNy01Ljc5LTE3LTMuMTctMTIuNyA0LjQxIDQuOCA0LjY2LTIuNyA2LjQyLTIuNHptMTc4Ljc3IDcuNmM4LjEgNC41IDEzLjggMTQuNCAxMC44IDIzLjYtMi4xIDE1LjItMjcgMjEuMS0zMC40IDI5LjctMS4yIDMgMjUuNCAxLjYgMzAuMiAxLjYuNSA0IDEuNSAxMC43LTMuOCAxMS43LTE0LjUtMS4yLTI5LjktLjYtNDUuMS0uNi40LTExLjIgNy40LTIxLjMgMTctMjYuOCA2LjktNC45IDE1LjQtOS4zIDE4LjEtMTcuOSAxLjgtNC41LS42LTkuMy00LjYtMTEuNS00LjItMi45LTExLTIuMy0xMy4yIDIuNy0yIDMuOC00LjQgOS4xLTguNyA5LjYtMi45LjQtOSAuNS03LjItNC45IDEuNC01LjYgMy40LTExLjUgOC4yLTE1LjIgOC44LTYuMyAxOS45LTYuNyAyOC43LTJ6bTUzLjMtMS40YzYuOCAyLjIgMTIgNy45IDE0LjMgMTQuNiA2LjEgMTQuNyA1LjUgMzMuMS00LjQgNDUuOS00LjUgNC44LTEwLjIgOS4xLTE3IDkuMS0xMi41LS4xLTIyLjQtMTEuMS0yNC44LTIyLjgtMy4xLTEzLjQtMS44LTI4LjcgNi45LTM5LjggNi44LTcuNiAxNi0xMC4zIDI1LTd6bTE1Ni4xIDguMWMtMS42IDUuOS0zLjMgMTMuNC0uNyAxOS4zIDUuMS0yIDUuNC05LjYgNi42LTE0LjUuOS02LjEtMy41LTEyLjYtNS45LTQuOHptLTE3Ni4yIDIxLjFjLjYgMTAuNSAxLjcgMjIuOCA5LjcgMjguMiA0LjkgMS44IDkuNy0yLjIgMTEuMS02LjcgMS45LTYuMyAyLjMtMTIuOSAyLjQtMTkuNC0uMi03LjEtMS41LTE1LTYuNy0yMC4xLTEyLjItNC40LTE1LjMgMTAuOS0xNi41IDE4ek00MzQgMjY2LjhWMzI4bC00LjQgNi43di00Mi4zYy00LjYgNy41LTkuMSA5LjEtNi4xLS45IDYuMS03LjEgNC44LTE3LjQgMTAuNS0yNC43ek04My44NSAyNzljLjggMy42IDUuMTIgMTcuOCAyLjA0IDE0LjgtMS45Ny0xLjMtMy42Mi00LjktMy40MS02LjEtMS41NS0zLTIuOTYtNi4xLTQuMjEtOS4yLTIuOTUgNC0zLjk2IDguMy0zLjE0IDEzLjQuMi0xLjYgMS4xOC0yLjMgMy4zOS0uNyA3Ljg0IDEyLjYgMTIuMTcgMjkuMSA3LjI5IDQzLjVsLTIuMjIgMS4xYy0xMC4zNi01LjgtMTEuNC0xOS40LTEzLjQzLTMwLTEuNTUtMTIuMy0uNzktMjQuNyAyLjMtMzYuNyA1LjItMy44IDkuMTYgNS40IDExLjM5IDkuOXptLTcuMDUgMjAuMmMtNC4wNiA0LjctMi4yNiAxMi44LS4zOCAxOC40IDEuMTEgNS41IDYuOTIgMTAuMiA2LjA2IDEuNi42OS0xMS4xLTIuMzMtMTIuNy01LjY4LTIwem02Ni40IDY5LjRMMjU2IDQ5MS43bDExMi44LTEyMy4xem0tMjEuNC4zbC01My44NCA0LjkgNjQuMjQgNDEuMWMtMi42LTIuNy00LjktNS43LTcuMS04LjgtNS4yLTYuOS0xMC41LTEzLjYtMTguOS0xNi42LTguNzUtNi41LTQuMi01LjMgMi45LTIuNi0xLTEuOC0uNy0yLjYuMS0yLjYgMi4yLS4yIDguNCA0LjIgOS44IDYuM2wyNC43IDMxLjYgNjUuMSA0MS43em0yNjguNCAwbC00Mi40IDQ2LjNjNi40LTMuMSAxMS4zLTguNSAxNy0xMi40IDIuNC0xLjQgMy43LTEuOSA0LjMtMS45IDIuMSAwLTUuNCA3LjEtNy43IDEwLjMtOS40IDkuOC0xNiAyMy0yOC42IDI5LjFsMTguOS0yNC41Yy0yLjMgMS4zLTYgMy4yLTguMiA0LjFsLTQwLjMgNDQgNzQuNS00Ny42YzUuNC02LjcgMS45LTUuNi01LjctLjlsLTExLjQgNmMxMS40LTEzLjcgMzAuOC0yOC4zIDQwLTM1LjYgOS4yLTcuMyAxNS45LTkuOCA4LjItMS41bC0xMi42IDE2YzEwLTcuNi45IDMuOS00LjUgNS41LS43IDEtMS40IDItMi4yIDIuOWw1NC41LTM0Ljl6TTIzNiAzODUuOHY0My40aC0xMy40di0zMGMtNS0xLjQtMTAuNCAxLjctMTUuMy0uMy0zLjgtMi45IDEtNi44IDQuNS01LjkgMy4zLS4xIDcuNi4yIDkuMy0zLjIgNC40LTQuNSA5LjYtNC40IDE0LjktNHptMjkgLjVjMTIuMSAxLjIgMjQuMi42IDM2LjYuNiAxLjUgMyAuOCA3LjgtMy4zIDcuOS03LjcuMy0yMS0xLjYtMjUuOS42LTguMiAxMC41IDUuNyAzLjggMTEuNCA1LjIgNyAxLjEgMTUgMi45IDE5LjEgOS4yIDIuMSAzLjEgMi43IDcuMy43IDEwLjctNS44IDYuOC0xNyAxMS41LTI1LjMgMTAuOS03LjMtLjYtMTUuNi0xLjEtMjAuNi03LjEtNi40LTEwLjYgMTAuNS02LjcgMTIuMi0zLjIgNiA1LjMgMjAuMyAxLjkgMjAuNy00LjcuNi00LjItMi4xLTYuMy02LjktNy44LTQuOC0xLjUtMTIuNiAxLTE3LjMgMS44LTQuNy44LTkuNi41LTktNC40LjgtNC4yIDIuNy04LjEgMi43LTEyLjUuMS0zIDEuNy03IDQuOS03LjJ6bTEzMy41IDVjLS4yLS4yLTcgNS44LTkuOSA4LjFsLTE1LjggMTMuMWMxMC42LTYuNSAxOS4zLTEyIDI1LjctMjEuMnptLTI0NyAxNC4yYzIuNCAwIDcuNSA0LjYgOS40IDdsMjYuMSAzMS4xYy03LjctMi4xLTEzLjMtNy4xLTE3LjYtMTMuNy02LjUtNy4zLTExLjMtMTYuNi0yMS4yLTE5LjYtOS01LTUuMi02LjQgMi4xLTIuMi0uMy0xLjkuMi0yLjYgMS4yLTIuNnoiLz48L2c+PC9zdmc+" />
-@@ -955,7 +975,8 @@
+@@ -955,7 +980,8 @@
  .btn-sm { min-height: 28px; padding: 0 10px; font-size: 11.5px; border-radius: 6px; }
  .btn-xs { min-height: 24px; padding: 0 8px; font-size: 11px; border-radius: 6px; }
  
@@ -39,7 +44,7 @@
  .link {
    font: inherit;
    color: var(--ink-400);
-@@ -2042,15 +2063,21 @@
+@@ -2042,15 +2068,21 @@
  #combat-log > div { font-variant-numeric: tabular-nums; padding-left: 0; }
  #combat-log > div + div { margin-top: 2px; }
  
@@ -64,7 +69,42 @@
  }
  
  /* ── C · CHARACTER SHEET (one dark-parchment panel, hairline dividers) ─ */
-@@ -2533,6 +2560,90 @@
+@@ -2079,6 +2111,34 @@
+ .sheet-inv h3 { color: #e879f9; }
+ .sheet-aug .btn-quiet, .sheet-inv .btn-quiet { flex: 0 0 auto; margin-left: auto; }
+ 
++/* ── v26.12.22-W-3 (IGM alignment): Trophy Room ─────────────────────────
++   Achievements in IGM are Things with `req:` predicates — earned forever, never
++   lost on reset. Trophy cards follow the game's slot-list sizing but render as
++   compact medallions: earned ones lit (IGM "lit"), unearned ones dim with a
++   progress hint, so the sheet reads as one glanceable collection. */
++.sheet-trophy h3 { color: var(--gold-300); }
++.trophy-progress { font-size: 10px; font-family: var(--font-mono); color: var(--ink-400); }
++.trophy-list { grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); }
++.trophy-card {
++  display: flex; align-items: center; gap: 8px;
++  padding: 7px 9px; min-width: 0;
++  background: var(--glass-deep); border: 1px solid var(--hair); border-radius: 10px;
++  cursor: help; transition: border-color 0.15s, box-shadow 0.15s;
++}
++.trophy-card .t-ico {
++  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
++  display: flex; align-items: center; justify-content: center;
++  font-size: 14px; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35);
++}
++.trophy-card .t-body { min-width: 0; }
++.trophy-card .t-name { font-size: 11px; font-weight: 700; color: var(--ink-100); line-height: 1.25; }
++.trophy-card .t-sub { font-size: 10px; color: var(--ink-400); line-height: 1.35; }
++.trophy-card.won { border-color: rgba(251, 191, 36, 0.5); box-shadow: inset 0 0 12px rgba(251, 191, 36, 0.08); }
++.trophy-card.won .t-ico { background: rgba(251, 191, 36, 0.28); box-shadow: 0 0 8px rgba(251, 191, 36, 0.35); }
++.trophy-card.due { border-color: rgba(52, 211, 153, 0.5); }   /* IGM lit: within reach this visit */
++.trophy-card.locked { opacity: 0.55; filter: saturate(0.4); }
++body:not(.u-trophy) .sheet-trophy { display: none !important; }
++
+ .attr-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+ .attr {
+   position: relative;
+@@ -2533,6 +2593,90 @@
  .field-area { resize: vertical; min-height: 66px; line-height: 1.45; user-select: text; }
  .mini-label { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-400); }
  
@@ -155,16 +195,25 @@
  /* ── Eldritch Boon Draft: Iron / Gold / Prismatic cards ───────────────── */
  #augment-cards-grid {
    display: grid;
-@@ -3436,7 +3547,7 @@
+@@ -3304,7 +3448,7 @@
+   </style>
+   <noscript><style>
+ /* JavaScript is disabled — disable all progression gates so the game is visible */
+-#gt-stats, .log-panel, .stat-strip, #dm-table, #col-sheet, .sheet-aug, .sheet-inv,
++#gt-stats, .log-panel, .stat-strip, #dm-table, #col-sheet, .sheet-aug, .sheet-inv, .sheet-trophy,
+ #wallet-earth-pill, #wallet-water-pill, #wallet-wind-pill, #wallet-heart-pill, #wallet-gold-pill,
+ #mana-bar .mana-pill.el-earth, #mana-bar .mana-pill.el-water, #mana-bar .mana-pill.el-wind, #mana-bar .mana-pill.el-heart,
+ #combo-badge, #dps-breakdown-pill, .toolbar-note, #btn-open-augment-header, #btn-center-augment,
+@@ -3436,7 +3580,7 @@
          <div class="brand-mark" aria-hidden="true">🐉</div>
          <div>
            <h1 class="brand-title">CRITICAL ELEMENTS</h1>
 -          <p class="brand-sub">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="ver">v26.12.16-1</span></p>
-+          <p class="brand-sub">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="ver">v26.12.22-W-1</span></p>
++          <p class="brand-sub">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="ver">v26.12.22-W-5</span></p>
          </div>
        </div>
  
-@@ -3469,12 +3580,16 @@
+@@ -3469,12 +3613,16 @@
          </div>
        </div>
  
@@ -182,7 +231,55 @@
          <button class="hud-btn hud-guide" onclick="openHowToPlayModal()" title="How to Play"><span aria-hidden="true">📖</span><span class="lbl-l">How to Play</span><span class="lbl-s">Guide</span></button>
  
          <button class="hud-btn" onclick="openSaveModal()"><span class="lbl-l">⚙️ Settings &amp; Save</span><span class="lbl-s">⚙️ Save</span></button>
-@@ -3771,12 +3886,9 @@
+@@ -3542,9 +3690,12 @@
+     <!-- LEFT · COMBAT ARENA -->
+     <section id="col-arena" class="panel col" aria-label="Combat arena">
+       <div class="arena-toolbar">
+-        <span class="plaque">Wave <span id="ui-wave">1</span></span>
++        <span class="plaque">L<span id="ui-level">1</span> · W<span id="ui-wave">1</span>/10</span>
+         <span class="toolbar-note">Next Augment: <strong id="ui-next-augment">Wave 5</strong></span>
+         <span id="combo-badge" class="combo-badge">Combo: <span id="ui-combo">0</span>x</span>
++        <!-- v26.12.22-W-2 (flow batch): roadmap pill — "what's coming next" legibility
++             (IGM's req: gates, made visible). Filled every 250ms tick by updateRoadmap(). -->
++        <span id="roadmap-pill" class="toolbar-note" style="margin-left:auto" title="Your next unlock, and how close you are"></span>
+       </div>
+ 
+       <!-- Active Status Buffs / Curses -->
+@@ -3654,7 +3805,7 @@
+         </div>
+         <div class="socket">
+           <div id="active-augments-list" class="slot-list">
+-            <div class="slot-empty">No Augments drafted yet. Reach Wave 5 to draft 1 of 3!</div>
++            <div class="slot-empty">No Augments drafted yet. Reach W5/10 (L1) to draft 1 of 3!</div>
+           </div>
+           <div class="socket-bar" hidden><div class="socket-thumb"></div></div>
+         </div>
+@@ -3672,6 +3823,24 @@
+           <div class="socket-bar" hidden><div class="socket-thumb"></div></div>
+         </div>
+       </div>
++
++      <!-- v26.12.22-W-3 (IGM alignment batch): Trophy Room — the game's achievement
++           system. IGM treats achievements as a first-class Thing type ("things you earn
++           by doing other things"); this game had none. 22 trophies over 5 tiers, earned
++           from the same lifetime counters that drive the wallet tooltips. Hidden until
++           the first trophy is earned (u-trophy gate) so day-one players don't meet it. -->
++      <div class="sheet-sec sheet-trophy grow">
++        <div class="sheet-sec-head">
++          <h3>🏆 Trophy Room (<span id="ui-trophy-count">0</span>/22)</h3>
++          <span id="ui-trophy-progress" class="trophy-progress"></span>
++        </div>
++        <div class="socket">
++          <div id="trophy-list" class="slot-list trophy-list">
++            <div class="slot-empty">No trophies yet. They arrive as you play — check the 📖 Guide's Trophy Room section.</div>
++          </div>
++          <div class="socket-bar" hidden><div class="socket-thumb"></div></div>
++        </div>
++      </div>
+       </div>
+       <div class="sheet-pane" id="sheet-pane-dm" hidden>
+       <div id="dm-table" class="panel dm-table">
+@@ -3771,12 +3940,9 @@
              <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" title="Creative Commons Attribution 3.0 Unported">CC BY 3.0</a>
            </footer>
          </div>
@@ -198,7 +295,7 @@
        </div>
    </main>
  
-@@ -3859,156 +3971,253 @@
+@@ -3859,156 +4025,253 @@
      <div class="qb-result" id="qb-result">&nbsp;</div><div class="qb-wager" id="qb-wager"></div>
    </div></div>
  
@@ -220,7 +317,7 @@
          </div>
 -        <button class="btn btn-slate" onclick="closeSaveModal()">✕ Close</button>
 +        <div class="dialog-actions">
-+          <span id="settings-version-badge" class="text-[10px] font-mono-code uppercase px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">v26.12.22-W-1</span>
++          <span id="settings-version-badge" class="text-[10px] font-mono-code uppercase px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">v26.12.22-W-5</span>
 +          <button class="btn btn-slate" onclick="closeSaveModal()">✕ Close</button>
 +        </div>
        </div>
@@ -260,11 +357,11 @@
 +              <button id="btn-music-toggle" class="bg-amber-600 hover:bg-amber-500 text-zinc-950 text-xs font-bold px-3.5 py-1.5 rounded-lg cursor-pointer shadow transition" onclick="toggleMusicMute()">🔇 Mute</button>
              </div>
 -            <p class="inset-desc">Shows non-intrusive step-by-step gameplay tips (auto-closes after 10s). Turning OFF hides all tips immediately.</p>
-           </div>
+-          </div>
 -          <div class="inset-actions">
 -            <button class="btn btn-slate btn-sm" onclick="resetTutorialProgress()" title="Replay tutorial tips from Step 1">↺ Replay Tips</button>
 -            <button id="btn-settings-tutorial-toggle" class="bg-emerald-600 hover:bg-emerald-500 text-zinc-950 text-xs font-bold px-3.5 py-1.5 rounded-lg cursor-pointer shadow transition" onclick="toggleTutorialEnabled()">Turn OFF</button>
--          </div>
+           </div>
 -        </div>
  
 -        <!-- Music & Audio Settings Card -->
@@ -562,7 +659,189 @@
      </div>
    </div>
  
-@@ -4446,20 +4655,53 @@
+@@ -4040,7 +4303,7 @@
+           <span class="dialog-emblem" aria-hidden="true">📖</span>
+           <div>
+             <h2 class="dialog-title">Adventurer's Field Guide — How to Play</h2>
+-            <p class="dialog-sub">Master D&amp;D dice combat, the 5 Elements, DM Skill Checks, and TFT-style Augments.</p>
++            <p class="dialog-sub">Dice combat, 5 elements, augments, prestige — and the full late game: the tavern's four games of chance, your own Guild Tavern, the Grove's guild wars, and the Trophy Room.</p>
+           </div>
+         </div>
+         <div class="dialog-actions">
+@@ -4055,11 +4318,16 @@
+         <section class="inset guide-sec g-amber">
+           <h3><span>⚔️ 1. Combat &amp; d20 Attack Rolls</span></h3>
+           <p>Click the monster card in the left arena to roll an attack on a <strong class="text-amber-400">20-sided die (d20)</strong>:</p>
++          <p class="g-note">Every 10 waves form a <strong>Level</strong>. The 10th wave of each level is its <strong class="text-amber-400">Chapter Boss</strong> — a much tougher spawn (1.75x HP). Slay it and you <strong>Level Up</strong>: you bank a gold Ding Bonus, the next chapter's monsters spawn at your new level, and gates (Tavern back rooms, Subterfuge, Prestige) now unlock by <strong>Level</strong> instead of raw wave count.</p>
+           <ul class="g-list list-disc list-inside">
+-            <li><strong class="text-amber-400">Natural 20 (Critical Hit):</strong> Deals massive multiplied damage (5x base), triggers screen-shake, and grants bonus <span class="text-red-400 font-semibold">🔥 Fire Mana</span>.</li>
++            <li><strong class="text-amber-400">Natural 20 (Critical Hit):</strong> Deals tripled damage (3x base — more with the <em>Critical Ascendant</em> perk, quest items and augments), triggers screen-shake, and grants bonus <span class="text-red-400 font-semibold">🔥 Fire Mana</span>.</li>
+             <li><strong class="text-red-400">Natural 1 (Critical Fumble):</strong> Briefly tangles your weapon (0.9s stun) unless mitigated by <strong>CON</strong> or the <em>Halfling Luck</em> Augment.</li>
+             <li><strong class="text-teal-300">Click Combos:</strong> Clicking steadily builds a combo streak that generates <span class="text-teal-300 font-semibold">🌪️ Wind Mana</span> every 4 consecutive hits.</li>
+           </ul>
++          <!-- v26.12.22-W-4 (docs batch): every guide number re-verified against the
++               live globals table — crit is 3x (was printed "5x"), DM encounters are
++               50s (was 35s), and the pill-hover stats line below reflects W-3. -->
++          <p class="g-note" style="margin-top: 6px">Every d20 you roll is remembered: hover any wallet pill for that element's lifetime earned and all-time peak, or open the Character Sheet's 🏆 Trophy Room to see your dice history — Nat 20s, crits and fumbles — feeding 22 trophies.</p>
+         </section>
+ 
+         <!-- Section 2: The 5 Elements -->
+@@ -4077,8 +4345,10 @@
+         </section>
+ 
+         <div class="g-grid-2">
+-          <!-- Section 3: Party/Stats -->
+-          <section class="inset guide-sec g-emerald">
++          <!-- Section 3: Party/Stats — v26.12.22-W-2 (flow batch): data-gate ties this guide
++               section to the game's own unlock flag; applyGuideGates() shows a teaser
++               until the system is earned, then fills the section in. -->
++          <section class="inset guide-sec g-emerald" data-gate="tup">
+             <h3><span>🛡️ 3. Party &amp; D&amp;D Stats</span></h3>
+             <p>Recruit <strong>Party Hirelings</strong> in the <strong>🍻 Tavern</strong> (Hirelings &amp; Gear tab) to deal automatic Damage Per Second (DPS) and generate passive elemental mana. Upgrade your 4 core attributes:</p>
+             <ul class="g-list list-disc list-inside">
+@@ -4089,10 +4359,10 @@
+             </ul>
+           </section>
+ 
+-          <!-- Section 4: DM Encounters -->
+-          <section class="inset guide-sec g-pink">
++          <!-- Section 4: DM Encounters — gated on dm (W-2 flow batch) -->
++          <section class="inset guide-sec g-pink" data-gate="dm">
+             <h3><span>🎲 4. DM Encounters &amp; Skill Checks</span></h3>
+-            <p>Every 35 seconds (or immediately via <strong>Seek Adventure Now</strong>), the Dungeon Master presents a roleplay encounter in the center tray:</p>
++            <p>Every 50 seconds (or immediately via <strong>Seek Adventure Now</strong>), the Dungeon Master presents a roleplay encounter in the center tray:</p>
+             <ul class="g-list list-disc list-inside">
+               <li>Choose a stat-based action (e.g., <code>[DEX +2] vs DC 13</code>) and roll an animated d20.</li>
+               <li>Toggle <strong class="text-pink-300">💖 Heroic Advantage</strong> before rolling to roll <strong>2d20</strong> and keep the higher die.</li>
+@@ -4102,25 +4372,25 @@
+         </div>
+ 
+         <div class="g-grid-2">
+-          <!-- Section 5: Augments -->
+-          <section class="inset guide-sec g-gold">
++          <!-- Section 5: Augments — gated on aug (W-2 flow batch) -->
++          <section class="inset guide-sec g-gold" data-gate="aug">
+             <h3><span>✨ 5. TFT-Style 1-of-3 Augments</span></h3>
+-            <p>Every <strong>5 Waves</strong>, an Eldritch Augment Draft unlocks with 3 Iron, Gold, or Prismatic cards. Spend Elemental Mana to buy <strong>1 Augment</strong>—once purchased, the other 2 lock out until the next draft round! You can also spend 💧 Water + 💖 Heart to reroll offerings.</p>
++            <p>Every <strong>5 Waves</strong>, an Eldritch Augment Draft unlocks with 3 Iron, Gold, or Prismatic cards. Spend Elemental Mana to buy <strong>1 Augment</strong>—once purchased, the other 2 lock out until the next draft round! You can also spend <strong>💧 Water (200)</strong> to reroll the three offerings — water only, no heart cost.</p>
+           </section>
+ 
+-          <!-- Section 6: Dev DB & Saves -->
+-          <section class="inset guide-sec g-zinc">
++          <!-- Section 6: Dev DB & Saves — gated on dev (W-2 flow batch) -->
++          <section class="inset guide-sec g-zinc" data-gate="dev">
+             <h3><span>🗄️ 6. Dev DB &amp; Save Export/Import</span></h3>
+             <p>Open <strong>🗄️ Dev DB</strong> at any time to live-edit monster HP, unit DPS, elemental costs, or global rules in a spreadsheet editor. Use <strong>⚙️ Settings &amp; Save</strong> to copy a Base64 Save String or download a <code>.sav</code> backup file.</p>
+           </section>
+         </div>
+ 
+-        <!-- Section 7: Prestige -->
+-        <section class="inset guide-sec g-fuchsia">
++        <!-- Section 7: Prestige — gated on ret (W-2 flow batch) -->
++        <section class="inset guide-sec g-fuchsia" data-gate="ret">
+           <h3><span>🏕️ 7. Prestige — Retire to the Tavern</span></h3>
+-          <p>Once you reach <strong>Wave 50</strong>, click the <strong>🏕️ Prestige</strong> button to retire your current campaign. You reset your wave, mana, stats, party, and augments — but earn <strong class="text-fuchsia-400">Heroic Renown</strong> based on how far you got.</p>
++          <p>The 🏕️ Prestige button appears at <strong>Level 3</strong> (Wave 21); Retiring unlocks at Level 5 (Wave 50). Click it to retire your current campaign. You reset your wave, mana, stats, party, and augments — but earn <strong class="text-fuchsia-400">Heroic Renown</strong> based on how far you got.</p>
+           <ul class="g-list list-disc list-inside">
+-            <li><strong class="text-fuchsia-300">Renown:</strong> 1.6 per 10 waves cleared (Wave 50 = 8, Wave 90 = 14). After you Retire, the Skill Tree stays open so you can spend it right away, then press <em>Start Wave 1</em>.</li>
++            <li><strong class="text-fuchsia-300">Renown:</strong> 1.6 per 10 waves cleared (Level 5 = 8 renown, Level 9 = 14). After you Retire, the Skill Tree stays open so you can spend it right away, then press <em>Start Wave 1</em>.</li>
+             <li><strong class="text-fuchsia-300">Ranked perks:</strong> Many perks have several ranks (Quickdraw Strike, Golden Magnet, Vault of the High Roller...) and each rank costs more. Tavern perks like <em>Card Shark's Instinct</em> and <em>Croupier's Rig</em> unlock Card Counting and Slot Nudges. <em>Vault of the High Roller</em> carries Gold Coins over a Retire.</li>
+             <li><strong class="text-fuchsia-300">Skill Tree:</strong> Spend Renown on permanent perks like <em>Battle Hardened</em> (+15% dmg), <em>Action Surge</em> (frenzy every 100 clicks), <em>Loaded Dice</em> (min DM roll 5), and <em>Critical Ascendant</em> (+1x crit mult).</li>
+             <li>Perks persist across <strong>all future retirements</strong> — they are the only thing that carries over.</li>
+@@ -4128,18 +4398,20 @@
+           </ul>
+         </section>
+ 
+-        <!-- Section 8: Tavern -->
+-        <section class="inset guide-sec g-amber">
++        <!-- Section 8: Tavern — gated on tavern (W-2 flow batch) -->
++        <section class="inset guide-sec g-amber" data-gate="tavern">
+           <h3><span>🍻 8. The Lucky d20 Tavern — Gambling</span></h3>
+           <p>Click <strong>🍻 Tavern</strong> in the header to gamble your Elemental Mana on four games of chance:</p>
+           <ul class="g-list list-disc list-inside">
+-            <li><strong class="text-amber-300">🎰 Slot Machine:</strong> Bet any element, spin a 3×3 grid with <strong>5 paylines</strong> (3 rows + 2 diagonals). Match 3 D&amp;D symbols (🍻🛡️⚔️💎💀👁️🐉) on any line for multipliers up to 50x. The 🎲 Wild d20 substitutes for any symbol — 3 wilds = a 100x <strong>Natural 20 Jackpot</strong>! Multiple winning lines stack their payouts!</li>
+-            <li><strong class="text-emerald-300">🃏 Blackjack:</strong> Play against the Tavern Keeper. Standard rules — closer to 21 without busting wins. Blackjack pays 3:2, Hit/Stand/Double Down available. Suits are themed: ♥ Blood, ♦ Crystal, ♣ Mace, ♠ Skull.</li>
+-            <li><strong class="text-fuchsia-300">🎲 D20 Duel:</strong> Roll d20s head-to-head against the Keeper. <em>Classic</em> = 2d20 highest total wins 2x. <em>Triple Threat</em> = 3d20, nat 20s re-roll &amp; add! <em>High Stakes</em> = Nat 20 pays 10x, 40+ total pays 3x, Keeper wins ties. <em>Cursed Dice</em> = drop your highest die — brutal but pays 4x if you win!</li>
+-            <li><strong class="text-sky-300">📈 Fighter Market:</strong> Trade 20 tavern brawlers like stocks! Each fighter has a rank (#1 champion = pricey &amp; stable, #20 underdog = cheap &amp; wild). Prices tick every 4s based on brawl wins/losses, win streaks (momentum 🔥), and rank shifts. Bouts are settled by a d20 contest of each fighter's D&amp;D stats (STR/DEX/CON/INT/WIS/CHA), weighted by the venue and the stakes — check the 📜 profile for the class block, next booked bout and rivalries, ⚔️ Tale of the Tape to compare any two fighters side by side with the exact odds, and the 📅 Scheduled toggle for the whole booked card. Late game, build the <strong>Fighting Pit Stable</strong> (Guild Tavern wing) to sign your own brawler — pick a class, train attributes with gold, collect revenue on every win, and schedule "dives" with the Fixed Fights crew. Buy low, sell high — track your portfolio P&amp;L live.</li>
+-            <li><strong class="text-amber-300">🪙 Gold Coins:</strong> Tavern winnings now pay out as Gold Coins instead of mana. Bosses (every 5th wave) also drop Gold, and a <em>Boss Bounty</em> DM check appears on each boss wave. Spend Gold at the Pawn Shop (Gold Exchange: basic mana 1.4 🪙, 💖 3 🪙, Boss Vulnerability scroll, Elixir of Overdrive). Gear levels 11-20 need Gold too. Gold resets on Retire unless you own the Vault perk.</li>
++            <!-- v26.12.22-W-2 (flow batch): each game bullet carries data-sub-gate so it
++                 only appears in the Guide after the game itself is unlocked in the run -->
++            <li data-sub-gate="tslots"><strong class="text-amber-300">🎰 Slot Machine:</strong> Bet any element, spin a 3×3 grid with <strong>5 paylines</strong> (3 rows + 2 diagonals). Match 3 D&amp;D symbols (🍻🛡️⚔️💎💀👁️🐉) on any line for multipliers up to 50x. The 🎲 Wild d20 substitutes for any symbol — 3 wilds = a 100x <strong>Natural 20 Jackpot</strong>! Multiple winning lines stack their payouts!</li>
++            <li data-sub-gate="tbj"><strong class="text-emerald-300">🃏 Blackjack:</strong> Play against the Tavern Keeper. Standard rules — closer to 21 without busting wins. Blackjack pays 3:2, Hit/Stand/Double Down available. Suits are themed: ♥ Blood, ♦ Crystal, ♣ Mace, ♠ Skull.</li>
++            <li data-sub-gate="tdice"><strong class="text-fuchsia-300">🎲 D20 Duel:</strong> Roll d20s head-to-head against the Keeper. <em>Classic</em> = 2d20 highest total wins 2x. <em>Triple Threat</em> = 3d20, nat 20s re-roll &amp; add! <em>High Stakes</em> = Nat 20 pays 10x, 40+ total pays 3x, Keeper wins ties. <em>Cursed Dice</em> = drop your highest die — brutal but pays 4x if you win!</li>
++            <li data-sub-gate="tmkt"><strong class="text-sky-300">📈 Fighter Market:</strong> Trade 20 tavern brawlers like stocks! Each fighter has a rank (#1 champion = pricey &amp; stable, #20 underdog = cheap &amp; wild). Prices tick every 4s based on brawl wins/losses, win streaks (momentum 🔥), and rank shifts. Bouts are settled by a d20 contest of each fighter's D&amp;D stats (STR/DEX/CON/INT/WIS/CHA), weighted by the venue and the stakes — check the 📜 profile for the class block, next booked bout and rivalries, ⚔️ Tale of the Tape to compare any two fighters side by side with the exact odds, and the 📅 Scheduled toggle for the whole booked card. Late game, build the <strong>Fighting Pit Stable</strong> (Guild Tavern wing) to sign your own brawler — pick a class, train attributes with gold, collect revenue on every win, and schedule "dives" with the Fixed Fights crew. Buy low, sell high — track your portfolio P&amp;L live.</li>
++            <li data-sub-gate="gold"><strong class="text-amber-300">🪙 Gold Coins:</strong> Tavern winnings now pay out as Gold Coins instead of mana. Bosses (every 5th wave) also drop Gold, and a <em>Boss Bounty</em> DM check appears on each boss wave. Spend Gold at the Pawn Shop (Gold Exchange: basic mana 1.4 🪙, 💖 3 🪙, Boss Vulnerability scroll, Elixir of Overdrive). Gear levels 11-20 need Gold too. Gold resets on Retire unless you own the Vault perk.</li>
+             <li><strong class="text-amber-300">🔥 Win Buffs:</strong> Slots win = Frenzy +50% dmg, Blackjack win = +2 crit range, D20 Duel win = +35% party speed and a Tavern Barrage, all for 3 minutes. Holding Fighter Market shares gives a Sponsor damage aura. Stuck on a wave? The Tavern button pulses and offers a 1-Click Quick Bet.</li>
+-            <li><strong class="text-fuchsia-300">🕶️ Subterfuge tab:</strong> Spend elemental mana on per-run cheats (Scry the Shoe, Weighted Fate, Bane of the Keeper, Glamour the Bust, Purify the Curse, Fix the Brawl...). They reset on Retire.</li>
++            <li data-sub-gate="tcheat"><strong class="text-fuchsia-300">🕶️ Subterfuge tab:</strong> Spend elemental mana on per-run cheats (Scry the Shoe, Weighted Fate, Bane of the Keeper, Glamour the Bust, Purify the Curse, Fix the Brawl...). They reset on Retire.</li>
+             <li>Your lifetime wagered/won/biggest win are tracked in the tavern header.</li>
+           </ul>
+         </section>
+@@ -4159,15 +4431,60 @@
+           <p class="g-note" style="margin-top: 6px">Draft the <strong class="text-amber-300">Fortune's Favor</strong> augment (Gold tier) to make d20s spawn <strong>2x more often</strong> and buffs last <strong>50% longer</strong>!</p>
+         </section>
+ 
+-        <!-- Section 10: Quest Items & Pawn Shop -->
+-        <section class="inset guide-sec g-fuchsia">
++        <!-- Section 10: Quest Items & Pawn Shop — gated on inv (W-2 flow batch) -->
++        <section class="inset guide-sec g-fuchsia" data-gate="inv">
+           <h3><span>🎁 10. Quest Items &amp; Pawn Shop</span></h3>
+           <p>When you <strong>succeed</strong> at a Dungeon Master skill check, you earn a quest item based on the <strong>choice you picked</strong> (e.g., the DEX path drops a different item than the STR path). Items have two uses:</p>
+           <ul class="g-list list-disc list-inside">
+             <li><strong class="text-fuchsia-300">Passive team buffs</strong> while in your inventory — +click damage, +crit, +mana gen, +party DPS, -shop costs, +fumble dodge, +DM roll bonus, etc.</li>
+             <li><strong class="text-amber-300">Sell for mana</strong> at the 💰 Pawn Shop in the tavern — each item has a sell value in a specific element.</li>
+           </ul>
+-          <p class="g-note" style="margin-top: 6px">The Pawn Shop also sells a <strong>rotating stock</strong> of 3-4 random items every 8 hours (priced ~1.5x sell value) — buy items you want to keep for their buffs, or sell duplicates for quick mana. 12 quest items exist across 4 rarities: Common, Uncommon, Rare, Epic.</p>
++          <p class="g-note" style="margin-top: 6px">The Pawn Shop also sells a <strong>rotating stock</strong> of 3-4 random items, refreshed every <strong>2 minutes</strong> (priced 1.5–2x sell value — the Guild Tavern's Pawn Shop wing cuts prices and speeds restocks) — buy items you want to keep for their buffs, or sell duplicates for quick mana. 12 quest items exist across 4 rarities: Common, Uncommon, Rare, Epic. Once you own the Guild Tavern's Pawn Shop wing, selling any item also pays a bonus of +4% of its sell value per wing level in that item's element — see §12.</p>
++        </section>
++
++        <!-- Section 11: Trophy Room — v26.12.22-W-3 (IGM alignment batch). Gated on
++             trophy (set when the first trophy is earned). -->
++        <section class="inset guide-sec g-gold" data-gate="trophy">
++          <h3><span>🏆 11. Trophy Room — Achievements</span></h3>
++          <p><strong>22 trophies</strong> across 5 families: dice history (Nat 20s, crits, fumbles), waves &amp; prestige, resources, gambling, and the world. They are earned forever — a Retire never takes them back.</p>
++          <ul class="g-list list-disc list-inside">
++            <li><strong class="text-amber-300">Where:</strong> the Character Sheet's Trophy Room panel, below Quest Items. It appears when you earn your first trophy.</li>
++            <li><strong class="text-amber-300">Progress:</strong> every unearned trophy shows a live progress line — e.g. "25 lifetime Natural 20s — 13/25 (52%)" — so you always know how close you are.</li>
++            <li><strong class="text-amber-300">Sources:</strong> hover any mana pill in the wallet to see that element's <em>lifetime earned</em> and <em>all-time peak</em>; the trophies read the same numbers.</li>
++            <li><strong class="text-fuchsia-300">Trophy-favored runs:</strong> fumble-count and big-win trophies want risk; wave and peak-hold trophies want patience. Chasing all 22 is its own game.</li>
++          </ul>
++          <p class="g-note" style="margin-top: 6px">Trophies are flavor and bragging rights, not power — no trophy changes any number in the game (IGM allows achievement effects, but this game keeps them cosmetic so a new player is never pushed toward a bad decision by an achievement).</p>
++        </section>
++
++        <!-- ══ v26.12.22-W-4 (docs batch): §12 Guild Tavern + §13 Guilds at War.
++             Both were shipped in W-1 and are the game's whole late game, but the
++             Guide never mentioned either. Same progressive gating as every other
++             section: gt = you own a Guild Tavern, gw = the Grove's guilds have
++             woken up (best wave 15+). GATE_WAVE supplies the teaser numbers. -->
++        <section class="inset guide-sec g-amber" data-gate="gt">
++          <h3><span>🍻 12. Your Guild Tavern — the Meta-Economy</span></h3>
++          <p>After your <strong>first Retire</strong>, the 🍻 Tavern's <strong>Guild</strong> tab opens: buy your own <strong>Guild Tavern</strong> (a one-time gold purchase) and it keeps earning <strong>🪙 every second across retirements — even while the game is closed</strong> (up to the offline cap).</p>
++          <ul class="g-list list-disc list-inside">
++            <li><strong class="text-amber-300">Ventures (6):</strong> Taproom, Rigged Slots, Marked Cards, Loaded Dice, Fixed Fights, Back Alley Dealings — each a levelable income stream themed on tavern rackets; leveling costs gold and scales per level.</li>
++            <li><strong class="text-amber-300">Wings (5):</strong> Guild Hall (guilds, member slots, training, quests — and at level 4, <em>Auto Gold Delivery</em> for your leased bars), Guild House (display trophies: each placed relic = <strong>+4% tavern gold</strong>, and more display slots per level), Weapon &amp; Armor Shop (<strong>-3% gear costs</strong> per level in the main game, max -30%), Pawn Shop (better prices, faster restocks, +sell bonus), and the <strong>Fighting Pit Stable</strong> — sign your own brawler onto the Fighter Market (see §8).</li>
++            <li><strong class="text-amber-300">Tavern Relics (12):</strong> earned from lifetime deeds — 100 tyrants slain, 10 bosses, Level 5, Level 10, 10,000 clicks, retiring once, 10 retirements, Taproom Lv 25, Loaded Dice Lv 10, Fixed Fights Lv 10, 25 guild quests, and 1,000,000 🪙 earned in the tavern. Place them in the Guild House; the more displayed, the fatter your gold multiplier.</li>
++            <li><strong class="text-amber-300">Upkeep:</strong> operations run on elemental mana — if a venture's element pool runs dry it stalls. Buy <strong>🪙 Mana Gear</strong> with gold to cover the drain permanently.</li>
++            <li><strong class="text-amber-300">Guild quests:</strong> send your tavern's members on timed quests for gold and renown — they run while the game is closed too.</li>
++          </ul>
++          <p class="g-note" style="margin-top: 6px">The Guild Tavern is the bridge between runs: renown buys perks, the tavern pays gold, and the two compound. It is the engine that makes Retiring feel like progress instead of loss.</p>
++        </section>
++
++        <section class="inset guide-sec g-fuchsia" data-gate="gw">
++          <h3><span>🗺️ 13. Guilds at War — the Grove Opens</span></h3>
++          <p>From <strong>best wave 15</strong>, the Adventure Map (Grove) wakes up: guild encounters appear as you climb, each a d20 decision with lasting consequences for your standing with that guild.</p>
++          <ul class="g-list list-disc list-inside">
++            <li><strong class="text-fuchsia-300">Reputation:</strong> every encounter moves it. High reputation buys <strong>alliances</strong>; neglect or insults burn it into <strong>guild wars</strong>.</li>
++            <li><strong class="text-fuchsia-300">Raids:</strong> enemy guilds can raid you and <strong>steal gold, mana, items and gear</strong> — the only way to reclaim stolen loot is to raid the attacking guild back and win.</li>
++            <li><strong class="text-fuchsia-300">Allied assistance:</strong> pay an allied guild to assist in GvG or adventure raids — the loot splits <strong>60/40</strong> in your favor.</li>
++            <li><strong class="text-fuchsia-300">Buy-a-bar:</strong> guilds lease inns on the map for gold income; a guild party must travel there to collect the takings — until you buy <em>Auto Gold Delivery</em> (Guild Hall lv 4), when it flows home on its own.</li>
++            <li><strong class="text-fuchsia-300">Per-guild lore &amp; profiles:</strong> each guild has a profile card and its own temperament; they unlock one by one as your best wave climbs.</li>
++          </ul>
++          <p class="g-note" style="margin-top: 6px">The Guild log filter follows all of it; incoming raids arrive as boss-fight-style banner toasts. This is the map-control phase — alliances or wars to take the whole Grove — the lead-in to the far-side expansion.</p>
+         </section>
+       </div>
+     </div>
+@@ -4446,20 +4763,53 @@
    try { reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
  
    /* ── table options: presentation only, stored apart from the game save ─────────────── */
@@ -618,7 +897,7 @@
      function make() {
        if (ctx) return true;
        var AC = window.AudioContext || window.webkitAudioContext;
-@@ -4489,7 +4731,8 @@
+@@ -4489,7 +4839,8 @@
          } catch (e) {}
        });
      }
@@ -628,7 +907,7 @@
      function clip(name) {
        var meta = CLIPS[name], src, g;
        if (!ok(name, meta.gap)) return;
-@@ -4497,7 +4740,7 @@
+@@ -4497,7 +4848,7 @@
        g = ctx.createGain();
        g.gain.value = meta.gain;
        src.buffer = files[name];
@@ -637,7 +916,7 @@
        src.onended = (function (node) { return function () { if (live[name] && live[name].src === node) delete live[name]; }; })(src);
        src.start();
        live[name] = { src: src, g: g };
-@@ -4526,7 +4769,8 @@
+@@ -4526,7 +4877,8 @@
        last[name] = t;
        return true;
      }
@@ -647,7 +926,7 @@
        var t = ctx.currentTime + (at || 0), o = ctx.createOscillator(), g = ctx.createGain();
        o.type = type;
        o.frequency.setValueAtTime(Math.max(1, f0), t);
-@@ -4534,10 +4778,10 @@
+@@ -4534,10 +4886,10 @@
        g.gain.setValueAtTime(0.0001, t);
        g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -660,7 +939,7 @@
        var t = ctx.currentTime + (at || 0), s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
        s.buffer = buf;
        f.type = "bandpass"; f.Q.value = q || 1;
-@@ -4545,23 +4789,23 @@
+@@ -4545,23 +4897,23 @@
        if (f1 && f1 !== f0) f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
        g.gain.setValueAtTime(vol, t);
        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -698,7 +977,7 @@
      };
      function unlock() {
        if (!make()) return;
-@@ -4574,9 +4818,12 @@
+@@ -4574,9 +4926,12 @@
        // by name: the clip, its synthesised stand-in while it is still being decoded, else a synthesised effect
        play: function (name, p) {
          if (!ctx || ctx.state !== "running" || !pref.sfx) return;
@@ -712,7 +991,7 @@
        off: function () { if (ctx && ctx.state === "running") { stopAll(); ctx.suspend(); } },
        on: function () { if (ctx && ctx.state === "suspended" && pref.sfx && pref.vol > 0) ctx.resume(); },
        fade: cut
-@@ -4946,6 +5193,47 @@
+@@ -4946,6 +5301,47 @@
    if (bLaugh) bLaugh.addEventListener("click", function () { pref.laugh = pref.laugh ? 0 : 1; savePref(); syncOptions(); });
    if (rVol) rVol.addEventListener("input", function () { pref.vol = +rVol.value; savePref(); syncOptions(); sfx.volume(pref.vol); });
  
@@ -760,7 +1039,330 @@
    /* ── start ───────────────────────────────────────────────────────────────────────────── */
    syncOptions();
    apply(true);
-@@ -10807,8 +11095,10 @@
+@@ -4986,7 +5382,9 @@
+         { key: "critMultiplier", label: "Critical Hit Multiplier", value: 3, desc: "Damage multiplier on Natural 20" },
+         { key: "baseCritThreshold", label: "Base Crit d20 Roll", value: 20, desc: "Minimum d20 roll needed to crit (20 = 5%)" },
+         { key: "fumbleStunMs", label: "Fumble Stun Duration (ms)", value: 900, desc: "Stun milliseconds on Natural 1" },
+-        { key: "wavesPerAugment", label: "Waves Per Augment Draft", value: 5, desc: "How many waves between 1-of-3 Augment drafts" },
++        { key: "wavesPerAugment", label: "Waves Per Augment Draft", value: 5, desc: "Waves between 1-of-3 Augment drafts (5 = twice per chapter)" },
++        { key: "wavesPerLevel", label: "Waves Per Level", value: 10, desc: "Waves per level; every Nth wave is a Chapter Boss, beating it dings a level" },
++        { key: "chapterBossHpMult", label: "Chapter Boss HP Mult", value: 1.75, desc: "HP multiplier on Chapter Bosses (the wall you break to level up)" },
+         { key: "encounterIntervalSec", label: "DM Encounter Timer (sec)", value: 50, desc: "Seconds between random DM roleplay events" },
+         { key: "advantageHeartCost", label: "Heart Cost for Advantage", value: 10, desc: "Heart mana spent to roll 2d20 take highest" },
+         { key: "rerollWaterCost", label: "Augment Reroll Water Cost", value: 200, desc: "Water cost to reroll the 3 Augment cards" },
+@@ -5165,6 +5563,14 @@
+       tutorialCompletedSteps: [],
+       // Tavern gambling stats (persists across sessions)
+       tavernStats: { totalWagered: 0, totalWon: 0, biggestWin: 0, spins: 0, bjHands: 0, bjWins: 0, diceGames: 0, diceWins: 0, marketTrades: 0, marketProfit: 0 },
++      // v26.12.22-W-3 (IGM alignment batch): lifetime dice + resource stats —
++      // IGM's `show earned` / `show max` for resources, and `thing:clicks` for buttons,
++      // adapted to this game. Lifetime = survives Retire (IGM achievements are forever).
++      lifetime: {
++        nat20: 0, fumbles: 0, crits: 0,         // dice history across all runs
++        manaEarned: { fire: 0, water: 0, earth: 0, wind: 0, heart: 0 },  // total ever gained (never decreases)
++        manaPeak:    { fire: 0, water: 0, earth: 0, wind: 0, heart: 0 }   // highest wallet balance ever held
++      },
+       // Prestige / Meta-Progression (persists across retirements)
+       prestige: {
+         renown: 0,              // unspent Heroic Renown
+@@ -5210,7 +5616,7 @@
+         id: "step_waves",
+         stepNum: 3,
+         title: "Step 3: Monster Slain & Earth Mana",
+-        body: "Victory! Slaying monsters drops ⛰️ Earth Mana and advances your Wave. Every 5 Waves unlocks a special 1-of-3 Augment Draft."
++        body: "Victory! Slaying monsters drops ⛰️ Earth Mana and advances your Wave. Every 5 Waves unlocks a 1-of-3 Augment Draft — and every 10th wave is a Chapter Boss: beat it to LEVEL UP."
+       },
+       {
+         id: "step_dm",
+@@ -5225,16 +5631,42 @@
+         body: "An Eldritch Augment Draft is available! Spend Elemental Mana to buy 1 of the 3 Augments—once chosen, the other 2 lock out until your next draft round."
+       },
+       {
+-        id: "step_saves",
++        id: "step_level",
+         stepNum: 6,
++        title: "Step 6: Level Up!",
++        // v26.12.22-W-5 (leveling batch): fires once on the first ding. It
++        // explains the whole chapter system in the moment it happens.
++        body: "⬆️ You dinged! Beating the Chapter Boss moved you up a level: the next 10 waves are tougher (monsters spawn at your new level), new systems unlock with LEVELS now — and your gold bonus just landed. The Wave plaque shows L2 · W1/10: chapter 2, wave 1 of 10."
++      },
++      {
++        id: "step_saves",
++        stepNum: 7,
+         title: "Step 6: Settings, Dev DB & Save Strings",
++        // v26.12.22-W-4 (docs batch): this step existed since the first build but had
++        // NO trigger site — it never fired. openSaveModal() and openDevModal() now
++        // both call it, so the tip shows the first time either is opened.
+         body: "Your campaign auto-saves every 10s. Open ⚙️ Settings & Save anytime to export a Base64 Save String, or open 🗄️ Dev DB to tweak game numbers live!"
+       },
+       {
+         id: "step_prestige",
+-        stepNum: 7,
++        stepNum: 8,
+         title: "Step 7: Prestige &mdash; Retire to the Tavern",
+-        body: "Reached Wave 15? Click 🏕️ Prestige to retire your campaign for Heroic Renown! Spend Renown on permanent Skill Tree perks (Battle Hardened, Action Surge, Loaded Dice) that persist across all future runs."
++        // v26.12.22-W-2 (flow batch): corrected numbers — the Prestige button itself
++        // reveals at best-wave 25 (ret flag), and retiring requires Wave 50 by default
++        // (prestigeWaveReq global). The old text said "Wave 15" for both, which
++        // confused new players hunting for a button that would never appear.
++        body: "The 🏕️ Prestige button appears once your best wave hits 25. Retiring (available from Wave 50) resets this campaign — wave, mana, stats, party, augments — and pays you permanent Heroic Renown. Spend Renown in the Skill Tree (Battle Hardened, Action Surge, Loaded Dice) on perks that persist across all future runs."
++      },
++      {
++        id: "step_guilds",
++        stepNum: 9,
++        title: "Step 8: Guilds at War &mdash; the Grove Opens",
++        // v26.12.22-W-4 (docs batch): the tutorial ended at Prestige, but the game's
++        // late game (guild encounters, raids, alliances) arrived with it and nothing
++        // introduced it. Fired once from the gw unlock (best wave 15 — the same
++        // moment the W-1 boot note wakes the Grove), so it lands exactly when the
++        // world actually opens for that player.
++        body: "The Adventure Map stirs! Guild encounters appear as your best wave climbs — each is a d20 decision that moves your reputation with that guild. High reputation buys allies (paid assists split loot 60/40); hostility burns into guild wars, and enemy raids can steal gold, mana, items and gear — raid them back and win to reclaim it. After your first Retire, buy your own 🍻 Guild Tavern for a gold income that runs across retirements, even offline. Read Guide sections 12 and 13 for the whole picture."
+       }
+     ];
+ 
+@@ -5309,6 +5741,45 @@
+       showToast("💡 Tutorial pop-ups disabled. Re-enable anytime in Settings.", "info");
+     }
+ 
++    /*************************************************************************
++     * v26.12.22-W-5 (leveling batch): LEVEL-UP CELEBRATION FX
++     * Self-contained. levelDingFX(lv) is function-declared here — hoisted to
++     * the top of this script block, so the ding in handleMonsterDefeated
++     * (which runs earlier in the file) can call it. DOM nodes are created
++     * lazily; guards keep it a no-op if the layout changed.
++     *************************************************************************/
++    function levelDingFX(lv) {
++      try {
++        if (!document.getElementById("ce-levelup-banner")) {
++          document.body.insertAdjacentHTML("beforeend",
++            '<div id="ce-levelup-banner" style="display:none;position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:12000;pointer-events:none;text-align:center">' +
++            '<div style="font-size:clamp(1.6rem,5vw,3rem);font-weight:900;color:#fde68a;text-shadow:0 0 24px rgba(251,191,36,.85),0 2px 4px #000">⬆️ LEVEL UP!</div>' +
++            '<div id="ce-levelup-lv" style="font-size:clamp(1rem,3vw,1.5rem);font-weight:800;color:#fef3c7;margin-top:4px"></div>' +
++            '<div style="margin-top:6px;font-size:.8rem;color:#e4e4e7">New chapter monsters spawn at your level — gates unlock with levels now</div>' +
++            '</div>');
++        }
++        const b = document.getElementById("ce-levelup-banner");
++        const t = document.getElementById("ce-levelup-lv");
++        if (!b || !t) return;
++        t.textContent = "You are now Level " + lv;
++        b.style.display = "block";
++        b.animate([
++          { opacity: 0, transform: "translateX(-50%) scale(.7)" },
++          { opacity: 1, transform: "translateX(-50%) scale(1)", offset: .18 },
++          { opacity: 1, offset: .8 },
++          { opacity: 0, transform: "translateX(-50%) translateY(-14px) scale(1.05)" }
++        ], { duration: 2600, easing: "ease-out" }).onfinish = () => { b.style.display = "none"; };
++        const plaque = document.getElementById("ui-level");
++        if (plaque && plaque.animate) {
++          plaque.animate([
++            { transform: "scale(1)" }, { transform: "scale(1.6)", offset: .3 },
++            { transform: "scale(1.25)", offset: .7 }, { transform: "scale(1)" }
++          ], { duration: 900, easing: "ease-out" });
++        }
++        try { window.fxSound("coin"); } catch (e) {}
++      } catch (e) { /* celebration must never break the kill path */ }
++    }
++
+     function resetTutorialProgress() {
+       state.tutorialCompletedSteps = [];
+       state.tutorialEnabled = true;
+@@ -5463,6 +5934,30 @@
+       return mult;
+     }
+ 
++    /* ═══ v26.12.22-W-5 (leveling batch): CHAPTER & LEVEL SYSTEM ═══
++       Ten waves per level. Every 10th wave is a Chapter Boss (1.75x HP);
++       slaying it dings the player one level and the next chapter's monsters
++       spawn at the higher level. state.wave keeps counting globally — every
++       HP/renown/curve reads it unchanged — so the level is DERIVED, never
++       stored: old saves load correct with zero migration. */
++    const WAVES_PER_LEVEL = () => Math.max(2, Math.floor(getGlobal("wavesPerLevel") || 10));
++    const levelOf = w => Math.floor((Math.max(1, w) - 1) / WAVES_PER_LEVEL()) + 1;
++    const innerWaveOf = w => ((Math.max(1, w) - 1) % WAVES_PER_LEVEL()) + 1;
++    const isChapterBossWave = w => innerWaveOf(w) === WAVES_PER_LEVEL();
++    const bossLv = () => levelOf(state.wave);
++
++    function chapterBossHpMult() {
++      // Chapter Boss: a real HP wall (math-of-idle-games: cost/HP growth must
++      // outrun income growth or the wall vanishes). 1.75x on top of the deck's
++      // own exponential hpScale^wave — a spike that asks for one augment round.
++      return Math.max(1, Number(getGlobal("chapterBossHpMult")) || 1.75);
++    }
++    function chapterBossGold(lv) {
++      // One-off Ding Bonus, tuned with the gx bossGold curve (w*6 + w/5^1.65).
++      // 30 for L1 (a felt reward, not an economy break), then x1.5 per level.
++      return Math.max(10, Math.round(20 * Math.pow(1.5, Math.max(1, lv)) / 1.5));
++    }
++
+     function getClickDamage() {
+       const base = getGlobal("baseClickDamage");
+       const strBonus = (state.stats.STR - 10) * 1.0 + Math.max(0, getStatMod("STR")) * 1.0;
+@@ -5570,6 +6065,14 @@
+       if (element === "earth") earthFindMult = 1 + getItemValue("ITEM_EARTH_FIND");
+       /* float-fix: round2 applied */
+       state.mana[element] = Math.round(((state.mana[element] || 0) + amount * affMult * surgeMult * manaSurgeMult * itemGenMult * earthFindMult) * 100) / 100;
++      // v26.12.22-W-3 (IGM alignment): `show earned` / `show max` — track what the
++      // wallet ever gained and the highest balance ever held. Survives Retire, never
++      // decreases (losses/spending don't claw it back), matching IGM's earned semantics.
++      if (state.lifetime) {
++        const gained = Math.round(amount * affMult * surgeMult * manaSurgeMult * itemGenMult * earthFindMult * 100) / 100;
++        state.lifetime.manaEarned[element] = Math.round(((state.lifetime.manaEarned[element] || 0) + gained) * 100) / 100;
++        if (state.mana[element] > (state.lifetime.manaPeak[element] || 0)) state.lifetime.manaPeak[element] = state.mana[element];
++      }
+     }
+ 
+     /*************************************************************************
+@@ -5594,6 +6097,12 @@
+         maxHp = Math.round(maxHp * 1.5);
+       }
+ 
++      // v26.12.22-W-5: Chapter Boss — every 10th wave is the level gate.
++      // A hard 1.75x spike on top of the deck's own hpScale^wave curve.
++      if (isChapterBossWave(state.wave)) {
++        maxHp = Math.round(maxHp * chapterBossHpMult());
++      }
++
+       state.monsterMaxHp = maxHp;
+       state.monsterHp = maxHp;
+ 
+@@ -5704,6 +6213,8 @@
+         }
+         const stunMs = getGlobal("fumbleStunMs") || 900;
+         setFumbleStun(stunMs);
++        // v26.12.22-W-3 (IGM alignment): lifetime fumble count for the Trophy Room
++        if (state.lifetime) state.lifetime.fumbles++;
+         logCombat(`🎲 Rolled NAT 1! Critical Fumble — stunned briefly!`, "text-red-400 font-bold");
+         spawnFloatingText("FUMBLE! (1)", "text-red-400", event && event.clientX, event && event.clientY);
+         // Reset combo on fumble unless Steady Hands augment is active
+@@ -5752,6 +6263,13 @@
+       }
+ 
+       if (isCrit) {
++        // v26.12.22-W-3 (IGM alignment): lifetime crit count; a literal Nat 20 is also
++        // tracked separately (guaranteed crits from Sneak Attack/Overclock don't count
++        // as nat20s — IGM's expression `thing:clicks` semantics: count what the die said)
++        if (state.lifetime) {
++          state.lifetime.crits++;
++          if (d20 === 20) state.lifetime.nat20++;
++        }
+         const arena = document.getElementById("monster-arena");
+         if (arena) {
+           arena.classList.remove("shake-crit");
+@@ -5855,6 +6373,18 @@
+       );
+ 
+       const defeatedWave = state.wave;
++      // v26.12.22-W-5 (leveling batch): the DING. defeatingWave is the chapter
++      // boss (inner wave 10); the new wave starts the next level. No save
++      // change: level is derived, so a reload mid-celebration is harmless.
++      if (isChapterBossWave(defeatedWave)) {
++        const newLv = levelOf(state.wave + 1);
++        const gold = chapterBossGold(newLv);
++        window.addGold(gold);
++        showToast(`⬆️ LEVEL UP! You are now Level ${newLv}! (+${gold} 🪙 Ding Bonus)`, "success");
++        logCombat(`☠️ Chapter Boss felled — LEVEL ${newLv}! The next chapter's monsters spawn at your new level. +${gold} 🪙 Level-Up bonus.`, "text-amber-300 font-bold");
++        try { levelDingFX(newLv); } catch (e) {}
++        triggerTutorialStep("step_level");
++      }
+       state.wave += 1;
+     // v26.12.15-6: tell the page that a wave was passed; nothing in the game listens to it
+     window.dispatchEvent(new CustomEvent("ce:wave-passed", { detail: { wave: defeatedWave } }));
+@@ -6258,7 +6788,7 @@
+       const listEl = document.getElementById("active-augments-list");
+       if (!listEl) return;
+       if (!state.activeAugments.length) {
+-        listEl.innerHTML = `<div class="col-span-full text-xs text-zinc-500 italic flex items-center justify-center py-2">No Augments drafted yet. Reach Wave ${Math.max(1, getGlobal("wavesPerAugment") || 5)} to draft 1 of 3!</div>`;
++        listEl.innerHTML = `<div class="col-span-full text-xs text-zinc-500 italic flex items-center justify-center py-2">No Augments drafted yet. Reach W${innerWaveOf(Math.max(1, getGlobal("wavesPerAugment") || 5))}/10 (L${levelOf(Math.max(1, getGlobal("wavesPerAugment") || 5))}) to draft 1 of 3!</div>`;
+         return;
+       }
+       listEl.innerHTML = state.activeAugments.map(augId => {
+@@ -6681,6 +7211,8 @@
+     function openDevModal() {
+       renderDevTable();
+       document.getElementById("dev-modal").classList.remove("hidden");
++      // v26.12.22-W-4 (docs batch): second trigger site for the previously-dead step_saves
++      triggerTutorialStep("step_saves");
+     }
+ 
+     function closeDevModal() {
+@@ -6893,12 +7425,15 @@
+       const template = getCurrentMonsterTemplate();
+       const elMeta = ELEMENT_META[template.element] || ELEMENT_META.earth;
+ 
+-      writeUiText("ui-wave", state.wave);
++      // v26.12.22-W-5: plaque shows the chapter-local view (L2 · W3/10);
++      // state.wave keeps counting globally — every curve reads it unchanged.
++      writeUiText("ui-level", levelOf(state.wave));
++      writeUiText("ui-wave", innerWaveOf(state.wave));
+       const wavesPerAug = Math.max(1, getGlobal("wavesPerAugment"));
+       const nextAugWave = Math.ceil((state.wave + 0.01) / wavesPerAug) * wavesPerAug;
+-      writeUiText("ui-next-augment", `Wave ${nextAugWave}`);
++      writeUiText("ui-next-augment", `W${innerWaveOf(nextAugWave)}/10 (L${levelOf(nextAugWave)})`);
+ 
+-      writeUiText("monster-name", template.name);
++      writeUiText("monster-name", isChapterBossWave(state.wave) ? "☠️ " + template.name : template.name);
+       writeUiText("monster-emoji", template.emoji);
+       const badge = document.getElementById("monster-element-badge");
+       if (badge) {
+@@ -7052,7 +7587,18 @@
+     }
+ 
+     function showToast(message, type = "info") {
++      // v26.12.22-W-2 (flow batch): toast discipline, learned from the IGM handbook —
++      // the feed is capped at 4 live toasts (oldest removed first) and an identical
++      // message posted within 1.2s is deduped instead of stacking a wall of repeats.
++      // Fumble toasts are exempt from BOTH rules: the 5+ pile-up is what triggers the
++      // villain's evil laugh, so the presentation layer must still be able to count them.
+       const box = document.getElementById("toast-box");
++      const isFumble = typeof message === "string" && message.indexOf("💥 Fumbled!") === 0;
++      if (!isFumble) {
++        const dup = [...box.children].find(el => el.__toastMsg === message && (Date.now() - el.__toastAt) < 1200);
++        if (dup) { dup.__toastAt = Date.now(); return; } // already on screen: just extend its life
++        while (box.children.length >= 4) box.firstChild.remove();
++      }
+       const toast = document.createElement("div");
+       const colors = {
+         success: "bg-emerald-950 border-emerald-500 text-emerald-200",
+@@ -7061,10 +7607,12 @@
+       };
+       toast.className = `px-3.5 py-2 rounded-lg border text-xs font-semibold shadow-xl transition-opacity duration-300 ${colors[type] || colors.info}`;
+       toast.textContent = message;
++      toast.__toastMsg = message;
++      toast.__toastAt = Date.now();
+       // v26.12.22 (fumble batch) — tag fumble toasts so the presentation layer can
+       // count the pile-up without depending on the emoji-swap rewriter (💥 becomes
+       // an SVG icon inside toasts, which would corrupt any text-based matching)
+-      if (typeof message === "string" && message.indexOf("💥 Fumbled!") === 0) toast.classList.add("fumble-toast");
++      if (isFumble) toast.classList.add("fumble-toast");
+       box.appendChild(toast);
+       setTimeout(() => {
+         toast.style.opacity = "0";
+@@ -10614,6 +11162,8 @@
+           clickCount: state.clickCount,
+           tutorialEnabled: state.tutorialEnabled,
+           tutorialCompletedSteps: state.tutorialCompletedSteps,
++          // v26.12.22-W-3: lifetime dice + resource stats travel in the save (IGM show earned/show max)
++          lifetime: state.lifetime,
+           // Prestige / meta-progression (persists across retirements)
+           prestige: state.prestige,
+           actionSurgeClicksMod: state.actionSurgeClicksMod,
+@@ -10693,6 +11243,15 @@
+         }, s.tavernStats);
+       }
+ 
++      // v26.12.22-W-3: restore lifetime dice/resource stats; older saves get a fresh
++      // lifetime block (IGM: earned/max only ever grow, so merge per-field, never reset)
++      state.lifetime = Object.assign(
++        { nat20: 0, fumbles: 0, crits: 0, manaEarned: {}, manaPeak: {} },
++        (s.lifetime && typeof s.lifetime === "object") ? s.lifetime : {}
++      );
++      state.lifetime.manaEarned = Object.assign({ fire: 0, water: 0, earth: 0, wind: 0, heart: 0 }, state.lifetime.manaEarned || {});
++      state.lifetime.manaPeak = Object.assign({ fire: 0, water: 0, earth: 0, wind: 0, heart: 0 }, state.lifetime.manaPeak || {});
++
+       // Restore fighter market
+       if (s.market && typeof s.market === "object") {
+         state.market = Object.assign({ fighters: [], portfolio: {}, log: [], initialized: false }, s.market);
+@@ -10807,15 +11366,60 @@
      function openSaveModal() {
        cancelHardReset();
        updateTutorialToggleUI();
@@ -769,9 +1371,13 @@
        document.getElementById("import-save-textarea").value = "";
 +      resetSettingsTab(); // v26.12.22-6: always open on the Audio tab, disarmed
        document.getElementById("save-modal").classList.remove("hidden");
++      // v26.12.22-W-4 (docs batch): step_saves existed but nothing ever triggered
++      // it — the Settings/Dev DB tip was dead code from the original build. Both
++      // entry points that open the save/settings UI now fire it once.
++      triggerTutorialStep("step_saves");
      }
  
-@@ -10816,6 +11106,45 @@
+     function closeSaveModal() {
        document.getElementById("save-modal").classList.add("hidden");
      }
  
@@ -817,16 +1423,38 @@
      function refreshExportSaveString() {
        const payload = buildSavePayload();
        const b64 = encodeSaveToBase64(payload);
-@@ -11241,7 +11570,7 @@
+@@ -10976,7 +11580,20 @@
+         const wEl = document.getElementById(`wallet-${el}`);
+         if (wEl) wEl.textContent = window.fmtQty(state.mana[el] || 0, short);
+         const pill = document.getElementById(`wallet-${el}-pill`);
+-        if (pill) pill.title = getManaBreakdown(el); // the breakdown lists the exact current amount
++        if (pill) {
++          // the breakdown lists the exact current amount;
++          // v26.12.22-W-3 (IGM alignment): `show earned` / `show max` — append the
++          // lifetime earned and all-time peak, the two resource stats IGM puts in
++          // every resource tooltip by default.
++          let tip = getManaBreakdown(el);
++          if (state.lifetime) {
++            const earned = state.lifetime.manaEarned[el] || 0, peak = state.lifetime.manaPeak[el] || 0;
++            if (earned > 0 || peak > 0) {
++              tip += `\n📊 Lifetime earned: ${earned.toLocaleString("en-US")}\n📈 All-time peak: ${peak.toLocaleString("en-US")}`;
++            }
++          }
++          pill.title = tip;
++        }
+       }
+     }
+ 
+@@ -11241,7 +11858,7 @@
      // ── AUTO VERSION CHECK ───────────────────────────────────────────
      // Fetches version.txt from the GitHub repo to detect new releases.
      // If a newer version is found, shows a toast prompting the player to refresh.
 -    const CURRENT_VERSION = "v26.12.16-1";
-+    const CURRENT_VERSION = "v26.12.22-W-1";
++    const CURRENT_VERSION = "v26.12.22-W-5";
      let lastVersionCheck = 0;
  
      // v26.12.15-6: a version is read as its numbers ("v26.12.15-6" → 26, 12, 15, 6), so "newer" is a
-@@ -11445,14 +11774,37 @@
+@@ -11445,14 +12062,37 @@
    const sp=sponsorBonus(); if(sp>0) h+=`<span class="gx-b" style="color:#fb7185;border-color:#fb7185">📈 Sponsor +${Math.round(sp*100)}% DMG</span>`;
    for(const u of GAME_DB.units) if(lowMana[u.id]) h+=`<span class="gx-b" style="color:#fb923c;border-color:#fb923c">⚠️ Low ${EM()[u.element].emoji} ${u.name} (30% DPS)</span>`;
    const stalled=(t-waveStartedAt)/1000>=15&&!act("frenzy");
@@ -867,7 +1495,7 @@
    state.mana[el]-=bet; state.tavernStats.totalWagered+=bet;
    const won=Math.random()<.5, emoji=EM()[el].emoji;
    waveStartedAt=now(); updateAllUI();                       // the "stalled" prompt goes away at once
-@@ -11890,26 +12242,32 @@
+@@ -11890,26 +12530,32 @@
  function screenFlash(color,peak,ms){ if(!on()) return; flash.style.background=color; flash.animate([{opacity:peak},{opacity:0}],{duration:ms||180,easing:"ease-out"}); }
  function shakeBody(px,ms){ if(!on()) return; doc.body.animate([{transform:"translate(0,0)"},{transform:`translate(${-px}px,${px/2}px)`},{transform:`translate(${px}px,${-px/2}px)`},{transform:`translate(${-px/2}px,0)`},{transform:"translate(0,0)"}],{duration:ms||260}); }
  
@@ -916,7 +1544,223 @@
    }catch(e){} };
  
  /* ---------- wrap helpers ---------- */
-@@ -13833,5 +14191,1075 @@
+@@ -12129,18 +12775,212 @@
+ function statsUI(){const l=LT(),s=(i,a,b)=>{const x=$(i);if(x)x.innerHTML=`<b>${fmt(a)}</b><b>${fmt(b)}</b>`};s("gs-c",S.clicks,l.clicks);s("gs-k",S.kills,l.kills);s("gs-b",S.bosses,l.bosses)}
+ 
+ /* ---------- Progressive unlocks (flags are permanent; old saves unlock from Best Wave) ---------- */
+-const UL={stats:["Stats",b=>b>=2],log:["Combat Log",b=>b>=2],strip:["Crit stats",b=>b>=2],tavern:["🍻 Tavern",b=>b>=2],earth:["⛰️ Earth Mana",b=>b>=2],water:["💧 Water Mana",b=>b>=3],tup:["Gear & Stats",b=>b>=3],sheet:["Character Sheet",b=>b>=3],dm:["Dungeon Master's Table",b=>b>=4],wind:["🌪️ Wind Mana",b=>b>=4],heart:["💖 Heart Mana",b=>b>=4],inv:["Quest Items",b=>b>=4||state.inventory.length>0],aug:["Augments",b=>b>bossEv()],gold:["🪙 Gold Coins",b=>b>bossEv()],tgear:["Mana Gear",b=>b>bossEv()],tshop:["Pawn Shop",b=>b>bossEv()],dev:["Dev DB",b=>b>=10],tslots:["Slot Machine",b=>b>=10],tbj:["Blackjack",b=>b>=12],tdice:["Dice Duels",b=>b>=14],tmkt:["Fighter Market",b=>b>=18],tcheat:["Subterfuge",b=>b>=22],ret:["Prestige (Retire)",b=>b>=25||P().totalRetirements>0]};
+-function unlocks(){const b=P().bestWave||1,u=UX(),quiet=performance.now()<4000;for(const k in UL){if(!u[k]&&UL[k][1](b)){u[k]=1;if(!quiet)showToast("🔓 Unlocked: "+UL[k][0],"success")}document.body.classList.toggle("u-"+k,!!u[k])}}
++const UL={stats:["Stats",b=>b>=2],log:["Combat Log",b=>b>=2],strip:["Crit stats",b=>b>=2],tavern:["🍻 Tavern",b=>b>=2],earth:["⛰️ Earth Mana",b=>b>=2],water:["💧 Water Mana",b=>b>=3],tup:["Gear & Stats",b=>b>=3],sheet:["Character Sheet",b=>b>=3],dm:["Dungeon Master's Table",b=>b>=4],wind:["🌪️ Wind Mana",b=>b>=4],heart:["💖 Heart Mana",b=>b>=4],inv:["Quest Items",b=>b>=4||state.inventory.length>0],aug:["Augments",b=>b>bossEv()],gold:["🪙 Gold Coins",b=>b>bossEv()],tgear:["Mana Gear",b=>b>bossEv()],tshop:["Pawn Shop",b=>b>bossEv()],/* v26.12.22-W-5: gates re-keyed from flat waves to the chapter structure —
++   L2 (waves 11-19) opens the tavern's back rooms one at a time; the Level 3
++   ding (wave 21) brings Subterfuge and the Prestige button. Core-loop waves
++   (2/3/4/6) stay: that early pacing was tested. gw stays 15 — the GvG
++   engine's actual first-encounter wave. */
++dev:["Dev DB",b=>b>=11],tslots:["Slot Machine",b=>b>=11],tbj:["Blackjack",b=>b>=13],tdice:["Dice Duels",b=>b>=15],tmkt:["Fighter Market",b=>b>=17],tcheat:["Subterfuge",b=>b>=21],ret:["Prestige (Retire)",b=>b>=21||P().totalRetirements>0],
++/* v26.12.22-W-4 (docs batch): two late-game gates for the new guide sections —
++   gt = you own a Guild Tavern (the buy-a-tavern purchase, or Dev unlock);
++   gw = the Grove's guilds have woken (best wave 15, matching the W-1 boot note).
++   They only power guide gating + the roadmap pill, never hide any button. */
++gt:["Your Guild Tavern",()=>T().own===true],gw:["Guilds at War",b=>b>=15]};
++function unlocks(){const b=P().bestWave||1,u=UX(),quiet=performance.now()<4000;for(const k in UL){if(!u[k]&&UL[k][1](b)){u[k]=1;if(!quiet)showToast("🔓 Unlocked: "+UL[k][0],"success");
++/* v26.12.22-W-2 (flow batch): the 2.4s toast is easy to miss mid-fight — every unlock is
++   also written to the combat log so the wire keeps a persistent record of the journey.
++   logCombat is defined in the game's main script; it may not exist yet at page load. */
++try{if(typeof logCombat==="function")logCombat("🔓 Unlocked: "+UL[k][0]+" — best wave "+b,"text-emerald-300 font-bold")}catch(e){}
++}document.body.classList.toggle("u-"+k,!!u[k])}}
+ const _tt=triggerTutorialStep;triggerTutorialStep=function(id){const m={step_shop:"tavern",step_dm:"dm",step_prestige:"ret"};if(m[id]&&!UX()[m[id]])return;_tt(id)};
+ const _tre=triggerRandomEncounter;triggerRandomEncounter=function(){if(!UX().dm){state.dmTimer=15;return}_tre()};
+ 
++/* ---------- v26.12.22-W-2 (flow batch): roadmap pill ----------
++   "What's coming next?" answered at a glance, the way the IGM handbook wants req:
++   gates to feel. Extracts the wave number each gate's predicate first fires at by
++   testing b=1..60; finds the lowest not-yet-unlocked gate; renders it in the arena
++   toolbar as "🔒 Next: 🎰 Slot Machine · Wave 10 (4 to go)". Runs on the same 250ms
++   tick as unlocks() via the patch below. */
++const ulWave=k=>{const t=UL[k][1];for(let b=1;b<=120;b++){try{if(t(b))return b}catch(e){return 0}}return 0};
++function updateRoadmap(){
++  try{
++    const el=document.getElementById("roadmap-pill");if(!el)return;
++    const u=UX(),keys=Object.keys(UL);
++    let best=null;
++    for(const k of keys){
++      if(u[k])continue;
++      const w=ulWave(k);if(!w)continue;
++      if(!best||w<best.w)best={k,w};
++    }
++    if(!best){el.innerHTML="✅ Everything unlocked — see the 📖 Guide";el.style.display="";return;}
++    const have=P().bestWave||1,left=best.w-have;
++    el.innerHTML="🔒 Next: "+UL[best.k][0]+" · L"+levelOf(best.w)+" W"+innerWaveOf(best.w)+"/10"+(left>0?" ("+left+" to go)":" (this wave!)");
++    el.style.display="";
++  }catch(e){}
++}
++const _uUnlocks=unlocks;
++unlocks=function(){try{_uUnlocks()}catch(e){}try{updateRoadmap()}catch(e){}try{applyGuideGates()}catch(e){}};
++
++/* ---------- v26.12.22-W-2 (flow batch): progressive Field Guide ----------
++   IGM principle: don't teach the whole engine on day one. Guide sections that
++   carry data-gate="<flag>" collapse to a one-line teaser until the system is
++   earned; the content is untouched and reappears the moment it unlocks.
++   Section 8's gambling bullets carry data-sub-gate so each game only shows
++   after its own UL flag fires (slots W10, blackjack W12, dice W14, market W18,
++   subterfuge W22). No feature is removed — this only defers the reading load. */
++/* v26.12.22-W-5: teasers re-keyed to the chapter structure (same table as UL). */
++const GATE_WAVE={tup:3,dm:4,aug:6,dev:11,ret:21,tavern:2,inv:4,tslots:11,tbj:13,tdice:15,tmkt:17,tcheat:21,trophy:0,
++/* v26.12.22-W-4 (docs batch): teasers for §12/§13. gw is wave-based (15, same
++   as the W-1 boot note); gt is purchase-based, so 0 keeps the special earned-
++   based teaser wording — the trophy key (line above) does the same. */
++gw:15,gt:0};
++function applyGuideGates(){
++  try{
++    const u=UX();
++    document.querySelectorAll("[data-gate]").forEach(function(sec){
++      const k=sec.getAttribute("data-gate"),open=!!u[k];
++      const body=sec.querySelectorAll(":scope > *:not(h3)");
++      body.forEach(function(node){
++        if(node.classList&&node.classList.contains("gate-teaser"))return;
++        node.__guideNode=node.__guideNode||1;
++        if(open){node.style.display="";}
++        else{node.style.display="none";}
++      });
++      let teaser=sec.querySelector(".gate-teaser");
++      if(!open&&!teaser){
++        teaser=document.createElement("p");
++        teaser.className="g-note gate-teaser";
++        teaser.style.marginTop="4px";
++        // v26.12.22-W-3: trophy is earned-based, not wave-based — its teaser says so.
++        // v26.12.22-W-4: gt (Guild Tavern) is purchase-based — same treatment.
++        const special={trophy:"Unlocks when you earn your first trophy — this section fills in then.",
++                       gt:"Unlocks when you buy your own Guild Tavern (after your first Retire) — this section fills in then."};
++        teaser.innerHTML=(special[k])
++          ?"🔒 <em>"+special[k]+"</em>"
++          :"🔒 <em>Unlocks at Level "+levelOf(GATE_WAVE[k]||1)+" (Wave "+(GATE_WAVE[k]||"?")+") — fills in when you ding there.</em>";
++        sec.appendChild(teaser);
++      }else if(open&&teaser){teaser.remove();}
++      sec.style.opacity=open?"1":"0.72";
++    });
++    document.querySelectorAll("[data-sub-gate]").forEach(function(node){
++      const k=node.getAttribute("data-sub-gate");
++      node.style.display=UX()[k]?"":"none";
++    });
++  }catch(e){}
++}
++
++/* ══ v26.12.22-W-3 (IGM alignment): the Trophy Room — achievements ════════
++   IGM's handbook: "Achievements are things you earn by doing other things",
++   declared with req: predicates and kept forever. This game had zero
++   achievement systems. 22 trophies in 5 families, each predicate reading the
++   live game state (the same numbers the Guide/Game use — no new counters
++   except state.lifetime, added this batch). Earned IDs persist in
++   state.prestige.ux.trophies (survives Retire; IGM achievements are forever).
++   The sheet section stays hidden behind body:not(.u-trophy) until the first
++   trophy is earned — the same progressive-disclosure rule as every other sheet
++   block, so day-one players never meet an empty trophy grid. */
++const TROPHIES=[
++  // dice history — [id, icon, name, hint, predicate, progress()]
++  ["nat20_1","🎲","First Blood, Twenty Style","Roll your first Natural 20",()=>L20()>=1,()=>[L20(),1]],
++  ["nat20_25","🎯","Sharpshooter","25 lifetime Natural 20s",()=>L20()>=25,()=>[L20(),25]],
++  ["nat20_100","💎","Legends of the D20","100 lifetime Natural 20s",()=>L20()>=100,()=>[L20(),100]],
++  ["fumble_1","🤦","Everyone Starts Somewhere","Your first Critical Fumble",()=>LF()>=1,()=>[LF(),1]],
++  ["fumble_10","🛡️","Fumble Resilient","10 lifetime fumbles (the die has opinions)",()=>LF()>=10,()=>[LF(),10]],
++  ["crit_500","⚔️","Crit Machine","500 lifetime critical hits",()=>LC()>=500,()=>[LC(),500]],
++  // waves & prestige
++  ["wave_10","🏕️","Trailblazer","Reach best wave 10",()=>BW()>=10,()=>[BW(),10]],
++  ["wave_25","🗺️","Grove Wanderer","Reach best wave 25",()=>BW()>=25,()=>[BW(),25]],
++  ["wave_50","🏔️","Tyrant Breaker","Reach best wave 50 (retire-ready)",()=>BW()>=50,()=>[BW(),50]],
++  ["wave_100","🌠","Centurion of Waves","Reach best wave 100",()=>BW()>=100,()=>[BW(),100]],
++  ["retire_1","🏕️","Fresh Start","Retire once",()=>RET()>=1,()=>[RET(),1]],
++  ["retire_5","🔄","Serial Retirer","Retire 5 times",()=>RET()>=5,()=>[RET(),5]],
++  // resources (IGM show earned / show max)
++  ["mana_10k","✨","Ten-Thousand Mana","Lifetime earnings across all elements ≥ 10,000",()=>sumEarned()>=10000,()=>[sumEarned(),10000]],
++  ["mana_100k","🌊","Mana Baron","Lifetime earnings ≥ 100,000",()=>sumEarned()>=100000,()=>[sumEarned(),100000]],
++  ["peak_fire","🔥","Hearth Tender","Hold 5,000 🔥 at once",()=>PK("fire")>=5000,()=>[PK("fire"),5000]],
++  ["peak_heart","💖","Beloved of the Table","Hold 1,000 💖 at once",()=>PK("heart")>=1000,()=>[PK("heart"),1000]],
++  // gambling (tavern stats)
++  ["wager_1k","🎰","Regular at the Table","Lifetime wagered ≥ 1,000",()=>WAG()>=1000,()=>[WAG(),1000]],
++  ["bigwin_250","🃏","Big Winner","Single win ≥ 250",()=>BIG()>=250,()=>[BIG(),250]],
++  ["gold_1k","🪙","Coin Collector","Hold 1,000 🪙 Gold at once",()=>GOLD()>=1000,()=>[GOLD(),1000]],
++  // social / world
++  ["guild_1","🏰","Charter Signed","First guild encounter resolved",()=>GE()>=1,()=>[GE(),1]],
++  ["item_5","🎁","Bag of Holding","Own 5 quest items at once",()=>ITEMS()>=5,()=>[ITEMS(),5]],
++  ["aug_10","✨","Augment Collector","Draft 10 Augments in one run",()=>AUGS()>=10,()=>[AUGS(),10]]
++];
++// helpers read live state; each guards against missing fields (old saves)
++const L20=()=>((state.lifetime||{}).nat20)||0, LF=()=>((state.lifetime||{}).fumbles)||0, LC=()=>((state.lifetime||{}).crits)||0,
++      BW=()=>(P().bestWave)||1, RET=()=>(P().totalRetirements)||0,
++      PK=el=>(((state.lifetime||{}).manaPeak||{})[el])||0,
++      WAG=()=>((state.tavernStats||{}).totalWagered)||0, BIG=()=>((state.tavernStats||{}).biggestWin)||0,
++      GOLD=()=>((state.prestige.gx||{}).gold)||0, GE=()=>((window.gvg?gvg.GVG():{})||{}).encounters||((state.prestige.gt||{}).encounters)||0,
++      ITEMS=()=>((state.inventory||[]).length)||0, AUGS=()=>((state.activeAugments||[]).length)||0,
++      sumEarned=()=>{const m=((state.lifetime||{}).manaEarned)||{};return ["fire","water","earth","wind","heart"].reduce((a,k)=>a+(+m[k]||0),0)};
++function troList(){const u=UX();if(!Array.isArray(u.trophies))u.trophies=[];return u.trophies}
++function troCheck(){
++  try{
++    const list=troList(),fresh=[];
++    for(const t of TROPHIES){
++      if(list.includes(t[0]))continue;
++      let ok=false;try{ok=t[4]()}catch(e){ok=false}
++      if(ok){list.push(t[0]);fresh.push(t)}
++    }
++    // reveal the sheet section whenever ANY trophy exists — including returning
++    // players whose trophies were earned in an earlier session (fresh would be
++    // empty then, and the class must still be set before the first paint).
++    // Kept out of the UL table so the roadmap pill never advertises it: the
++    // Trophy Room should surprise, not sit on a to-do list.
++    if(list.length&&!UX().trophy)UX().trophy=1;
++    if(UX().trophy){try{document.body.classList.add("u-trophy")}catch(e){}}
++    if(fresh.length){
++      for(const t of fresh){
++        showToast("🏆 Trophy earned: "+t[2]+"!","success");
++        try{if(typeof logCombat==="function")logCombat("🏆 Trophy earned: "+t[2]+" — "+t[3]+".","text-amber-300 font-bold")}catch(e){}
++      }
++      try{if(typeof saveGameToLocal==="function")saveGameToLocal(false)}catch(e){}
++    }
++    return fresh.length;
++  }catch(e){return 0}
++}
++function troRender(){
++  try{
++    const list=troList(),wrap=document.getElementById("trophy-list");if(!wrap)return;
++    const cnt=document.getElementById("ui-trophy-count"),prog=document.getElementById("ui-trophy-progress");
++    if(cnt)cnt.textContent=String(list.length);
++    if(prog)prog.textContent=list.length?list.length+"/"+TROPHIES.length:"";
++    wrap.innerHTML=TROPHIES.map(function(t){
++      const won=list.includes(t[0]);let p;
++      try{p=(t[5]||null)&&t[5]()}catch(e){p=null}
++      const bar=p?Math.min(100,Math.round(p[0]/p[1]*100)):null;
++      const sub=won?t[3]:(bar!==null?t[3]+" — "+fmtQty(Math.min(p[0],p[1]))+"/"+fmtQty(p[1])+" ("+bar+"%)":t[3]);
++      return '<div class="trophy-card '+(won?"won":(bar!==null&&bar>=60?"due":"locked"))+'" title="'+t[3]+'">'
++        +'<div class="t-ico">'+(won?t[1]:"🔒")+'</div>'
++        +'<div class="t-body"><div class="t-name">'+t[2]+'</div><div class="t-sub">'+sub+'</div></div>'
++        +'</div>';
++    }).join("");
++  }catch(e){}
++}
++const _uUnlocks3=unlocks;
++unlocks=function(){
++  try{_uUnlocks3()}catch(e){}
++  try{troCheck()}catch(e){}
++  try{troRender()}catch(e){}
++  // v26.12.22-W-4 (docs batch): fire tutorial step 8 exactly once, the moment the
++  // Grove wakes (gw = best wave 15). The inner _uUnlocks3 chain has just set
++  // u.gw on this same tick for the first time, so this is the only pass where
++  // the before/after test succeeds.
++  try{
++    if(UX().gw&&!UX().gwTipped){UX().gwTipped=1;triggerTutorialStep("step_guilds")}
++  }catch(e){}
++};
++
+ /* ---------- Guild Tavern data ---------- */
+ const TV={base:1200,sc:2.8,max:8};
+ const V=[["taproom","Taproom","🍺",1,60,1.16,1.2,"water",.05,"Alcohol sales: watered-down ale at full price."],["slots","Rigged Slots","🎰",2,400,1.17,7,"wind",.08,"Gambling profits: gently tilted reels."],["cards","Marked Cards","🃏",3,2500,1.17,40,"earth",.12,"Gambling profits: a very friendly dealer."],["dice","Loaded Dice","🎲",4,13000,1.18,210,"fire",.2,"Gambling profits: they always roll your way."],["fights","Fixed Fights","🥊",5,65000,1.18,1100,"fire",.5,"The underdog always takes a dive."],["alley","Back Alley Dealings","🌿",6,320000,1.19,5800,"heart",.05,"Dreamleaf & moondust. No questions asked."]].map(a=>({id:a[0],n:a[1],i:a[2],req:a[3],base:a[4],sc:a[5],inc:a[6],el:a[7],up:a[8],d:a[9]}));
+ const WG=[["hall","Guild Hall","🏰",2,4000,3,8,0,"",0,"Hire guilds that run idle quests, even while the game is closed. Levels add guilds, member slots, training and quests."],["house","Guild House","🏆",3,8000,3.2,5,0,"",0,"Display trophies: each one placed gives +4% Tavern gold. Levels add display slots."],["smith","Weapon & Armor Shop","⚒️",3,15000,2.6,10,15,"earth",.25,"-3% gear costs per level in the main game (max -30%) + passive gold."],["pawn","Pawn Shop","💰",4,25000,2.6,10,25,"wind",.25,"-3.5% pawn prices, +4% sell value, faster restock, cheaper refresh (also payable in 🪙) per level + passive gold."],["pit","Fighting Pit Stable","🥊",7,400000,2.6,1,0,"",0,"Sign your own brawler onto the Fighter Market: pick a class with base D&D attributes, buy training camps that swing the real bout odds, collect stable gold on every win — and plan one-click 'dives' with the Fixed Fights crew."]].map(a=>({id:a[0],n:a[1],i:a[2],req:a[3],base:a[4],sc:a[5],max:a[6],inc:a[7],el:a[8],up:a[9],d:a[10]}));
+ const CL=[["Fighter","⚔️",10,120],["Rogue","🗡️",8,100],["Cleric","✨",6,100],["Mage","🔮",14,180]];
+ const Q=[["rat","Cellar Rats",60,10,40,"earth",10],["wolf","Wolf Pack",300,40,260,"fire",30],["bandit","Bandit Camp",900,110,900,"wind",60],["crypt","Haunted Crypt",3600,300,4500,"heart",30],["drake","Drake's Hoard",10800,900,20000,"water",300],["lich","Lich's Vault",28800,2500,90000,"heart",150]].map(a=>({id:a[0],n:a[1],d:a[2],pw:a[3],g:a[4],m:[a[5],a[6]]}));
+-const TR=[["Goblin Ear Garland","👺","100 tyrants slain",()=>LT().kills>=100],["Owlbear Pelt","🦉","10 bosses slain",()=>LT().bosses>=10],["Eye Tyrant's Eye","👁️","Reach Wave 50",()=>P().bestWave>=50],["Wyrm Fang","🐉","Reach Wave 100",()=>P().bestWave>=100],["Callused Gauntlet","🧤","10,000 clicks",()=>LT().clicks>=1e4],["Retirement Gold Watch","⌚","Retire once",()=>P().totalRetirements>=1],["Crown of Ten Retirements","👑","Retire 10 times",()=>P().totalRetirements>=10],["Brawl Trophy","🍻","Taproom Lv 25",()=>L("taproom")>=25],["Golden Dice","🎲","Loaded Dice Lv 10",()=>L("dice")>=10],["Champion's Belt","🥊","Fixed Fights Lv 10",()=>L("fights")>=10],["Lich's Phylactery","💀","25 guild quests",()=>(T().qd||0)>=25],["Dragon Hoard Chest","💰","Earn 1,000,000 🪙 in the Tavern",()=>(T().earned||0)>=1e6]];
++const TR=[["Goblin Ear Garland","👺","100 tyrants slain",()=>LT().kills>=100],["Owlbear Pelt","🦉","10 bosses slain",()=>LT().bosses>=10],["Eye Tyrant's Eye","👁️","Reach Level 5 (Wave 50)",()=>P().bestWave>=50],["Wyrm Fang","🐉","Reach Level 10 (Wave 100)",()=>P().bestWave>=100],["Callused Gauntlet","🧤","10,000 clicks",()=>LT().clicks>=1e4],["Retirement Gold Watch","⌚","Retire once",()=>P().totalRetirements>=1],["Crown of Ten Retirements","👑","Retire 10 times",()=>P().totalRetirements>=10],["Brawl Trophy","🍻","Taproom Lv 25",()=>L("taproom")>=25],["Golden Dice","🎲","Loaded Dice Lv 10",()=>L("dice")>=10],["Champion's Belt","🥊","Fixed Fights Lv 10",()=>L("fights")>=10],["Lich's Phylactery","💀","25 guild quests",()=>(T().qd||0)>=25],["Dragon Hoard Chest","💰","Earn 1,000,000 🪙 in the Tavern",()=>(T().earned||0)>=1e6]];
+ const ng=()=>Math.min(4,Math.ceil(L("hall")/2)),cap=()=>3+L("hall"),eg=()=>{const g=T();while(g.guilds.length<ng())g.guilds.push({m:[0,0,0,0],q:"",st:0,auto:0})};
+ const pw=g=>(g.m[0]*10+g.m[1]*8+g.m[2]*6+g.m[3]*14)*(1+.1*L("hall")),qDur=(g,q)=>q.d*(1-Math.min(.4,.03*g.m[2]));
+ const placed=()=>Object.values(T().slots).filter(Boolean).length,earnedTr=()=>TR.map((t,i)=>t[3]()?i:-1).filter(i=>i>=0);
+@@ -13833,5 +14673,1093 @@
  })();
  
    </script>
@@ -1977,15 +2821,33 @@
 +function boot(){
 + try{ensureFilter()}catch(e){}
 + try{
-+  /* welcome note on first run of this version */
++  /* welcome note on first run of this version — v26.12.22-W-2 (flow batch): a day-one
++     player who has never seen a guild gets a wall of late-game lore they can't use.
++     The note now waits until best wave 10 (guild encounters start at 15), so the
++     Grove paragraph arrives when it is actually about to happen to them. */
 +  var v=gvg.GVG();
 +  if(!v.w1Boot){
 +   v.w1Boot=1;
-+   gvg.logGuild("🗺️ WORLD EXPANSION: the charters of the Grove stir. Guild encounters unlock as your best wave climbs (first at wave 15). Build reputation for alliances, or let hostility burn into guild wars.","text-fuchsia-300");
++   /* read bestWave off the global state object — `P` is scoped to the w1-gvg IIFE
++      and is not visible from this w1-gvg-ui script; `state` is a global lexical binding. */
++   var bw=1;try{bw=(typeof state!=="undefined"&&state&&state.prestige&&state.prestige.bestWave)||1}catch(e){}
++   if(bw>=10){
++    gvg.logGuild("🗺️ WORLD EXPANSION: the charters of the Grove stir. Guild encounters unlock as your best wave climbs (first at wave 15). Build reputation for alliances, or let hostility burn into guild wars.","text-fuchsia-300");
++   }else{
++    v.w1Deferred=1; // shown later, on the wave-10 unlock tick
++   }
 +  }
 + }catch(e){}
 +}
 +boot();
++/* the deferred Grove note fires from this interval once best wave reaches 10 */
++setInterval(function(){
++ try{
++  if(!gvg.GVG().w1Deferred)return;
++  var bw=1;try{bw=(typeof state!=="undefined"&&state&&state.prestige&&state.prestige.bestWave)||1}catch(e){}
++  if(bw>=10){gvg.GVG().w1Deferred=0;gvg.logGuild("🗺️ WORLD EXPANSION: the charters of the Grove stir. Guild encounters unlock as your best wave climbs (first at wave 15). Build reputation for alliances, or let hostility burn into guild wars.","text-fuchsia-300")}
++ }catch(e){}
++},2500);
 +try{if(typeof renderPrestigeModal==="function"&&typeof UX!=="undefined"&&UX().pt==="raid")renderPrestigeModal()}catch(e){}
 +})();
 +</script>

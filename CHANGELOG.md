@@ -7,6 +7,190 @@ change; search the HTML for `AI-EDITOR STANDING DIRECTIVE`.)
 
 ---
 
+## v26.12.22-W-5 — 2026-12-22
+
+**Leveling batch — chapter & level system, gates re-keyed to levels.** Ten waves
+now form a Level; every 10th wave is a Chapter Boss (1.75x HP), and slaying it
+dings the player one level. Per the user's design goals: slower learning
+progression (less "learn everything on day one") and longer gameplay.
+
+Build: `index v26.12.22-W-5.html` (7,226,433 bytes, sha256 `2fa8236579c8a48a…`).
+Patch: `critical_elements_v26.12.22.patch` (222,254 bytes, 2,856 lines, 53 hunks,
+sha256 `72ce6254c1ce1162…`), chain `v26.12.22-5 → W-5`; dry-run and
+byte-identical apply-check both pass.
+
+- **Derived levels, zero migration** — `state.wave` keeps counting globally;
+  Level = `floor((wave-1)/10)+1`. Nothing stored, so old saves load correct
+  instantly, and every existing curve (monster HP `hpScale^wave`, renown,
+  guild income) reads the global wave unchanged.
+- **Chapter Boss** — 1.75x HP (`chapterBossHpMult` global, editable in Dev DB)
+  on top of the deck's own exponential curve; "☠️ " name prefix. The existing
+  every-5th-wave gx machinery (Boss Bounty, gold drop, aura) stays untouched
+  and stacks.
+- **The Ding** — killing the wave-10 boss pays a gold Ding Bonus (30 at L1,
+  x1.5/level), fires the `levelDingFX` celebration (banner + plaque pulse +
+  coin sound, all guarded), logs it, and triggers the new tutorial step.
+- **Gates re-keyed to levels** (pokeclicker's region/badge pattern): core-loop
+  waves 2/3/4/6 stay (tested pacing); Level 2 opens the tavern's back rooms
+  one at a time (dev 11, slots 11, blackjack 13, dice 15, market 17); the
+  Level 3 ding (wave 21) brings Subterfuge + the Prestige button together;
+  gw stays 15 (the GvG engine's real first-encounter wave). Roadmap pill and
+  guide teasers speak Level first with wave precision.
+- **Guide & tutorial** — §1 gained the chapter paragraph up front; §7 now says
+  the Prestige button appears at Level 3 and Retiring unlocks at Level 5
+  (Wave 50); §12's relic list and the two Guild House relic labels now say
+  Level 5 / Level 10. New tutorial step 6 "Level Up!" (first ding);
+  saves/prestige/guilds renumbered 7/8/9, ids untouched so old completed lists
+  stay valid.
+- **Display** — arena plaque reads `L2 · W3/10`; next-augment note reads
+  `W10/10 (L1)`. New globals: `wavesPerLevel` (10), `chapterBossHpMult` (1.75).
+- **Curves deliberately not touched** — the deck's `hpScale` 1.35-1.42 and
+  renown 1.6/10-waves already follow the exponential-cost rule; the level
+  system adds structure and celebration, not new math.
+- Sources consulted: RPG-Tree, tree-game, pokeclicker (region/badge gating →
+  the level gate table), Prestige Tree (layer resets → chapters as level
+  boundaries). gamedeveloper.com "Math of Idle Games Part I" 403'd on fetch;
+  its exponential-cost principle is applied from the well-known series rule.
+- Verified end-to-end: 14/14 script blocks parse; live play wave 1→9→10→ding:
+  plaque `L1 · W9/10`, boss `☠️ Cinder Imp` at exactly 1035×1.75 = 1811 HP;
+  kill → wave 11, +146 gold (30 ding + gx wave-10 bounty), banner "You are
+  now Level 2", plaque `L2 · W1/10`, gates dev+tslots fire at 11, roadmap
+  "Next: Blackjack · L2 W3/10 (2 to go)"; save→reload restores Level 2 with
+  no migration; zero console errors throughout.
+
+## v26.12.22-W-4 — 2026-12-22
+
+**Docs batch — Guide & tutorial brought fully up to date.** A line-by-line audit
+of the Adventurer's Field Guide and the 7 tutorial steps against the live game
+found four stale numbers, two whole systems with zero guide coverage, and one
+tutorial step that had never fired. All fixed; nothing removed.
+
+Build: `index v26.12.22-W-4.html` (7,215,009 bytes, sha256 `963fd451c3d345c5…`).
+Patch: `critical_elements_v26.12.22.patch` (200,702 bytes, 2,650 lines, 44 hunks,
+sha256 `aa4a82e6c7c6cf5c…`), chain `v26.12.22-5 → W-4`; dry-run and
+byte-identical apply-check both pass.
+
+- **Stale numbers corrected** — §1 crit damage "5x base" → 3x (the actual
+  `critMultiplier` global); §4 DM encounters "every 35 seconds" → 50s (the
+  actual `encounterIntervalSec`); §5 reroll cost "💧 Water + 💖 Heart" →
+  water-only 200 (heart cost is deprecated); §10 Pawn Shop stock "every 8
+  hours at ~1.5x" → every 2 minutes at 1.5–2x, plus the previously-undocumented
+  Pawn-Shop-owner sell bonus (+4% of sell value per wing level, in the item's
+  element). §1/§2 now point at the W-3 lifetime stats (wallet hover, Trophy
+  Room). The guide's subtitle was still the launch-era text — it now names the
+  full late game (four tavern games, Guild Tavern, guild wars, Trophy Room).
+- **§12 Your Guild Tavern added** (gated `gt` = you own one, purchase-based
+  earned-style teaser) — the meta-economy: 6 ventures, 5 wings, offline gold
+  across retirements, the 12 Tavern Relics (+4% gold each in the Guild House),
+  upkeep via Mana Gear, guild quests.
+- **§13 Guilds at War added** (gated `gw` = best wave 15, the same moment the
+  W-1 boot note wakes the Grove) — reputation, alliances with 60/40 paid
+  assists, raids that steal gold/mana/items/gear and are reclaimed by raiding
+  back, buy-a-bar with Auto Gold Delivery at Guild Hall lv 4, per-guild
+  profiles and lore.
+- **Tutorial: `step_saves` wired** — it was defined in the original build with
+  no trigger site (dead code); `openSaveModal()` and `openDevModal()` now both
+  call it, so the Settings/Dev DB tip fires the first time either is opened.
+- **Tutorial step 8 "Guilds at War" added** — introduces the late game in one
+  popup and fires exactly once at the gw unlock (best wave 15) via a
+  `gwTipped` flag in `prestige.ux` that survives saves; veterans past wave 15
+  get it on their first tick after updating, never again.
+- Verified in-browser: fresh save shows 13 guide sections with correct teasers;
+  wave-15 opens §13 and fires "Tip 8 / 8" once; owning a Guild Tavern opens
+  §12; opening Settings fires step_saves; 14/14 script blocks parse; zero
+  console errors.
+
+## v26.12.22-W-3 — 2026-12-22
+
+**IGM alignment batch — a full pass over every section of the Orteil handbook**
+(same source: https://orteil.dashnet.org/igm/help.html). The audit found one Thing
+type the game had zero of: achievements. Everything else the guide prescribes was
+already present or is engine grammar that doesn't port — both are itemized below.
+
+Build: `index v26.12.22-W-3.html` (7,201,142 bytes, sha256 `81a835adfadc6be4…`).
+Patch: `critical_elements_v26.12.22.patch` (184,544 bytes, 2,530 lines, 43 hunks,
+sha256 `8143a40891368c66…`), chain `v26.12.22-5 → W-3` (covers -6, W-1, W-2, W-3);
+dry-run and byte-identical apply-check both pass.
+
+- **Trophy Room (achievements)** — 22 trophies in 5 families (dice history, waves
+  & prestige, resources, gambling, world/social), each an IGM-style `req:` predicate
+  reading live state. Earned forever (persisted in `prestige.ux.trophies`, survives
+  Retire); toast + combat log announce each; every unearned trophy shows a live
+  progress line ("100 lifetime Natural 20s — 30/100 (30%)") with lit/due/locked
+  card states. Purely cosmetic by design — no trophy changes any game number.
+  The sheet panel is hidden until the first trophy is earned, and it never appears
+  in the roadmap pill (surprise, not a chore). Guide section 11 documents it,
+  gated the same way.
+- **IGM `show earned` / `show max` for resources** — `state.lifetime` now tracks
+  per-element `manaEarned` + `manaPeak` through the single `addMana` choke point,
+  plus `nat20`/`crits`/`fumbles` dice history through the manual-click crit and
+  fumble branches (a literal Nat 20 counts separately from a guaranteed crit).
+  Wallet pill tooltips append "📊 Lifetime earned" and "📈 All-time peak" per
+  element. Travels in the save (`buildSavePayload` + `applySavePayload` merge
+  that fills old saves with a fresh block) and survives Retire untouched.
+- **Verified end-to-end in-browser**: fresh init (water earned 2.02 within seconds
+  of passive play); 30 real clicks → 2 crits + 2 Nat 20s + 1 fumble counted;
+  save → `decodeSaveFromBase64` → `applySavePayload` round-trip restored
+  nat20/fumbles/earned/peak and all 14 trophies exactly; 22 cards render with
+  progress lines; zero console errors.
+
+### IGM handbook sections — coverage after this batch
+- **Already in the game before W-3** (verified, no port needed): building
+  sell/refund (units refund a share of last cost in the same elements), cost
+  increase per purchase (1.16–1.19 per unit tier), items with per-instance
+  properties (quest items + pawn shop exceed IGM's 100-cap model), shinies (the
+  golden d20: random spawn 60–90s, 9s duration, click reward, Fortune's Favor
+  doubling frequency), resource production per second (wallet + net-rate pills),
+  toast discipline + log (W-2), progressive req: gates + roadmap (W-1/W-2 UL
+  system), settings (W-1 settings rebuild).
+- **Engine grammar, not design guidance** (no port applicable): text-effect tags,
+  expressions, Includes, Templates, `bigButton hasFlares` classes, bulk-buy
+  keyboard shortcuts — their spirit already lives in the Guide's formatting and
+  the tavern's x1/x10/x25/Max buttons.
+
+## v26.12.22-W-2 — 2026-12-22
+
+**Onboarding/flow batch, guided by the Orteil IGM handbook** (source:
+https://orteil.dashnet.org/igm/help.html). Tester feedback: "a lot to look at and
+understand", but they want every feature kept — so every change below defers
+information; none removes it.
+
+Build: `index v26.12.22-W-2.html` (7,186,742 bytes, sha256 `fd4a37a31b7d1d1d…`).
+Patch: `critical_elements_v26.12.22.patch` (163,377 bytes, 2,241 lines, 32 hunks,
+sha256 `22309fcd8da2f51a…`), chain `v26.12.22-5 → W-2` (covers -6, W-1 and W-2);
+dry-run and byte-identical apply-check both pass.
+
+- **Toast discipline** (IGM: small toasts, seconds of linger): the toast feed is now
+  capped at 4 live toasts (oldest drops first) and an identical message inside 1.2s
+  dedupes instead of stacking a wall. Fumble toasts are exempt from both rules —
+  the villain's evil laugh still needs its 5+ pile-up.
+- **Unlocks are logged** (IGM: a Log box is the player's persistent wire): every 🔓
+  unlock also lands in the combat log with the best wave that earned it, so a
+  mid-fight player who misses the 2.4s toast still has the record.
+- **Roadmap pill** (IGM: req gates should be legible): the arena toolbar now shows
+  "🔒 Next: 🎰 Slot Machine · Wave 10 (4 to go)" — computed live from the game's own
+  UL table, answering "what's coming next?" at a glance. Reads "✅ Everything
+  unlocked" on a veteran save.
+- **Progressive Field Guide** (IGM: don't teach the whole engine on day one): guide
+  sections for not-yet-unlocked systems collapse to a one-line teaser
+  ("🔒 Unlocks at Wave 12 — fills in when you get there"); section 8's per-game
+  bullets appear only after that game is unlocked. A veteran save sees the full
+  guide instantly. Verified in-browser at fresh state, mid-game, and wave 30.
+- **Two content corrections**: tutorial step 7 claimed "Wave 15" — the Prestige
+  button actually reveals at best wave 25 and retiring needs Wave 50 (fixed); the
+  day-one Grove/world-expansion log paragraph now waits until best wave 10 (one
+  wave-set before guild encounters start at 15) instead of front-loading lore a
+  new player cannot use.
+
+### Verification for this entry
+- 14/14 script blocks parse (`node --check`); browser load with zero page errors.
+- Live tests: 6 rapid toasts → 4 on screen; 3 identical toasts → 1 (dedupe); 6
+  fumble toasts → all 6 survive (exemption); roadmap reads "Next: Stats · Wave 2
+  (1 to go)" fresh and "✅ Everything unlocked" at wave 30; gated guide sections
+  show teasers fresh and full content at wave 30; Grove note deferred on fresh
+  save and fired once best wave hit 10; all 6 tavern tabs, 10 guide sections and
+  31 guide bullets intact (no feature loss).
+
 ## v26.12.22-W-1 — 2026-12-21
 
 **Settings rebuilt WoW-style + Quick Bet bug fix + GUILDS AT WAR world expansion.**
