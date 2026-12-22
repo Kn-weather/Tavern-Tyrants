@@ -25,6 +25,8 @@
   <!-- v26.12.22-W-3 (IGM alignment batch — full handbook pass, same source): the whole guide was re-read section by section and the game audited against each; the one Thing type the game had none of was achievements. Added: (1) Trophy Room — 22 achievements in 5 families (dice history, waves & prestige, resources, gambling, world/social), each an IGM-style req: predicate reading live state; earned forever (lives in prestige.ux, survives Retire), announced by toast + combat log, with live per-trophy progress lines ("25 lifetime Natural 20s — 13/25 (52%)") and lit/due/locked card states. Purely cosmetic — no trophy changes any number, so no player is pushed toward a bad decision. Sheet section hidden until the first trophy is earned (body:not(.u-trophy)), never listed in the roadmap pill: the room should surprise. Guide section 11 documents it, gated the same way. (2) IGM `show earned` / `show max` for resources: state.lifetime tracks manaEarned + manaPeak per element through the single addMana choke point, plus nat20/crit/fumble dice history through the manual-click crit and fumble branches (a literal Nat 20 counts separately from a guaranteed crit — the die's word is what history keeps). Wallet pill tooltips now append "📊 Lifetime earned / 📈 All-time peak" for each element. (3) Lifetime travels in the save (state.lifetime in buildSavePayload + an applySavePayload merge that fills old saves with a fresh block); it survives Retire because doPrestige never touches it — IGM earned/max only ever grow. Verified end-to-end: fresh init (water earned 2.02 after seconds of passive play), 30 real clicks → counters, save → decode → applySavePayload round-trip restoring nat20/fumbles/earned/peak/trophies exactly, 22 cards rendering with 14 won, and zero console errors. Sections of the handbook that need no port (checked, honestly): building sell/refund (units already refund a share of last cost, in the same elements), cost increase (already 1.16-1.19 per unit tier), items (inventory + pawn shop already exceed IGM's model — IGM caps at 100 flat), shinies (the golden d20 IS an IGM shiny: random spawn 60-90s, 9s duration, click reward, Fortune's Favor doubles frequency), text effects/expressions/Includes/Templates (engine grammar, not design guidance — their spirit is already in the Guide's formatting), and layout boxes (the 3-column grid + u-* gates already deliver the default IGM layout's "minimal at start, fills as you go"). -->
   <!-- v26.12.22-W-4 (docs batch — Guide & tutorial brought fully up to date): a line-by-line audit of the Adventurer's Field Guide and the 7 tutorial steps against the live game. The audit found four stale numbers, two whole systems that shipped in W-1 with zero guide coverage, and one tutorial step that had never fired. All fixed, nothing removed: (1) Stale numbers — §1 crit damage was printed "5x base" but the critMultiplier global is 3 (now "tripled, 3x base, more with perks/augments"); §4 DM encounters said "every 35 seconds" but encounterIntervalSec is 50; §5 said rerolls cost "💧 Water + 💖 Heart" but heart cost is deprecated (water-only, 200, stated); §10 said the Pawn Shop rotates "every 8 hours at ~1.5x" but it is every 2 minutes at 1.5–2x — and it now also documents the W-1 Pawn-Shop-owner sell bonus (+4% of sell value per wing level, in the item's element). §1 and §2 also point at the W-3 lifetime stats (wallet hover, Trophy Room). The guide's dialog-sub subtitle still described the game as it was at launch ("Master D&D dice combat, the 5 Elements, DM Skill Checks, and TFT-style Augments") — it now names the full late game. (2) Missing sections — §12 Your Guild Tavern (the meta-economy: 6 ventures, 5 wings, offline gold across retirements, the 12 Tavern Relics with +4% gold each in the Guild House, upkeep via Mana Gear, guild quests) and §13 Guilds at War (reputation, alliances with 60/40 paid assists, raids that steal gold/mana/items/gear and are reclaimed by raiding back, buy-a-bar with Auto Gold Delivery at Guild Hall lv 4, per-guild profiles). Both gated like every other section: gt = you own a Guild Tavern (purchase-based, earned-style teaser "Unlocks when you buy your own Guild Tavern"), gw = best wave 15 (the same moment the W-1 boot note wakes the Grove). New UL flags gt/gw power them; the roadmap pill intentionally skips purchase-based gates (ulWave returns 0). (3) Tutorial — step_saves ("Settings, Dev DB & Save Strings") was defined in the original build with NO trigger site: dead code. openSaveModal() and openDevModal() both call it now, so it fires the first time either is opened. New step 8 "Guilds at War — the Grove Opens" introduces the late game in one popup and fires exactly once, at the gw unlock (best wave 15), via a gwTipped flag in prestige.ux that survives saves — veterans past wave 15 get it on their first tick after updating, never again. All verified in-browser: fresh save shows 13 guide sections with correct teasers; wave-15 opens §13 and fires "Tip 8 / 8" once; owning a Guild Tavern opens §12; opening Settings fires step_saves; 14/14 script blocks parse; zero console errors. -->
   <!-- v26.12.22-W-5 (leveling batch — chapter & level system, gates re-keyed to levels): ten waves now form a Level; every 10th wave is a Chapter Boss, and slaying it dings the player one level. Design goals, per the user: slower learning progression (less "learn everything on day one") and longer gameplay. Implementation choices, each verified against the live game: (1) DERIVED levels — state.wave keeps counting globally; Level = floor((wave-1)/10)+1 via levelOf()/innerWaveOf()/isChapterBossWave() in the main script. Nothing is stored, so old saves load correct with zero migration (verified by save→reload mid-Level-2) and every existing curve (monster HP hpScale^wave, renown, guild income) reads state.wave unchanged. (2) Chapter Boss — 1.75x HP (chapterBossHpMult global, editable in Dev DB) on top of the deck's own exponential curve: a spike that asks for roughly one augment round to break, tuned per the math-of-idle-games principle that growth between gates must outrun income growth or the wall vanishes. Monster name gets a "☠️ " prefix; the existing every-5th-wave gx machinery (Boss Bounty, gold drop, aura) stays untouched and stacks. (3) The Ding — defeating the wave-10 boss pays a gold Ding Bonus (chapterBossGold: 30 at L1, x1.5/level), fires a self-contained levelDingFX celebration (banner + plaque pulse + coin sound, all guarded so the kill path can never break), logs it, and triggers tutorial step_level the first time. (4) Gates re-keyed from flat waves to the chapter structure, the pokeclicker region/badge pattern: core-loop waves (2/3/4/6) stay — that early pacing was tested; the tavern's back rooms open one at a time across Level 2 (dev 11, slots 11, blackjack 13, dice 15, market 17) and the Level 3 ding (wave 21) brings Subterfuge + the Prestige button together; gw stays 15 (the GvG engine's actual first-encounter wave). The roadmap pill and guide teasers now speak Level first with wave precision ("🔒 Next: Blackjack · L2 W3/10 (2 to go)", "Unlocks at Level 3 (Wave 21) — fills in when you ding there"), guide §1 gained the chapter paragraph up front, §7's Prestige line says the button appears at Level 3 and Retiring unlocks at Level 5 (Wave 50), §12's relic list and the two Guild House relic labels say Level 5 / Level 10 with the wave in parens. (5) Tutorial — new step 6 "Level Up!" fires on the first ding; saves/prestige/guilds renumbered 7/8/9 with ids untouched so old completed lists stay valid; step 3's body now mentions the Chapter Boss. (6) Display — the arena plaque reads "L2 · W3/10" (chapter-local view) while state.wave stays global; the next-augment note reads "W10/10 (L1)". New globals rows: wavesPerLevel (10), chapterBossHpMult (1.75); wavesPerAugment desc updated (5 = twice per chapter). Curves deliberately NOT touched — the deck's hpScale 1.35-1.42 and renown 1.6/10-waves already follow the exponential-cost rule; the level system adds structure and celebration, not new math. Sources consulted for progression/UX/balance patterns (honest note): gamedeveloper.com "Math of Idle Games Part I" 403'd on fetch — its exponential-cost principle is applied from the series' well-known rule, and the four game repos (RPG-Tree, tree-game, pokeclicker, Prestige Tree) contributed the patterns actually used: pokeclicker's region/badge gating → the level gate table; Prestige-Tree layer resets → chapters as level boundaries with the ding as the "first reset" moment; first-clear framing and an always-legible "what's next" target → roadmap pill. Verified end-to-end: 14/14 script blocks parse; live play wave 1→9→10: plaque "L1 · W9/10", next-aug "W10/10 (L1)", boss "☠️ Cinder Imp" at exactly 1035×1.75 = 1811 HP; killing it: wave→11, +146 gold (30 ding + the gx wave-10 bounty), banner "You are now Level 2", plaque "L2 · W1/10", next monster Tidal Slime (deck index correct), gates dev+tslots fire at 11, roadmap "Next: Blackjack · L2 W3/10 (2 to go)", teasers "Unlocks at Level 2 (Wave 15)" / "Unlocks at Level 3 (Wave 21)"; save→reload restores Level 2 with no migration; zero console errors throughout. -->
+  <!-- v26.12.22-W-6 (template batch — the purchased GDevelop "Idle Clicker Template" ported where it improves us): the template (uploaded as both a 2.3MB project .json and a 5.7MB zip with 8.2MB assets; identical project, md5-matched) was audited mechanically — 1 scene, 65 objects, 20 top-level events with 215 documenting comments, its full variable table dumped. Findings, honestly split. (A) Its boss structure CONFIRMS W-5's design independently: 10-phase cycle, boss at phase 10, kill it → enemies level +1 and +4 HP — near-identical to our chapter system, so no change was needed there. (B) Features we ALREADY HAVE (found by audit, no action): welcome-back screen (our fx offline() "While you were away" card, moon art included), affordability feedback (unit/upgrade/augment buttons already swap amber↔zinc by wallet, template ports nothing better), number formatting with separators (fmt), gold-drop FX, hover/tap tween feedback, unlockable upgrade rows, auto-attacker allies (our hirelings/Druids far exceed its 2 allies), and a save system (ours exceeds it: Base64 strings + lifetime travel + prestige). (C) PORTED in this batch, the two real gaps: (1) Treasure Mimic waves — its lucky chest (1-in-26 spawn) became a piñata: on non-boss, non-every-5th waves, an 8% chance (chestSpawnChance global, Dev-DB-editable, clamped 0-50%) to swap the wave's monster for a weak chest (HP = 2x click damage, so it pops in one upgrade's worth of clicks — a gift, never a gate). Popping it pays 15×level gold + every-element mana burst (2+level/2 each), coin sound, combat-log line, and a 🎁 badge in the arena toolbar. Chest waves re-skin name/emoji/badge but the deck's own drop table still governs element drops; chests never replace a Chapter Boss or a draft wave and never count as boss kills. The flag round-trips in the save (state.isChestWave in buildSavePayload + applySavePayload merge; old saves default false). The roll only happens when the wave CHANGES: spawnMonsterForWave.lastRollWave guards load/reset/stall re-spawns of the same wave, and the first call after boot trusts current state (a reload must not eat a saved chest or mint a fake one) — the same-wave guard was verified live: force-flag → re-spawn same wave → flag kept. (2) Chapter-Boss pre-warning — its phase-9 boss-icon alert became a ⚠️ toast + log line on entering W9/10 (the wave before every Chapter Boss), deduped per wave via spawnMonsterForWave.lastWarnWave so stall re-spawns never repeat it. Guide §1 gained both mechanics in one g-note. (D) HELD as future plan, with reasons: the Firebase leaderboard + username system (needs a live backend service + account moderation — not a single-file offline HTML feature; would also require the user's own Firebase project per the template's own video instructions), and the 8.2MB art/music asset pack (182 character sprites, 9 bitmap fonts, ogg SFX) — embedding it would more than double our 7.2MB single-file size for cosmetic-only gain; our game is already fully juiced via the fx layer (screen flash, rings, coin showers, damage numbers, dice). Neither is a "not yet implemented" gap; both are scope decisions. Verified end-to-end: 14/14 script blocks parse; live play: forced-chest spawn at wave 3 → chest HP exactly 2x click damage (5), name 🎁 Treasure Mimic, badge visible; kill → +15 gold, +3 every element (water 8 = burst 3 + deck drop 5), coin sound, log line, flag non-sticky after kill, next wave rolled fresh at 50% clamp; pre-boss toast fired entering wave 9; save → reload restored the chest flag exactly (wave 4 still a chest, no fake mint, no eaten chest); zero console errors throughout. -->
+  <!-- v26.12.22-W-7 (long-awaited fixes batch — three user-reported issues, none new to this week): (1) BUFFS CLIPPING BEHIND THE ARENA WINDOW. Root cause: #active-effects-bar was a flex child of #col-arena with min-height:0 — under height pressure it crushed to 0 while its wrapped pills painted UNDER the arena (#col-arena gap:0; the arena's children sit at z-index 2, so the bar's pills lost the paint war). Fix (CSS-only, #active-effects-bar:not(:empty)): min-height 26px (never below one pill row), max-height 78px, overflow-y auto — if the column is still squeezed the bar SCROLLS inside itself instead of spilling behind the arena. Verified live with 6 forced effects at 1280×full-height AND 577px viewport height: bar 59px tall, 6 pills visible, gap-to-arena 0, barClippedByArena=false, scrollHeight==clientHeight (no internal overflow at that count; the scroll region exists for worse squeezes). (2) SAVED-FOR-LATER DRAFT WAS LOST ON NEXT TRIGGER. Root cause: the every-5th-wave trigger called generateNewAugmentDraft, which silently overwrote state.draftOfferings — an unclaimed "saved for later" round was destroyed the moment the next draft triggered. There was no queue at all. Fix: a real queue, state.draftQueue of {offerings, savedAtWave}, capped at 12 (oldest dropped). BANKING LIVES AT THE TRIGGER SITE ONLY: the wave-kill site banks any live unclaimed round BEFORE generating the new one — deliberately NOT inside generateNewAugmentDraft, because that function is also the reroll path: banking there would let players mint queue rounds for 200💧 each (reroll = instant free augment banked, repeat). The exploit path was closed by design and verified live (queue stayed 0 across a reroll). loadQueuedDraft(i) pulls a banked round back: it re-banks a live unclaimed round first (swap never destroys), skips dead rounds (all 3 cards already active boons), splices the picked round out. A 📜 "Banked Drafts (N)" strip renders at the top of the draft window (renderDraftQueueStrip, called from renderAugmentModal), one button per round ("Draft 1 · saved W10 · 3 cards"); openAugmentModal auto-loads the oldest round when the table is empty but a queue exists (restores context after a reload). The queue round-trips in the save (buildSavePayload + applySavePayload merge with malformed-entry filtering); retire and the dev hard-reset clear it (drafts retire with the run, by design). Verified live: real wave-5 kill with an unclaimed round on the table → old round banked with exact cards preserved, fresh round dealt, toast "boss reward!"; loadQueuedDraft swapped table/queue with zero loss; strip renders and hides correctly (hidden when queue empty); 2-round queue survived a real save→reload (entries, cards, and savedAtWave intact). (3) AUGMENTS ARE FREE — A BOSS REWARD (the user's friends' suggestion, adopted); the reroll KEEPS its 200 💧 cost (the user's explicit keep). buyDraftAugment no longer charges elemental mana (the cost block was removed outright); the card map's cost math and badges are gone — each card's footer now reads "🎁 Boss Reward — no cost" and its button "🎁 Claim Free & Lock Other 2" (always enabled; affordability styling dead code removed). With free cards, two holes appeared and were closed: (a) renderAugmentModal used to auto-generate a round when offerings were empty — via the always-visible "View Drafts" button that would have handed out a free augment at wave 1 without a boss kill. Now a round only ever exists from the every-5th-wave trigger, a banked-round load, or the dev-force button; the empty table shows an honest hint ("No draft on the table. Slay the next boss (every 5th wave) to earn a round") and the reroll button disables when no live round exists. (b) the trigger toast now says "boss reward" (it already only fired on every-5th-wave kills — the draft WAS already a boss reward in timing; now the economy matches). Reroll path untouched: still 200 💧, still refused at 0 water, still never banks (verified: queue 0 after reroll, water -200 exactly, refused at 0). Docs brought in line: modal subtitle, guide §4 (augments paragraph + water tile "the only cost left in drafting" + heart tile drops "buy Augments"), tutorial step_augments, and the header CTA tooltip all speak free-boss-reward + banked queue. DB cost fields on the 23 augment entries are left in place (unused by the buy path) so existing saves and the dev DB view stay stable — removing them would be a breaking change for zero benefit. Verified end-to-end: 14/14 script blocks parse; fresh boot has no phantom draft; real wave-5 trigger fires with queue clean; free claim costs 0 mana (verified per-element); locked-after-claim intact; save→reload; zero console errors throughout. -->
 
 
   <!-- ══ AI-EDITOR STANDING DIRECTIVE · maintenance on every update (do not delete) ══
@@ -1586,6 +1588,13 @@ input[type="range"] { accent-color: var(--gold-500); height: 24px; }
   background: var(--glass-deep);
 }
 #active-effects-bar { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; padding: 0 2px 10px; }
+/* v26.12.22-W-7: under height pressure the bar used to crush to 0 while its
+   wrapped pills painted BEHIND the arena window (arena children sit at
+   z-index 2). Now: never below one pill row, and if still squeezed it
+   scrolls inside itself instead of clipping under the arena. */
+#active-effects-bar:not(:empty) { flex: 0 0 auto; min-height: 26px; max-height: 78px; overflow-y: auto; overflow-x: hidden; }
+#active-effects-bar:not(:empty)::-webkit-scrollbar { width: 4px; }
+#active-effects-bar:not(:empty)::-webkit-scrollbar-thumb { background: rgba(212,175,55,.4); border-radius: 4px; }
 #active-effects-bar:empty { padding-bottom: 0; display: none; }   /* no gap for an empty bar */
 #active-effects-bar > span { border-radius: 999px; padding: 3px 9px; line-height: 1.35; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.35); }
 
@@ -3580,7 +3589,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
         <div class="brand-mark" aria-hidden="true">🐉</div>
         <div>
           <h1 class="brand-title">CRITICAL ELEMENTS</h1>
-          <p class="brand-sub">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="ver">v26.12.22-W-5</span></p>
+          <p class="brand-sub">Tavern &amp; Tyrants &bull; D&amp;D Roguelite Clicker &bull; <span class="ver">v26.12.22-W-7</span></p>
         </div>
       </div>
 
@@ -3615,7 +3624,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
 
       <!-- Right controls: Augment Draft alert + Tavern + Prestige + How to Play + Save/Settings + Dev DB + toggles -->
       <div class="hud-actions">
-        <button id="btn-open-augment-header" class="hud-cta hidden" onclick="openAugmentModal()" title="Augment Draft Ready!"><span class="cta-l">✨ Draft Ready!</span><span class="cta-s">✨ Draft!</span></button>
+        <button id="btn-open-augment-header" class="hud-cta hidden" onclick="openAugmentModal()" title="Augment Draft Ready! (unclaimed rounds bank in a queue inside)"><span class="cta-l">✨ Draft Ready!</span><span class="cta-s">✨ Draft!</span></button>
 
         <button class="hud-btn" onclick="openTavernModal()">🍻 Tavern</button>
 
@@ -3693,6 +3702,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
         <span class="plaque">L<span id="ui-level">1</span> · W<span id="ui-wave">1</span>/10</span>
         <span class="toolbar-note">Next Augment: <strong id="ui-next-augment">Wave 5</strong></span>
         <span id="combo-badge" class="combo-badge">Combo: <span id="ui-combo">0</span>x</span>
+        <span id="chest-badge" style="display:none" class="toolbar-note" title="This wave's spawn is a Treasure Mimic — pop it for a burst of gold and every-element mana">🎁 Treasure Mimic</span>
         <!-- v26.12.22-W-2 (flow batch): roadmap pill — "what's coming next" legibility
              (IGM's req: gates, made visible). Filled every 250ms tick by updateRoadmap(). -->
         <span id="roadmap-pill" class="toolbar-note" style="margin-left:auto" title="Your next unlock, and how close you are"></span>
@@ -3953,13 +3963,15 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
         <div>
           <span class="eyebrow">Eldritch Boon Draft</span>
           <h2 class="dialog-title">Choose 1 of 3 Augments</h2>
-          <p class="dialog-sub">Purchase one augment with Elemental Mana. Once bought, the other two lock out until the next Augment Round!</p>
+          <p class="dialog-sub">Every 5 waves a boss falls and this draft is your reward — claim 1 of 3 Augments FREE; the other two lock out until the next round. Rerolls still cost 💧 Water. Close unclaimed and the round is banked below — nothing is ever lost.</p>
         </div>
         <div class="dialog-actions">
           <button id="btn-reroll-augments" class="btn btn-sky" onclick="rerollAugmentDraft()">🎲 Reroll</button>
           <button class="btn btn-slate" onclick="closeAugmentModal()">✕ Close</button>
         </div>
       </div>
+      <!-- v26.12.22-W-7: banked drafts strip (renders only when the queue is non-empty) -->
+      <div id="draft-queue-strip" style="display:none"></div>
       <!-- Augment Cards Grid: dynamically populated by renderAugmentModal() -->
       <div id="augment-cards-grid"></div>
     </div>
@@ -4037,7 +4049,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
           </div>
         </div>
         <div class="dialog-actions">
-          <span id="settings-version-badge" class="text-[10px] font-mono-code uppercase px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">v26.12.22-W-5</span>
+          <span id="settings-version-badge" class="text-[10px] font-mono-code uppercase px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">v26.12.22-W-7</span>
           <button class="btn btn-slate" onclick="closeSaveModal()">✕ Close</button>
         </div>
       </div>
@@ -4319,6 +4331,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
           <h3><span>⚔️ 1. Combat &amp; d20 Attack Rolls</span></h3>
           <p>Click the monster card in the left arena to roll an attack on a <strong class="text-amber-400">20-sided die (d20)</strong>:</p>
           <p class="g-note">Every 10 waves form a <strong>Level</strong>. The 10th wave of each level is its <strong class="text-amber-400">Chapter Boss</strong> — a much tougher spawn (1.75x HP). Slay it and you <strong>Level Up</strong>: you bank a gold Ding Bonus, the next chapter's monsters spawn at your new level, and gates (Tavern back rooms, Subterfuge, Prestige) now unlock by <strong>Level</strong> instead of raw wave count.</p>
+          <p class="g-note">🎁 Every so often a wave's monster is swapped for a <strong class="text-amber-400">Treasure Mimic</strong> — a weak chest piñata. Pop it for a burst of 🪙 Gold and a splash of every element. It never replaces a Chapter Boss or a draft wave, and you get a ⚠️ toast the wave before every Chapter Boss so the wall is never a surprise.</p>
           <ul class="g-list list-disc list-inside">
             <li><strong class="text-amber-400">Natural 20 (Critical Hit):</strong> Deals tripled damage (3x base — more with the <em>Critical Ascendant</em> perk, quest items and augments), triggers screen-shake, and grants bonus <span class="text-red-400 font-semibold">🔥 Fire Mana</span>.</li>
             <li><strong class="text-red-400">Natural 1 (Critical Fumble):</strong> Briefly tangles your weapon (0.9s stun) unless mitigated by <strong>CON</strong> or the <em>Halfling Luck</em> Augment.</li>
@@ -4336,10 +4349,10 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
           <p class="g-note">Upgrades, party hirelings, and Augments require hybrid elemental costs:</p>
           <div class="g-tiles">
             <div class="g-tile g-fire"><div class="g-tile-name text-red-400">🔥 Fire Mana</div><p>Earned from manual clicks and landing Critical Hits. Fuels weapons &amp; offensive units.</p></div>
-            <div class="g-tile g-water"><div class="g-tile-name text-sky-400">💧 Water Mana</div><p>Regenerates passively every second. Used for arcane upgrades &amp; rerolling Augment drafts.</p></div>
+            <div class="g-tile g-water"><div class="g-tile-name text-sky-400">💧 Water Mana</div><p>Regenerates passively every second. Used for arcane upgrades &amp; rerolling Augment drafts — the only cost left in drafting; the cards themselves are free boss rewards.</p></div>
             <div class="g-tile g-earth"><div class="g-tile-name text-emerald-400">⛰️ Earth Mana</div><p>Earned by slaying monsters and clearing waves. Recruits frontline defenders &amp; armor.</p></div>
             <div class="g-tile g-wind"><div class="g-tile-name text-teal-300">🌪️ Wind Mana</div><p>Earned from rapid click combo streaks and agile party members. Boosts speed &amp; crits.</p></div>
-            <div class="g-tile g-heart"><div class="g-tile-name text-pink-400">💖 Heart Mana</div><p>Earned from Dungeon Master encounters. Spend 10 💖 to roll <strong>Advantage (2d20)</strong> or buy Augments.</p></div>
+            <div class="g-tile g-heart"><div class="g-tile-name text-pink-400">💖 Heart Mana</div><p>Earned from Dungeon Master encounters. Spend 10 💖 to roll <strong>Advantage (2d20)</strong>.</p></div>
           </div>
           <p class="g-note">Hover any element in the floating <strong>Mana Wallet</strong> to see its full breakdown: current amount, how it is generated, and the net <strong>(+/-X/s)</strong> after party upkeep. Elemental hirelings drain their element each second; the <strong>Hirelings</strong> tab shows a full upkeep breakdown, and <strong>🪙 Mana Gear</strong> (bought with Gold) adds permanent mana/s to fix a negative net. If it hits 0 they fall to 30% DPS (⚠️ Low badge) until it regenerates. The 🪙 pill shows your Gold Coins.</p>
         </section>
@@ -4375,7 +4388,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
           <!-- Section 5: Augments — gated on aug (W-2 flow batch) -->
           <section class="inset guide-sec g-gold" data-gate="aug">
             <h3><span>✨ 5. TFT-Style 1-of-3 Augments</span></h3>
-            <p>Every <strong>5 Waves</strong>, an Eldritch Augment Draft unlocks with 3 Iron, Gold, or Prismatic cards. Spend Elemental Mana to buy <strong>1 Augment</strong>—once purchased, the other 2 lock out until the next draft round! You can also spend <strong>💧 Water (200)</strong> to reroll the three offerings — water only, no heart cost.</p>
+            <p>Every <strong>5 Waves</strong> a boss falls — the Eldritch Augment Draft is your reward. The 3 Iron, Gold, or Prismatic cards are <strong class="text-emerald-400">FREE</strong>: claim 1 and the other 2 lock out until the next draft round. Rerolls still cost <strong>💧 Water (200)</strong> — water only, no heart cost. Close without claiming and the round is <strong class="text-sky-400">banked</strong> in a 📜 queue at the top of the draft window — load a banked round any time; nothing is ever lost.</p>
           </section>
 
           <!-- Section 6: Dev DB & Saves — gated on dev (W-2 flow batch) -->
@@ -5385,6 +5398,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
         { key: "wavesPerAugment", label: "Waves Per Augment Draft", value: 5, desc: "Waves between 1-of-3 Augment drafts (5 = twice per chapter)" },
         { key: "wavesPerLevel", label: "Waves Per Level", value: 10, desc: "Waves per level; every Nth wave is a Chapter Boss, beating it dings a level" },
         { key: "chapterBossHpMult", label: "Chapter Boss HP Mult", value: 1.75, desc: "HP multiplier on Chapter Bosses (the wall you break to level up)" },
+        { key: "chestSpawnChance", label: "Treasure Chest Chance", value: 0.08, desc: "Chance a wave's monster is a Treasure Mimic piñata (non-boss waves only)" },
         { key: "encounterIntervalSec", label: "DM Encounter Timer (sec)", value: 50, desc: "Seconds between random DM roleplay events" },
         { key: "advantageHeartCost", label: "Heart Cost for Advantage", value: 10, desc: "Heart mana spent to roll 2d20 take highest" },
         { key: "rerollWaterCost", label: "Augment Reroll Water Cost", value: 200, desc: "Water cost to reroll the 3 Augment cards" },
@@ -5543,6 +5557,10 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
       draftOfferings: [], // array of 3 augment IDs currently in draft
       draftLocked: false, // true once 1 of 3 is bought for current draft round
       pendingDraftRound: false,
+      // v26.12.22-W-7: banked draft rounds. Each entry {offerings:[ids], savedAtWave:n}.
+      // A new round never destroys an unclaimed draft — it queues behind it.
+      draftQueue: [],
+      isChestWave: false, // v26.12.22-W-6: this wave's spawn is a Treasure Mimic
       clickCount: 0,
       combo: 0,
       lastClickTime: 0,
@@ -5628,7 +5646,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
         id: "step_augments",
         stepNum: 5,
         title: "Step 5: TFT-Style 1-of-3 Augments",
-        body: "An Eldritch Augment Draft is available! Spend Elemental Mana to buy 1 of the 3 Augments—once chosen, the other 2 lock out until your next draft round."
+        body: "An Eldritch Augment Draft is available — your boss reward! Claim 1 of the 3 Augments FREE (the other 2 lock out until your next draft round). Close it unclaimed and it is banked in a 📜 queue; rerolls still cost 💧 Water."
       },
       {
         id: "step_level",
@@ -5952,6 +5970,11 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
       // own exponential hpScale^wave — a spike that asks for one augment round.
       return Math.max(1, Number(getGlobal("chapterBossHpMult")) || 1.75);
     }
+    // v26.12.22-W-6 (template batch): the chest piñata template. Only its
+    // name/emoji/badge show (the reward path reads live values, not these);
+    // dropElement earth keeps the deck's own drop table honest.
+    const CHEST_TEMPLATE = { id: "m_chest", name: "Treasure Mimic", emoji: "🎁", element: "earth", baseHp: 5, hpScale: 1, dropElement: "earth", dropAmount: 4 };
+
     function chapterBossGold(lv) {
       // One-off Ding Bonus, tuned with the gx bossGold curve (w*6 + w/5^1.65).
       // 30 for L1 (a felt reward, not an economy break), then x1.5 per level.
@@ -6087,7 +6110,24 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
 
     function spawnMonsterForWave(waveNum) {
       state.wave = Math.max(1, Number(waveNum) || 1);
-      const template = getCurrentMonsterTemplate();
+      // v26.12.22-W-6 (template batch): Treasure Mimic roll. The GDevelop
+      // template's lucky chest (1-in-26) became a piñata wave: on non-boss,
+      // non-mini-boss waves, a chance to swap this wave's monster for a weak
+      // chest that bursts gold + every-element mana when popped.
+      const every5 = (state.wave % Math.max(1, getGlobal("wavesPerAugment") || 5)) === 0;
+      // Roll only when the wave CHANGES: load/reset/stall sites re-spawn the
+      // SAME wave, and the saved flag (restored by applySavePayload) must win.
+      // First call after boot: trust current state (save-restored or fresh),
+      // never re-roll — a reload must not eat a saved chest or mint a fake one.
+      if (spawnMonsterForWave.lastRollWave == null) {
+        spawnMonsterForWave.lastRollWave = state.wave;
+      } else if (spawnMonsterForWave.lastRollWave !== state.wave) {
+        spawnMonsterForWave.lastRollWave = state.wave;
+        const rollChest = !every5 && !isChapterBossWave(state.wave) &&
+          Math.random() < Math.max(0, Math.min(0.5, getGlobal("chestSpawnChance") || 0));
+        state.isChestWave = rollChest;
+      }
+      const template = state.isChestWave ? CHEST_TEMPLATE : getCurrentMonsterTemplate();
       const baseHp = Math.max(10, Number(template.baseHp) || 35);
       const hpScale = Math.max(1.01, Number(template.hpScale) || 1.28);
       let maxHp = Math.max(10, Math.round(baseHp * Math.pow(hpScale, state.wave - 1)));
@@ -6101,6 +6141,13 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
       // A hard 1.75x spike on top of the deck's own hpScale^wave curve.
       if (isChapterBossWave(state.wave)) {
         maxHp = Math.round(maxHp * chapterBossHpMult());
+      }
+
+      // v26.12.22-W-6 (template batch): the chest piñata is deliberately weak —
+      // roughly one upgrade's worth of click damage. It is a gift, not a gate.
+      if (state.isChestWave) {
+        const dmg = Math.max(1, getClickDamage());
+        maxHp = Math.max(5, Math.round(dmg * 2));
       }
 
       state.monsterMaxHp = maxHp;
@@ -6346,6 +6393,20 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
       addMana(dropEl, dropAmt);
       spawnFloatingText(`+${dropAmt} ${ELEMENT_META[dropEl].emoji}`, ELEMENT_META[dropEl].color);
 
+      // v26.12.22-W-6 (template batch): Treasure Mimic popped — the template's
+      // chest paid x10 gold; ours pays a flat gold tier scaled by level, plus
+      // every-element mana, so it never outsizes a Chapter Boss ding.
+      if (state.isChestWave) {
+        const lv = levelOf(state.wave);
+        const gold = Math.max(10, Math.round(15 * lv));
+        const burst = Math.max(2, Math.round(2 + lv * 0.5));
+        window.addGold(gold);
+        for (const el of Object.keys(ELEMENT_META)) addMana(el, burst);
+        logCombat(`🎁 Treasure Mimic popped! +${gold} 🪙 and +${burst} of every element!`, "text-amber-300 font-bold");
+        spawnFloatingText(`🎁 +${gold} 🪙`, "text-amber-300", undefined, undefined);
+        try { window.fxSound("coin"); } catch (e) {}
+      }
+
       const heartOnKill = getAugmentValue("HEART_ON_KILL");
       if (heartOnKill > 0) {
         addMana("heart", heartOnKill);
@@ -6402,11 +6463,22 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
           addMana(el, burst);
           logCombat(`🌊 Elemental Overflow! +${burst} ${(ELEMENT_META[el] || {}).emoji || el} from the boss!`, "text-sky-300");
         }
+        // v26.12.22-W-7 (queue fix): bank any live, unclaimed draft BEFORE the
+        // new round is generated — the old code silently overwrote it, which
+        // is exactly the "saved augment is lost" bug. Banking lives HERE, at
+        // the natural trigger only: the reroll path replaces offerings in
+        // place and must never bank (rerolling is not buying queue rounds).
+        if (state.draftOfferings && state.draftOfferings.length && !state.draftLocked) {
+          state.draftQueue.push({ offerings: state.draftOfferings.slice(), savedAtWave: state.wave });
+          if (state.draftQueue.length > 12) state.draftQueue.shift(); // sanity cap
+          logCombat(`📜 Banked your unclaimed draft for later (${state.draftQueue.length} in queue).`, "text-sky-300");
+          showToast(`📜 Draft banked — ${state.draftQueue.length} round(s) in queue.`, "info");
+        }
         state.pendingDraftRound = true;
         generateNewAugmentDraft(false);
         updateAugmentAlertButtons();
         triggerTutorialStep("step_augments");
-        showToast(`✨ Wave ${defeatedWave} cleared! 1-of-3 Augment Draft unlocked!`, "success");
+        showToast(`✨ Wave ${defeatedWave} boss reward! 1-of-3 Augment Draft unlocked!`, "success");
         // Auto-open the augment modal when a draft becomes available
         setTimeout(() => {
           if (state.pendingDraftRound && !state.draftLocked) {
@@ -6616,6 +6688,45 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
       renderAugmentModal();
     }
 
+    // v26.12.22-W-7: pull a banked draft back to the table. Never destroys
+    // anything: a live unclaimed draft is re-banked first, dead rounds (all
+    // three cards already active boons) are skipped, and the picked round is
+    // spliced out of the queue.
+    function loadQueuedDraft(i = 0) {
+      const q = state.draftQueue || [];
+      if (!q.length) { showToast("No banked drafts yet — close a draft unclaimed to bank it.", "info"); return; }
+      const idx = Math.max(0, Math.min(q.length - 1, Number(i) || 0));
+      if (q[idx].offerings.every(id => state.activeAugments.includes(id))) {
+        q.splice(idx, 1);
+        showToast("Skipped a banked round — all 3 cards are already active boons.", "info");
+        return loadQueuedDraft(idx);
+      }
+      if (state.draftOfferings && state.draftOfferings.length && !state.draftLocked) {
+        q.push({ offerings: state.draftOfferings.slice(), savedAtWave: state.wave });
+      }
+      const picked = q.splice(idx, 1)[0];
+      state.draftOfferings = picked.offerings;
+      state.draftLocked = false;
+      state.pendingDraftRound = true;
+      updateAugmentAlertButtons();
+      renderAugmentModal();
+      logCombat(`📜 Loaded a banked draft (saved at W${picked.savedAtWave}). ${q.length} still queued.`, "text-sky-300");
+    }
+
+    // v26.12.22-W-7: the banked-drafts strip at the top of the draft window.
+    function renderDraftQueueStrip() {
+      const el = document.getElementById("draft-queue-strip");
+      if (!el) return;
+      const q = state.draftQueue || [];
+      if (!q.length) { el.innerHTML = ""; el.style.display = "none"; return; }
+      el.style.display = "";
+      el.innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px 0">
+          <span class="text-xs font-bold text-zinc-300">📜 Banked Drafts (${q.length}):</span>
+          ${q.map((d, i) => `<button onclick="loadQueuedDraft(${i})" class="text-[10px] font-mono-code px-2 py-1 rounded-lg border border-sky-500/50 bg-sky-950/60 text-sky-300 hover:bg-sky-900 hover:text-sky-100 transition cursor-pointer">Draft ${i + 1} · saved W${d.savedAtWave} · ${d.offerings.length} cards</button>`).join("")}
+        </div>`;
+    }
+
     function rerollAugmentDraft() {
       if (state.draftLocked) {
         showToast("Draft already claimed for this round!", "info");
@@ -6642,20 +6753,8 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
       const aug = GAME_DB.augments.find(a => a.id === augId);
       if (!aug) return;
 
-      const costs = {
-        fire: Number(aug.fireCost) || 0,
-        water: Number(aug.waterCost) || 0,
-        earth: Number(aug.earthCost) || 0,
-        wind: Number(aug.windCost) || 0,
-        heart: Number(aug.heartCost) || 0
-      };
-
-      if (!canAffordCosts(costs)) {
-        showToast("Not enough Elemental Mana to buy this Augment!", "error");
-        return;
-      }
-
-      spendCosts(costs);
+      // v26.12.22-W-7: the draft IS the boss reward — the card is free.
+      // (Rerolls still cost 💧 Water; rerollAugmentDraft is untouched.)
       state.activeAugments.push(aug.id);
       state.draftLocked = true;
       state.pendingDraftRound = false;
@@ -6684,15 +6783,26 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
     }
 
     function renderAugmentModal() {
+      // v26.12.22-W-7: no auto-generate. With free cards, minting a round on
+      // open would bypass the boss reward. Rounds come from the trigger, the
+      // banked queue, or the dev-force button only.
       if (!state.draftOfferings || state.draftOfferings.length === 0) {
-        generateNewAugmentDraft(false);
+        const grid0 = document.getElementById("augment-cards-grid");
+        renderDraftQueueStrip();
+        if (grid0) grid0.innerHTML = `<div style="padding:34px 18px;text-align:center;color:#a1a1aa;font-size:13px">
+          No draft on the table. Slay the next boss (every 5th wave) to earn a round —<br>
+          unclaimed rounds are banked 📜 above${state.draftQueue && state.draftQueue.length ? " (you have " + state.draftQueue.length + ")" : ""}.
+        </div>`;
+        const rb = document.getElementById("btn-reroll-augments");
+        if (rb) rb.disabled = true;
+        return;
       }
 
       const wCost = Math.max(0, getGlobal("rerollWaterCost") || 0);
       const rerollBtn = document.getElementById("btn-reroll-augments");
       if (rerollBtn) {
         rerollBtn.textContent = `🎲 Reroll (${wCost} 💧)`;
-        rerollBtn.disabled = state.draftLocked;
+        rerollBtn.disabled = state.draftLocked || !state.draftOfferings || !state.draftOfferings.length;
       }
 
       const grid = document.getElementById("augment-cards-grid");
@@ -6704,28 +6814,14 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
         Prismatic: "border-fuchsia-400/80 bg-zinc-950"
       };
 
+      renderDraftQueueStrip();
       grid.innerHTML = state.draftOfferings.map(augId => {
         const aug = GAME_DB.augments.find(a => a.id === augId);
         if (!aug) return "";
 
-        const costs = {
-          fire: Number(aug.fireCost) || 0,
-          water: Number(aug.waterCost) || 0,
-          earth: Number(aug.earthCost) || 0,
-          wind: Number(aug.windCost) || 0,
-          heart: Number(aug.heartCost) || 0
-        };
-        const affordable = canAffordCosts(costs);
+        // v26.12.22-W-7: cards are free boss rewards — no cost math left here.
         const alreadyOwned = state.activeAugments.includes(aug.id);
         const isLockedOut = state.draftLocked && !alreadyOwned;
-
-        const costBadges = Object.entries(costs)
-          .filter(([, amt]) => amt > 0)
-          .map(([el, amt]) => {
-            const meta = ELEMENT_META[el];
-            const hasEnough = (state.mana[el] || 0) >= amt;
-            return `<span class="font-mono-code text-xs px-2 py-0.5 rounded border ${meta.border} ${meta.bg} ${hasEnough ? meta.color : "text-red-400 line-through"}">${amt} ${meta.emoji}</span>`;
-          }).join("");
 
         const cardCls = tierStyles[aug.tier] || tierStyles.Iron;
 
@@ -6744,13 +6840,13 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
             </div>
 
             <div class="space-y-2.5 pt-2 border-t border-zinc-800">
-              <div class="flex flex-wrap gap-1.5">${costBadges || `<span class="text-xs text-emerald-400 font-mono-code">Free</span>`}</div>
+              <div class="flex flex-wrap gap-1.5"><span class="text-xs text-emerald-400 font-mono-code">🎁 Boss Reward — no cost</span></div>
               ${
                 alreadyOwned
                   ? `<button disabled class="w-full py-2 rounded-lg text-xs font-bold bg-emerald-950 border border-emerald-600 text-emerald-300">Active Boon</button>`
                   : isLockedOut
                     ? `<button disabled class="w-full py-2 rounded-lg text-xs font-bold bg-zinc-900 border border-zinc-800 text-zinc-500">Locked Out</button>`
-                    : `<button onclick="buyDraftAugment('${aug.id}')" ${!affordable ? "disabled" : ""} class="w-full py-2 rounded-lg text-xs font-bold transition ${affordable ? "bg-amber-500 hover:bg-amber-400 text-zinc-950 cursor-pointer shadow" : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed"}">${affordable ? "Buy & Lock Other 2" : "Insufficient Mana"}</button>`
+                    : `<button onclick="buyDraftAugment('${aug.id}')" class="w-full py-2 rounded-lg text-xs font-bold transition bg-amber-500 hover:bg-amber-400 text-zinc-950 cursor-pointer shadow">🎁 Claim Free & Lock Other 2</button>`
               }
             </div>
           </div>
@@ -6759,6 +6855,11 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
     }
 
     function openAugmentModal() {
+      // v26.12.22-W-7: if the table is empty but banked rounds exist, put the
+      // oldest one back on the table (after a reload this restores context).
+      if ((!state.draftOfferings || !state.draftOfferings.length) && state.draftQueue && state.draftQueue.length) {
+        loadQueuedDraft(0);
+      }
       renderAugmentModal();
       const modal = document.getElementById("augment-modal");
       if (modal) modal.classList.remove("hidden");
@@ -7425,6 +7526,10 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
       const template = getCurrentMonsterTemplate();
       const elMeta = ELEMENT_META[template.element] || ELEMENT_META.earth;
 
+      // v26.12.22-W-6: toolbar chest badge shows only on a live chest wave.
+      const chestBadge = document.getElementById("chest-badge");
+      if (chestBadge) chestBadge.style.display = state.isChestWave ? "" : "none";
+
       // v26.12.22-W-5: plaque shows the chapter-local view (L2 · W3/10);
       // state.wave keeps counting globally — every curve reads it unchanged.
       writeUiText("ui-level", levelOf(state.wave));
@@ -7433,12 +7538,16 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
       const nextAugWave = Math.ceil((state.wave + 0.01) / wavesPerAug) * wavesPerAug;
       writeUiText("ui-next-augment", `W${innerWaveOf(nextAugWave)}/10 (L${levelOf(nextAugWave)})`);
 
-      writeUiText("monster-name", isChapterBossWave(state.wave) ? "☠️ " + template.name : template.name);
-      writeUiText("monster-emoji", template.emoji);
+      // v26.12.22-W-6: chest waves re-skin the card (name/emoji/badge) so the
+      // piñata is unmistakable; the deck template still drives element drops.
+      writeUiText("monster-name", state.isChestWave ? "Treasure Mimic" : (isChapterBossWave(state.wave) ? "☠️ " + template.name : template.name));
+      writeUiText("monster-emoji", state.isChestWave ? "🎁" : template.emoji);
       const badge = document.getElementById("monster-element-badge");
       if (badge) {
-        badge.textContent = `${elMeta.emoji} ${elMeta.label}`;
-        badge.className = `text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-950 border ${elMeta.border} ${elMeta.color}`;
+        badge.textContent = state.isChestWave ? "🎁 Treasure" : `${elMeta.emoji} ${elMeta.label}`;
+        badge.className = state.isChestWave
+          ? "text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-950 border border-amber-400/60 text-amber-300"
+          : `text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-950 border ${elMeta.border} ${elMeta.color}`;
       }
 
       const pct = Math.max(0, Math.min(100, (state.monsterHp / state.monsterMaxHp) * 100));
@@ -7931,6 +8040,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
       state.draftOfferings = [];
       state.draftLocked = false;
       state.pendingDraftRound = false;
+      state.draftQueue = []; // v26.12.22-W-7: banked drafts retire with the run
       state.clickCount = 0;
       state.combo = 0;
       state.lastClickTime = 0;
@@ -11159,7 +11269,9 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
           draftOfferings: state.draftOfferings,
           draftLocked: state.draftLocked,
           pendingDraftRound: state.pendingDraftRound,
+          draftQueue: state.draftQueue,
           clickCount: state.clickCount,
+          isChestWave: state.isChestWave,
           tutorialEnabled: state.tutorialEnabled,
           tutorialCompletedSteps: state.tutorialCompletedSteps,
           // v26.12.22-W-3: lifetime dice + resource stats travel in the save (IGM show earned/show max)
@@ -11221,7 +11333,10 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
       if (Array.isArray(s.draftOfferings)) state.draftOfferings = s.draftOfferings;
       if (typeof s.draftLocked === "boolean") state.draftLocked = s.draftLocked;
       if (typeof s.pendingDraftRound === "boolean") state.pendingDraftRound = s.pendingDraftRound;
+      // v26.12.22-W-7: banked drafts survive reloads; malformed entries dropped.
+      if (Array.isArray(s.draftQueue)) state.draftQueue = s.draftQueue.filter(q => q && Array.isArray(q.offerings) && q.offerings.length);
       if (typeof s.clickCount === "number") state.clickCount = s.clickCount;
+      state.isChestWave = !!(s.isChestWave); // v26.12.22-W-6: old saves default to false
       if (typeof s.overkillCarry === "number") state.overkillCarry = s.overkillCarry;
       if (typeof s.tutorialEnabled === "boolean") state.tutorialEnabled = s.tutorialEnabled;
       if (Array.isArray(s.tutorialCompletedSteps)) state.tutorialCompletedSteps = s.tutorialCompletedSteps;
@@ -11858,7 +11973,7 @@ html.fx-reduce .gem-dev-toolbar{ background: rgba(9, 9, 11, 0.5); }
     // ── AUTO VERSION CHECK ───────────────────────────────────────────
     // Fetches version.txt from the GitHub repo to detect new releases.
     // If a newer version is found, shows a toast prompting the player to refresh.
-    const CURRENT_VERSION = "v26.12.22-W-5";
+    const CURRENT_VERSION = "v26.12.22-W-7";
     let lastVersionCheck = 0;
 
     // v26.12.15-6: a version is read as its numbers ("v26.12.15-6" → 26, 12, 15, 6), so "newer" is a
@@ -11999,7 +12114,15 @@ const _bu=buyUpgrade; buyUpgrade=function(id){
   for(let l=Math.max(lvl+1,11);l<=after;l++) addGold(-gearGold(l));
 };
 
-const _rm=spawnMonsterForWave; spawnMonsterForWave=function(w){ _rm(w); waveStartedAt=now(); if(isBossWave(state.wave)) onBossWaveStart(state.wave); else hideBossUI(); };
+const _rm=spawnMonsterForWave; spawnMonsterForWave=function(w){ _rm(w); waveStartedAt=now(); if(isBossWave(state.wave)) onBossWaveStart(state.wave); else hideBossUI();
+  /* v26.12.22-W-6 (template batch): pre-boss warning — the GDevelop template
+     flashes its boss icon one phase before the boss; ours toasts one wave
+     before the Chapter Boss so the wall is never a surprise. */
+  try{ if(typeof isChapterBossWave==="function" && !isChapterBossWave(state.wave) && innerWaveOf(state.wave)===WAVES_PER_LEVEL()-1 && spawnMonsterForWave.lastWarnWave!==state.wave){
+    spawnMonsterForWave.lastWarnWave=state.wave;
+    showToast("⚠️ Chapter Boss next wave — stock up and press the attack!", "warning");
+    logCombat("⚠️ The Chapter Boss is next wave. Ready your crits.", "text-amber-300");
+  } }catch(e){} };
 const _dm=damageMonster; damageMonster=function(a,c,s){ const w=state.wave; _dm(a,c,s); if(state.wave>w&&isBossWave(w)) bossDefeated(w); };
 
 const _mb=getManaBreakdown; getManaBreakdown=function(el){
@@ -14033,7 +14156,7 @@ html.fx-reduce #mana-wallet{ backdrop-filter: none !important; -webkit-backdrop-
       "s.wave=1; s.overkillCarry=0;",
       "s.stats={STR:10,DEX:10,CON:10,CHA:10};",
       "s.bonusWaterGen=0; s.ownedUnits={}; s.ownedUpgrades={};",
-      "s.activeAugments=[]; s.draftOfferings=[]; s.draftLocked=false; s.pendingDraftRound=false;",
+      "s.activeAugments=[]; s.draftOfferings=[]; s.draftLocked=false; s.pendingDraftRound=false; s.draftQueue=[];",
       "s.clickCount=0; s.combo=0; s.lastClickTime=0; s.fumbledUntil=0;",
       "s.activeEncounter=null; s.useHeartAdvantage=false; s.dmRolling=false; s.tempEffects=[];",
       "s.actionSurgeUntil=0; s.actionSurgeClicksMod=0; s.zombieAllies=[]; s.alchemyRecipes=[];",

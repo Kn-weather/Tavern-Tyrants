@@ -7,6 +7,87 @@ change; search the HTML for `AI-EDITOR STANDING DIRECTIVE`.)
 
 ---
 
+## v26.12.22-W-7 — 2026-12-22
+
+**Long-awaited fixes batch — three user-reported issues.** Build:
+`index v26.12.22-W-7.html` (7,244,822 bytes, sha256 `d5fbf9b36d3b5c30…`).
+Patch: `critical_elements_v26.12.22.patch` (255,181 bytes, 3,226 lines, 69
+hunks, sha256 `cbae8946d0531a15…`), chain `W-6 → W-7`; dry-run and
+byte-identical apply-check both pass.
+
+- **Buffs clipping behind the arena window — fixed (CSS).** The bar
+  (`#active-effects-bar`) was a flex child with `min-height:0`; under height
+  pressure it crushed to 0 while its pills painted under the arena (whose
+  children sit at z-index 2). Now `:not(:empty)` gets `min-height:26px`,
+  `max-height:78px`, `overflow-y:auto` — never below one pill row, scrolls
+  inside itself if still squeezed. Live-verified at 1280×full and 577px vh:
+  6 pills, bar 59px, gap 0, not clipped.
+- **Saved-for-later draft lost on next trigger — fixed with a real queue.**
+  `state.draftQueue` (entries `{offerings, savedAtWave}`, cap 12). Banking
+  lives ONLY at the every-5th-wave trigger site — not in
+  `generateNewAugmentDraft`, which is also the reroll path (banking there
+  would sell queue rounds for 200💧; closed by design, verified: queue 0
+  across a reroll). `loadQueuedDraft` swaps without loss, skips dead rounds,
+  splices the picked one. A 📜 "Banked Drafts (N)" strip renders atop the
+  draft window; opening the modal with an empty table auto-loads the oldest
+  round. Queue round-trips in the save; retire/dev-reset clears it.
+- **Augments are free boss rewards (friends' suggestion, adopted); reroll
+  keeps its 200💧 (user's explicit keep).** `buyDraftAugment` charges
+  nothing; card footers read "🎁 Boss Reward — no cost", buttons "🎁 Claim
+  Free & Lock Other 2" (affordability dead code removed). Two holes closed
+  with free cards: no more auto-generate on empty (the "View Drafts" button
+  could have minted a free round at wave 1 — now rounds only exist from the
+  trigger, a banked load, or dev-force; empty table shows an honest hint and
+  the reroll button disables), and the trigger toast says "boss reward".
+  Reroll untouched: 200💧, refused at 0 water, never banks.
+- **Docs**: modal subtitle, guide §4 (augments + water tile + heart tile),
+  tutorial step_augments, header CTA tooltip all updated. DB cost fields on
+  the 23 augment entries stay in place (unused; removing them would break
+  old saves for zero benefit).
+- Verified: 14/14 blocks parse; fresh boot clean; real wave-5 trigger banks
+  + deals; free claim 0 mana; save→reload (2-round queue intact); zero
+  console errors.
+
+## v26.12.22-W-6 — 2026-12-22
+
+**Template batch — the purchased GDevelop "Idle Clicker Template" ported where
+it improves us.** Audit first, then port only the real gaps; nothing removed.
+
+Build: `index v26.12.22-W-6.html` (7,235,044 bytes, sha256 `115df669b36fa0e3…`).
+Patch: `critical_elements_v26.12.22.patch` (233,847 bytes, 2,971 lines, 58 hunks,
+sha256 `2bd9fabaf1b38b9d…`), chain `v26.12.22-5 → W-6`; dry-run and
+byte-identical apply-check both pass.
+
+- **Audit** — 1 scene, 65 objects, 20 top-level events (215 documenting
+  comments), full variable table dumped. Its boss structure (10-phase cycle,
+  boss at phase 10 → level +1, +4 enemy HP) independently CONFIRMS W-5's
+  chapter design.
+- **Already have** (no action): welcome-back screen (fx `offline()` card),
+  affordability feedback, number formatting, gold FX, unlockable upgrade rows,
+  auto-attacker allies, save system — ours exceeds the template in each.
+- **Ported — Treasure Mimic waves**: its 1-in-26 lucky chest became a piñata.
+  On non-boss, non-every-5th waves, an 8% chance (Dev-DB `chestSpawnChance`,
+  clamped 0–50%) swaps the wave's monster for a weak chest (HP = 2× click
+  damage — a gift, never a gate). Popping it pays 15×level gold + an
+  every-element mana burst (2+level/2 each), coin sound, log line, 🎁 toolbar
+  badge, re-skinned name/emoji/badge. Never replaces a Chapter Boss or draft
+  wave; never counts as a boss kill. Flag round-trips in the save; the roll
+  fires only when the wave CHANGES (`lastRollWave` guard; boot call trusts
+  current state so a reload neither eats nor mints a chest).
+- **Ported — Chapter-Boss pre-warning**: its phase-9 boss-icon alert became a
+  ⚠️ toast + log line on entering W9/10, deduped per wave (`lastWarnWave`).
+- **Guide**: §1 gained one g-note covering both mechanics.
+- **Held as future plan** (scope decisions, not gaps): Firebase
+  leaderboard/username (needs a live backend — not single-file offline HTML;
+  would require the user's own Firebase project), and the 8.2MB art/music
+  pack (would more than double the 7.2MB single file for cosmetic gain; fx
+  layer already fully juices the game).
+- Verified end-to-end: 14/14 blocks parse; forced chest at wave 3 → HP
+  exactly 2× click damage, 🎁 name/badge; kill → +15 gold, +3 every element,
+  coin sound, log; flag non-sticky; same-wave guard keeps a force-flagged
+  chest; pre-boss toast on entering wave 9; save→reload restored the chest
+  flag exactly; zero console errors.
+
 ## v26.12.22-W-5 — 2026-12-22
 
 **Leveling batch — chapter & level system, gates re-keyed to levels.** Ten waves
