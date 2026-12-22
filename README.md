@@ -33,7 +33,9 @@ The interface grows as new systems unlock. This first-run view shows the combat 
 ![The Grove Adventure Map with raid sites, landmarks, and map controls](docs/screenshots/raid-map.png)
 
 ---
-
+- Game Project [Critical Elements: Tavern & Tyrants](https://github.com/Kn-weather/Tavern-Tyrants).
+- Second Project- [Critical Elements: Rogue Tyrants](https://kn-weather.github.io/Rogue-Tyrants).
+-  Critical Elements: Rogue Tyrants Repo [Critical Elements: Rogue Tyrants](https://github.com/Kn-weather/Rogue-Tyrants).
 ## TABLE OF CONTENTS
 
 1. [Core Combat Loop](#1-core-combat-loop)
