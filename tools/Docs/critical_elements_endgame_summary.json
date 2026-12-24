@@ -1,0 +1,48 @@
+{
+  "description": "End-game save for Critical Elements: Tavern & Tyrants \u2014 everything unlocked",
+  "wave": 99,
+  "bestWave": 99,
+  "mana": {
+    "fire": 9999999,
+    "water": 9999999,
+    "earth": 9999999,
+    "wind": 9999999,
+    "heart": 9999999
+  },
+  "gold": 999999,
+  "stats": {
+    "STR": 20,
+    "DEX": 20,
+    "CON": 20,
+    "CHA": 20
+  },
+  "activeAugments": 20,
+  "prestigePerks": 16,
+  "totalRetirements": 3,
+  "renown": 50,
+  "questItems": 12,
+  "unitsOwned": {
+    "u_squire": 50,
+    "u_rogue": 40,
+    "u_pyro": 35,
+    "u_tide": 30,
+    "u_bard": 25,
+    "u_paladin": 20,
+    "u_druid": 15
+  },
+  "upgradesOwned": {
+    "up_str1": 10,
+    "up_dex1": 10,
+    "up_con1": 10,
+    "up_cha1": 10,
+    "up_arcane": 15
+  },
+  "allUnlocksActive": true,
+  "instructions": [
+    "1. Open index.html in your browser",
+    "2. Click \u2699\ufe0f Settings & Save in the header",
+    "3. Paste the save string into the \ud83d\udce5 Import Save String box",
+    "4. Click \u26a1 Load Save String",
+    "5. Or use \u2b06 Upload .sav File with the .sav file"
+  ]
+}
